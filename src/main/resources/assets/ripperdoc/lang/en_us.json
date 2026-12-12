@@ -293,5 +293,10 @@
   "key.ripperdoc.monowire_up": "Reel in the monowire",
   "key.ripperdoc.monowire_down": "Reel out the monowire",
   "ripperdoc.monowire.no_energy": "Not enough energy to fire the monowire",
-  "entity.ripperdoc.monowire_hook": "Monowire"
+  "entity.ripperdoc.monowire_hook": "Monowire",
+  "ripperdoc.jei.fabrication": "Implant Fabrication",
+  "ripperdoc.jei.dismantling": "Implant Dismantling",
+  "ripperdoc.jei.blueprint_kept": "The blueprint is not used up",
+  "ripperdoc.jei.parts_lost": "One or two parts are lost, more on harder difficulties",
+  "ripperdoc.jei.blueprint_chance": "Sometimes, when there is paper in the table"
 }

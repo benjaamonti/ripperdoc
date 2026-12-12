@@ -1,5 +1,7 @@
 package com.benjaamonti.ripperdoc.fabrication;
 
+import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 import com.benjaamonti.ripperdoc.RipperdocConfig;
 import com.benjaamonti.ripperdoc.registry.ModBlockEntities;
 import java.util.ArrayList;
@@ -60,8 +62,8 @@ public class EngineeringTableBlockEntity extends MachineBlockEntity {
         super(ModBlockEntities.ENGINEERING_TABLE.get(), pos, state, SIZE);
     }
 
-    public static boolean isValid(int slot, ItemStack stack) {
-        if (slot == INPUT) return Components.canDismantle(stack);
+    public static boolean isValid(@Nullable Level level, int slot, ItemStack stack) {
+        if (slot == INPUT) return Components.canDismantle(level, stack);
         if (slot == PAPER) return stack.is(Items.PAPER);
         if (slot >= FIRST_PART && slot < FIRST_PART + PARTS) return true; // some things need vanilla parts, like leather
         if (slot == BLUEPRINT) return BlueprintItem.target(stack) != null;
@@ -70,7 +72,7 @@ public class EngineeringTableBlockEntity extends MachineBlockEntity {
 
     @Override
     public boolean isItemValid(int slot, ItemStack stack) {
-        return isValid(slot, stack);
+        return isValid(level, slot, stack);
     }
 
     @Override
@@ -87,7 +89,7 @@ public class EngineeringTableBlockEntity extends MachineBlockEntity {
 
     private void updateOutput() {
         Item target = BlueprintItem.target(items.getStackInSlot(BLUEPRINT));
-        ItemStack result = target != null && hasParts(Components.of(target)) ? new ItemStack(target) : ItemStack.EMPTY;
+        ItemStack result = target != null && hasParts(Components.of(level, target)) ? new ItemStack(target) : ItemStack.EMPTY;
         if (!ItemStack.matches(result, items.getStackInSlot(OUTPUT))) items.setStackInSlot(OUTPUT, result);
     }
 
@@ -108,7 +110,7 @@ public class EngineeringTableBlockEntity extends MachineBlockEntity {
     public void craft() {
         Item target = BlueprintItem.target(items.getStackInSlot(BLUEPRINT));
         if (target == null) return;
-        for (ItemStack need : Components.of(target)) {
+        for (ItemStack need : Components.of(level, target)) {
             int left = need.getCount();
             for (int i = FIRST_PART; i < FIRST_PART + PARTS && left > 0; i++) {
                 if (items.getStackInSlot(i).is(need.getItem())) left -= items.extractItem(i, left, false).getCount();
@@ -124,7 +126,7 @@ public class EngineeringTableBlockEntity extends MachineBlockEntity {
         if (level == null) return false;
         ItemStack input = items.getStackInSlot(INPUT);
         Item item = input.getItem();
-        List<ItemStack> parts = Components.of(item);
+        List<ItemStack> parts = Components.of(level, item);
         if (parts.isEmpty()) return false;
 
         boolean paper = !items.getStackInSlot(PAPER).isEmpty();

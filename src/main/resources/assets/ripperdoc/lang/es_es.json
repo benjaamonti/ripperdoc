@@ -293,5 +293,10 @@
   "key.ripperdoc.monowire_up": "Recoger línea del monofilamento",
   "key.ripperdoc.monowire_down": "Soltar línea del monofilamento",
   "ripperdoc.monowire.no_energy": "No hay energía suficiente para disparar el monofilamento",
-  "entity.ripperdoc.monowire_hook": "Monofilamento"
+  "entity.ripperdoc.monowire_hook": "Monofilamento",
+  "ripperdoc.jei.fabrication": "Fabricación de implantes",
+  "ripperdoc.jei.dismantling": "Desarmado de implantes",
+  "ripperdoc.jei.blueprint_kept": "El plano no se gasta",
+  "ripperdoc.jei.parts_lost": "Se pierden una o dos piezas, más en dificultades altas",
+  "ripperdoc.jei.blueprint_chance": "A veces, si hay papel en la mesa"
 }

@@ -1,0 +1,16 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:distance_enhancer"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:fiber_optics",
+      "count": 2
+    },
+    {
+      "id": "ripperdoc:synthetic_nerves",
+      "count": 4
+    }
+  ]
+}

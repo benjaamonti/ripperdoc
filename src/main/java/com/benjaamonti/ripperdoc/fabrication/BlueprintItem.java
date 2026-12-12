@@ -40,7 +40,7 @@ public class BlueprintItem extends Item {
         Item target = target(stack);
         if (target == null) return;
         tooltip.add(Component.translatable("item.ripperdoc.blueprint.needs").withStyle(ChatFormatting.GRAY));
-        for (ItemStack part : Components.of(target)) {
+        for (ItemStack part : Components.of(context.level(), target)) {
             tooltip.add(Component.literal(" " + part.getCount() + " x ").append(part.getHoverName()).withStyle(ChatFormatting.DARK_GRAY));
         }
     }

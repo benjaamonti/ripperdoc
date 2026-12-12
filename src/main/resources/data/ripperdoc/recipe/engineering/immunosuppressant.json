@@ -1,0 +1,28 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:immunosuppressant"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:bioreactor",
+      "count": 3
+    },
+    {
+      "id": "ripperdoc:titanium_mesh",
+      "count": 1
+    },
+    {
+      "id": "ripperdoc:synthetic_nerves",
+      "count": 1
+    },
+    {
+      "id": "ripperdoc:storage_cell",
+      "count": 1
+    },
+    {
+      "id": "ripperdoc:microelectric_cells",
+      "count": 1
+    }
+  ]
+}

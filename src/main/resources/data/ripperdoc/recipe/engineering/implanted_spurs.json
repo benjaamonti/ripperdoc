@@ -1,0 +1,20 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:implanted_spurs"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:actuator",
+      "count": 1
+    },
+    {
+      "id": "ripperdoc:titanium_mesh",
+      "count": 1
+    },
+    {
+      "id": "ripperdoc:chrome_plating",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:liver_filter"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:bioreactor",
+      "count": 3
+    },
+    {
+      "id": "ripperdoc:storage_cell",
+      "count": 2
+    }
+  ]
+}

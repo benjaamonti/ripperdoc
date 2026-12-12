@@ -1,0 +1,20 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:metabolic_generator"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:bioreactor",
+      "count": 3
+    },
+    {
+      "id": "ripperdoc:solid_state_circuitry",
+      "count": 1
+    },
+    {
+      "id": "ripperdoc:microelectric_cells",
+      "count": 1
+    }
+  ]
+}

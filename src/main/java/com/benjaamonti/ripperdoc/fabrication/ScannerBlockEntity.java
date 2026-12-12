@@ -1,5 +1,7 @@
 package com.benjaamonti.ripperdoc.fabrication;
 
+import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 import com.benjaamonti.ripperdoc.RipperdocConfig;
 import com.benjaamonti.ripperdoc.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -49,15 +51,15 @@ public class ScannerBlockEntity extends MachineBlockEntity {
         super(ModBlockEntities.SCANNER.get(), pos, state, SIZE);
     }
 
-    public static boolean isValid(int slot, ItemStack stack) {
-        if (slot == SCAN) return Components.canDismantle(stack);
+    public static boolean isValid(@Nullable Level level, int slot, ItemStack stack) {
+        if (slot == SCAN) return Components.canDismantle(level, stack);
         if (slot == PAPER) return stack.is(Items.PAPER);
         return false;
     }
 
     @Override
     public boolean isItemValid(int slot, ItemStack stack) {
-        return isValid(slot, stack);
+        return isValid(level, slot, stack);
     }
 
     public ContainerData data() {
@@ -76,7 +78,7 @@ public class ScannerBlockEntity extends MachineBlockEntity {
     }
 
     private boolean canScan() {
-        return Components.canDismantle(items.getStackInSlot(SCAN))
+        return Components.canDismantle(level, items.getStackInSlot(SCAN))
                 && !items.getStackInSlot(PAPER).isEmpty()
                 && items.getStackInSlot(OUTPUT).isEmpty();
     }

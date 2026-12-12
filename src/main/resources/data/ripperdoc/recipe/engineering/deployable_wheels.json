@@ -1,0 +1,16 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:deployable_wheels"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:actuator",
+      "count": 2
+    },
+    {
+      "id": "ripperdoc:microelectric_cells",
+      "count": 2
+    }
+  ]
+}

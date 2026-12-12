@@ -1,0 +1,20 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:platelet_dispatcher"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:actuator",
+      "count": 1
+    },
+    {
+      "id": "ripperdoc:bioreactor",
+      "count": 2
+    },
+    {
+      "id": "ripperdoc:storage_cell",
+      "count": 1
+    }
+  ]
+}

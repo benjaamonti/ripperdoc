@@ -1,0 +1,20 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:stem_cell_synthesizer"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:bioreactor",
+      "count": 3
+    },
+    {
+      "id": "ripperdoc:fullerene_microstructures",
+      "count": 1
+    },
+    {
+      "id": "ripperdoc:synthetic_nerves",
+      "count": 1
+    }
+  ]
+}

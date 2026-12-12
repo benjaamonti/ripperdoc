@@ -1,0 +1,20 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:fine_manipulators"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:actuator",
+      "count": 4
+    },
+    {
+      "id": "ripperdoc:solid_state_circuitry",
+      "count": 1
+    },
+    {
+      "id": "ripperdoc:chrome_plating",
+      "count": 1
+    }
+  ]
+}

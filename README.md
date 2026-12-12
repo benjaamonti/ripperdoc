@@ -50,6 +50,10 @@ any other content mod.
   line. It anchors to the first block it hits, holds you at that length so you can
   swing, and reels in or out. Each shot costs energy, and a fall is forgiven while
   the line holds you.
+- **Recipes.** What each implant is built from, and taken apart into, lives in
+  `data/ripperdoc/recipe/engineering/` as `ripperdoc:engineering` recipes, so a
+  datapack can change or add them. With [JEI](https://www.curseforge.com/minecraft/mc-mods/jei)
+  installed you can look up both directions; JEI is optional.
 - **Radio.** A cranial broadcaster talks to radio beacons. A Radio Kit, or a Radio
   Beacon on top of a tower of Radio Tower Components, reaches further and draws
   Cyberzombies to the area more often.

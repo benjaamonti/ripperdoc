@@ -1,0 +1,20 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:fall_bracers"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:titanium_mesh",
+      "count": 3
+    },
+    {
+      "id": "ripperdoc:chrome_plating",
+      "count": 1
+    },
+    {
+      "id": "ripperdoc:fiber_optics",
+      "count": 1
+    }
+  ]
+}

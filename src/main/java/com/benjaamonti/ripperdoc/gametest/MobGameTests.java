@@ -59,10 +59,10 @@ public final class MobGameTests {
 
     @GameTest(template = "empty")
     public static void gearCanBeTakenApart(GameTestHelper helper) {
-        List<ItemStack> katana = Components.of(ModItems.KATANA.get());
+        List<ItemStack> katana = Components.of(helper.getLevel(), ModItems.KATANA.get());
         helper.assertTrue(katana.stream().anyMatch(s -> s.is(Items.IRON_INGOT) && s.getCount() == 2), "katana gives iron");
-        helper.assertTrue(Components.canDismantle(new ItemStack(ModItems.TRENCH_COAT.get())), "trench coat can be taken apart");
-        helper.assertFalse(Components.canDismantle(new ItemStack(Items.IRON_SWORD)), "vanilla swords can't");
+        helper.assertTrue(Components.canDismantle(helper.getLevel(), new ItemStack(ModItems.TRENCH_COAT.get())), "trench coat can be taken apart");
+        helper.assertFalse(Components.canDismantle(helper.getLevel(), new ItemStack(Items.IRON_SWORD)), "vanilla swords can't");
         helper.succeed();
     }
 }
