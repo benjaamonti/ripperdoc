@@ -8,9 +8,14 @@ import com.benjaamonti.ripperdoc.cyberware.CyberwareManager;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareManager.InstallResult;
 import com.benjaamonti.ripperdoc.cyberware.Essential;
 import com.benjaamonti.ripperdoc.cyberware.ImplantItem;
+import com.benjaamonti.ripperdoc.registry.ModBlocks;
 import com.benjaamonti.ripperdoc.registry.ModItems;
+import com.benjaamonti.ripperdoc.surgery.RobosurgeonBlockEntity;
+import com.benjaamonti.ripperdoc.surgery.SurgeryChamberBlock;
+import com.benjaamonti.ripperdoc.surgery.SurgeryPlan;
 import java.util.List;
 import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtOps;
@@ -20,6 +25,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -264,6 +271,73 @@ public final class CyberwareGameTests {
             helper.assertTrue(player.isAlive(), "defibrillator should bring you back");
             helper.assertValueEqual(CyberwareManager.data(player).countActive(ModItems.INTERNAL_DEFIBRILLATOR.get()), 0, "defibrillator is used up");
             helper.assertValueEqual(CyberwareManager.data(player).storedEnergy(), 500, "defibrillator energy");
+        });
+    }
+
+    private static SurgeryPlan.Mark markFor(CyberwareData data, ItemLike item) {
+        for (CyberwareData.Entry entry : data.entries()) {
+            if (entry.stack().is(item.asItem())) return new SurgeryPlan.Mark(entry.slot(), entry.index(), entry.stack().getItem());
+        }
+        throw new IllegalStateException("not installed: " + item);
+    }
+
+    @GameTest(template = "empty")
+    public static void surgeryPreviewMatchesTheRules(GameTestHelper helper) {
+        withPlayer(helper, player -> {
+            CyberwareData data = CyberwareManager.ensureInitialized(player);
+            int max = data.maxHumanity();
+
+            SurgeryPlan.Outcome brainless = SurgeryPlan.simulate(data, List.of(markFor(data, ModItems.naturalPart(Essential.BRAIN))), List.of(), max);
+            helper.assertTrue(brainless.fatal(), "taking the brain out is fatal");
+
+            SurgeryPlan.Outcome eyes = SurgeryPlan.simulate(data, List.of(), List.of(stack(ModItems.CYBEREYES.get())), max);
+            helper.assertValueEqual(eyes.consumed()[0], 1, "cybereyes go in");
+            helper.assertTrue(eyes.returned().get(0).is(ModItems.naturalPart(Essential.EYES)), "natural eyes come out");
+            helper.assertValueEqual(eyes.humanity(), max - 8, "cybereyes humanity");
+            helper.assertTrue(eyes.missing().isEmpty(), "nothing missing");
+
+            SurgeryPlan.Outcome overlay = SurgeryPlan.simulate(data, List.of(), List.of(stack(ModItems.TARGETING_OVERLAY.get())), max);
+            helper.assertValueEqual(overlay.failures().get(0).reason(), InstallResult.MISSING_REQUIREMENT, "overlay needs cybereyes and a hudjack");
+
+            CyberwareManager.install(player, stack(ModItems.CYBERARM_RIGHT.get()), true);
+            CyberwareManager.install(player, stack(ModItems.RETRACTABLE_CLAWS.get()));
+            data = CyberwareManager.data(player);
+            SurgeryPlan.Outcome armless = SurgeryPlan.simulate(data, List.of(markFor(data, ModItems.CYBERARM_RIGHT.get())), List.of(), max);
+            helper.assertTrue(armless.returned().stream().anyMatch(s -> s.is(ModItems.RETRACTABLE_CLAWS.get())), "claws come out with the arm");
+            helper.assertTrue(armless.missing().contains(Essential.RIGHT_ARM), "right arm missing");
+            helper.assertFalse(armless.fatal(), "an arm isn't fatal");
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    @SuppressWarnings("removal")
+    public static void surgeryChamberOperates(GameTestHelper helper) {
+        BlockPos lower = new BlockPos(0, 1, 0);
+        BlockState chamber = ModBlocks.SURGERY_CHAMBER.get().defaultBlockState();
+        helper.setBlock(lower, chamber);
+        helper.setBlock(lower.above(), chamber.setValue(SurgeryChamberBlock.HALF, DoubleBlockHalf.UPPER));
+        helper.setBlock(lower.above(2), ModBlocks.ROBOSURGEON.get());
+
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        BlockPos absolute = helper.absolutePos(lower);
+        player.moveTo(absolute.getX() + 0.5, absolute.getY() + 1.0 / 16.0, absolute.getZ() + 0.5);
+        CyberwareManager.ensureInitialized(player);
+
+        RobosurgeonBlockEntity surgeon = helper.getBlockEntity(lower.above(2));
+        surgeon.startPlan(player);
+        surgeon.staged().setStackInSlot(0, stack(ModItems.CYBEREYES.get()));
+        SurgeryChamberBlock.setOpen(helper.getLevel(), absolute, false);
+        surgeon.onDoorClosed(absolute, player);
+        helper.assertTrue(surgeon.isOperating(), "operation should start");
+
+        helper.succeedWhen(() -> {
+            helper.assertFalse(surgeon.isOperating(), "still operating");
+            CyberwareData data = CyberwareManager.data(player);
+            helper.assertValueEqual(data.countInstalled(ModItems.CYBEREYES.get()), 1, "cybereyes installed");
+            helper.assertTrue(player.getInventory().contains(new ItemStack(ModItems.naturalPart(Essential.EYES))), "natural eyes handed back");
+            helper.assertTrue(surgeon.staged().getStackInSlot(0).isEmpty(), "staged slot used up");
+            helper.assertTrue(helper.getBlockState(lower).getValue(SurgeryChamberBlock.OPEN), "door opens again");
+            player.getServer().getPlayerList().remove(player);
         });
     }
 }
