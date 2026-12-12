@@ -8,7 +8,8 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.StringRepresentable;
 
 /**
- * Places in the body where cyberware can be installed.
+ * Places in the body where cyberware can be installed, same layout as the original Cyberware.
+ * Arms and legs hold both sides; sided items (like a left cyberarm) say which side they replace.
  */
 public enum BodySlot implements StringRepresentable {
     EYES("eyes"),
@@ -19,17 +20,13 @@ public enum BodySlot implements StringRepresentable {
     SKIN("skin"),
     MUSCLE("muscle"),
     BONE("bone"),
-    LEFT_ARM("left_arm"),
-    RIGHT_ARM("right_arm"),
-    LEFT_HAND("left_hand"),
-    RIGHT_HAND("right_hand"),
-    LEFT_LEG("left_leg"),
-    RIGHT_LEG("right_leg"),
-    LEFT_FOOT("left_foot"),
-    RIGHT_FOOT("right_foot");
+    ARM("arm"),
+    HAND("hand"),
+    LEG("leg"),
+    FOOT("foot");
 
     /** How many implants fit in one body slot. */
-    public static final int CAPACITY = 8;
+    public static final int CAPACITY = 10;
 
     public static final Codec<BodySlot> CODEC = StringRepresentable.fromEnum(BodySlot::values);
     public static final StreamCodec<ByteBuf, BodySlot> STREAM_CODEC =
