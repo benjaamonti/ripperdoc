@@ -1,0 +1,16 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:compressed_oxygen"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:bioreactor",
+      "count": 2
+    },
+    {
+      "id": "ripperdoc:storage_cell",
+      "count": 2
+    }
+  ]
+}

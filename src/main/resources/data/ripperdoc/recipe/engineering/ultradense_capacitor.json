@@ -1,0 +1,16 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:ultradense_capacitor"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:fullerene_microstructures",
+      "count": 3
+    },
+    {
+      "id": "ripperdoc:microelectric_cells",
+      "count": 4
+    }
+  ]
+}

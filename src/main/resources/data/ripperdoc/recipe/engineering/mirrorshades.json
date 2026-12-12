@@ -1,0 +1,16 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:mirrorshades"
+  },
+  "components": [
+    {
+      "id": "minecraft:black_stained_glass",
+      "count": 4
+    },
+    {
+      "id": "ripperdoc:chrome_plating",
+      "count": 1
+    }
+  ]
+}

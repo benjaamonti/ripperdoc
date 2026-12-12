@@ -62,11 +62,23 @@ neoForge {
     }
 }
 
+// Mods that run in the development runs but are never a dependency of the published jar.
+val localRuntime: Configuration by configurations.creating
+configurations.runtimeClasspath { extendsFrom(localRuntime) }
+
 repositories {
     mavenCentral()
+    // JEI, only for the optional recipe viewer plugin.
+    maven("https://maven.blamejared.com") {
+        content { includeGroup("mezz.jei"); includeGroup("net.mezzdev.config") }
+    }
 }
 
 dependencies {
+    // Optional: compiled against JEI's API, never bundled. The plugin only loads when JEI is installed.
+    compileOnly("mezz.jei:jei-${prop("minecraft_version")}-neoforge-api:${prop("jei_version")}")
+    // JEI in the development runs only, to check the plugin.
+    localRuntime("mezz.jei:jei-${prop("minecraft_version")}-neoforge:${prop("jei_version")}")
     testImplementation(platform("org.junit:junit-bom:5.11.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

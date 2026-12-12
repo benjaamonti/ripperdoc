@@ -22,7 +22,7 @@ public final class ModCreativeTabs {
                     .icon(() -> ModItems.TITANIUM_INGOT.get().getDefaultInstance())
                     .displayItems((params, output) -> {
                         ModItems.ITEMS.getEntries().forEach(item -> output.accept(item.get()));
-                        Components.implants().forEach(id -> BuiltInRegistries.ITEM.getOptional(id).ifPresent(implant -> output.accept(BlueprintItem.of(implant))));
+                        Components.blueprintable().forEach(item -> output.accept(BlueprintItem.of(item)));
                     })
                     .build());
 

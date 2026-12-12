@@ -27,7 +27,7 @@ public class EngineeringTableMenu extends MachineMenu {
         this(id, inventory, buf.readBlockPos(), new ItemStackHandler(EngineeringTableBlockEntity.SIZE) {
             @Override
             public boolean isItemValid(int slot, ItemStack stack) {
-                return EngineeringTableBlockEntity.isValid(slot, stack);
+                return EngineeringTableBlockEntity.isValid(inventory.player.level(), slot, stack);
             }
         }, null, new SimpleContainerData(1));
     }

@@ -1,0 +1,16 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:adrenaline_pump"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:actuator",
+      "count": 1
+    },
+    {
+      "id": "ripperdoc:bioreactor",
+      "count": 2
+    }
+  ]
+}

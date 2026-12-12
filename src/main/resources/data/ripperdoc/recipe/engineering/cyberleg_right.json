@@ -1,0 +1,28 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:cyberleg_right"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:actuator",
+      "count": 4
+    },
+    {
+      "id": "ripperdoc:titanium_mesh",
+      "count": 2
+    },
+    {
+      "id": "ripperdoc:chrome_plating",
+      "count": 2
+    },
+    {
+      "id": "ripperdoc:fiber_optics",
+      "count": 1
+    },
+    {
+      "id": "ripperdoc:synthetic_nerves",
+      "count": 1
+    }
+  ]
+}

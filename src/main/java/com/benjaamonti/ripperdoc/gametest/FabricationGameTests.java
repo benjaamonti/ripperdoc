@@ -37,12 +37,24 @@ public final class FabricationGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void everyBuildableItemHasAnEngineeringRecipe(GameTestHelper helper) {
+        for (var item : Components.blueprintable()) {
+            helper.assertTrue(Components.recipe(helper.getLevel(), item) != null,
+                    "no engineering recipe for " + BuiltInRegistries.ITEM.getKey(item));
+        }
+        List<ItemStack> monowire = Components.of(helper.getLevel(), ModItems.MONOWIRE.get());
+        int total = monowire.stream().mapToInt(ItemStack::getCount).sum();
+        helper.assertTrue(monowire.size() == 4 && total == 6, "monowire recipe read from data, got " + monowire);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void dismantlingGivesComponents(GameTestHelper helper) {
         helper.setBlock(POS, ModBlocks.ENGINEERING_TABLE.get());
         EngineeringTableBlockEntity table = helper.getBlockEntity(POS);
         table.items().setStackInSlot(EngineeringTableBlockEntity.INPUT, new ItemStack(ModItems.CYBEREYES.get()));
 
-        int full = Components.of(ModItems.CYBEREYES.get()).stream().mapToInt(ItemStack::getCount).sum();
+        int full = Components.of(helper.getLevel(), ModItems.CYBEREYES.get()).stream().mapToInt(ItemStack::getCount).sum();
         helper.assertTrue(table.dismantle(helper.getLevel().random), "dismantling should work");
         helper.assertTrue(table.items().getStackInSlot(EngineeringTableBlockEntity.INPUT).isEmpty(), "implant used up");
         int got = partCount(table);
@@ -68,7 +80,7 @@ public final class FabricationGameTests {
     public static void blueprintBuildsImplant(GameTestHelper helper) {
         helper.setBlock(POS, ModBlocks.ENGINEERING_TABLE.get());
         EngineeringTableBlockEntity table = helper.getBlockEntity(POS);
-        List<ItemStack> needs = Components.of(ModItems.CYBEREYES.get());
+        List<ItemStack> needs = Components.of(helper.getLevel(), ModItems.CYBEREYES.get());
         table.items().setStackInSlot(EngineeringTableBlockEntity.BLUEPRINT, BlueprintItem.of(ModItems.CYBEREYES.get()));
         helper.assertTrue(table.items().getStackInSlot(EngineeringTableBlockEntity.OUTPUT).isEmpty(), "no parts yet");
 

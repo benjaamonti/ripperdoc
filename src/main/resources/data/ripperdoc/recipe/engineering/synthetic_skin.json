@@ -1,0 +1,20 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:synthetic_skin"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:bioreactor",
+      "count": 1
+    },
+    {
+      "id": "ripperdoc:chrome_plating",
+      "count": 3
+    },
+    {
+      "id": "ripperdoc:fiber_optics",
+      "count": 2
+    }
+  ]
+}

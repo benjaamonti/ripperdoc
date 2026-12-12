@@ -1,0 +1,20 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:cyberheart"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:actuator",
+      "count": 2
+    },
+    {
+      "id": "ripperdoc:titanium_mesh",
+      "count": 1
+    },
+    {
+      "id": "ripperdoc:synthetic_nerves",
+      "count": 1
+    }
+  ]
+}

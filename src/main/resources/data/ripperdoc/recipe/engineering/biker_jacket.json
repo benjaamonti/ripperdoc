@@ -1,0 +1,20 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:biker_jacket"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:titanium_mesh",
+      "count": 1
+    },
+    {
+      "id": "minecraft:leather",
+      "count": 8
+    },
+    {
+      "id": "minecraft:black_dye",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:internal_defibrillator"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:actuator",
+      "count": 1
+    },
+    {
+      "id": "ripperdoc:fullerene_microstructures",
+      "count": 2
+    },
+    {
+      "id": "ripperdoc:microelectric_cells",
+      "count": 2
+    }
+  ]
+}

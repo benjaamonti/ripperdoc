@@ -1,0 +1,20 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:myomer_muscle"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:actuator",
+      "count": 3
+    },
+    {
+      "id": "ripperdoc:titanium_mesh",
+      "count": 1
+    },
+    {
+      "id": "ripperdoc:fiber_optics",
+      "count": 2
+    }
+  ]
+}

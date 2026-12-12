@@ -20,7 +20,7 @@ public class ScannerMenu extends MachineMenu {
         this(id, inventory, buf.readBlockPos(), new ItemStackHandler(ScannerBlockEntity.SIZE) {
             @Override
             public boolean isItemValid(int slot, ItemStack stack) {
-                return ScannerBlockEntity.isValid(slot, stack);
+                return ScannerBlockEntity.isValid(inventory.player.level(), slot, stack);
             }
         }, new SimpleContainerData(2));
     }

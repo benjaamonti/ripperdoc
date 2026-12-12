@@ -1,0 +1,16 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:quickdraw_flywheels"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:actuator",
+      "count": 4
+    },
+    {
+      "id": "ripperdoc:chrome_plating",
+      "count": 2
+    }
+  ]
+}
