@@ -3,6 +3,7 @@ package com.benjaamonti.ripperdoc.command;
 import com.benjaamonti.ripperdoc.cyberware.BodySlot;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareData;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareManager;
+import com.benjaamonti.ripperdoc.registry.ModEffects;
 import com.benjaamonti.ripperdoc.implant.LimbEffects;
 import com.benjaamonti.ripperdoc.cyberware.ImplantItem;
 import com.mojang.brigadier.CommandDispatcher;
@@ -24,6 +25,7 @@ import net.minecraft.commands.arguments.item.ItemArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -74,6 +76,10 @@ public final class RipperdocCommand {
                         .requires(s -> s.hasPermission(2))
                         .then(Commands.argument("targets", EntityArgument.players())
                                 .executes(c -> clear(c.getSource(), EntityArgument.getPlayers(c, "targets")))))
+                .then(Commands.literal("reset")
+                        .requires(s -> s.hasPermission(2))
+                        .then(Commands.argument("targets", EntityArgument.players())
+                                .executes(c -> reset(c.getSource(), EntityArgument.getPlayers(c, "targets")))))
                 .then(Commands.literal("energy")
                         .requires(s -> s.hasPermission(2))
                         .then(Commands.argument("targets", EntityArgument.players())
@@ -174,6 +180,29 @@ public final class RipperdocCommand {
         int count = total;
         source.sendSuccess(() -> Component.translatable("ripperdoc.command.cleared", count, targets.size()), true);
         return total;
+    }
+
+    /**
+     * Gets a player out of a broken state: natural body back, implants returned to the inventory,
+     * no rejection, cyberpsychosis or missing-part effects, full health and air.
+     */
+    private static int reset(CommandSourceStack source, Collection<ServerPlayer> targets) {
+        for (ServerPlayer player : targets) {
+            List<ItemStack> removed = CyberwareManager.clear(player);
+            removed.forEach(stack -> player.getInventory().placeItemBackInInventory(stack));
+            CyberwareManager.data(player).setStoredEnergy(0);
+            for (var effect : List.of(ModEffects.REJECTION, MobEffects.CONFUSION, MobEffects.WEAKNESS, MobEffects.HUNGER,
+                    MobEffects.MOVEMENT_SLOWDOWN, MobEffects.DARKNESS, MobEffects.BLINDNESS)) {
+                player.removeEffect(effect);
+            }
+            if (player.isAlive()) {
+                player.setHealth(player.getMaxHealth());
+                player.setAirSupply(player.getMaxAirSupply());
+            }
+            CyberwareManager.refresh(player);
+        }
+        source.sendSuccess(() -> Component.translatable("ripperdoc.command.reset", targets.size()), true);
+        return targets.size();
     }
 
     private static int setEnergy(CommandSourceStack source, Collection<ServerPlayer> targets, int amount) {

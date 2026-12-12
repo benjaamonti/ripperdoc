@@ -22,6 +22,10 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<Boolean>> ENABLED = COMPONENTS.registerComponentType("enabled",
             b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
 
+    /** How worn out an implant is, from 0 to {@link com.benjaamonti.ripperdoc.cyberware.Wear#MAX}. Missing means new. */
+    public static final Supplier<DataComponentType<Integer>> WEAR = COMPONENTS.registerComponentType("wear",
+            b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
     /** Air stored in a compressed oxygen implant, in ticks. */
     public static final Supplier<DataComponentType<Integer>> STORED_AIR = COMPONENTS.registerComponentType("stored_air",
             b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));

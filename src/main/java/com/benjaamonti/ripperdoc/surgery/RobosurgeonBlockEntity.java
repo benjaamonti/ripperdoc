@@ -177,6 +177,10 @@ public class RobosurgeonBlockEntity extends BlockEntity {
             player.displayClientMessage(Component.translatable("ripperdoc.surgery.would_kill"), true);
             return;
         }
+        if (!outcome.stranded().isEmpty()) {
+            player.displayClientMessage(Component.translatable("ripperdoc.surgery.would_strand"), true);
+            return;
+        }
         if (!outcome.changes()) {
             player.displayClientMessage(Component.translatable("ripperdoc.surgery.nothing_to_do"), true);
             return;
@@ -222,8 +226,9 @@ public class RobosurgeonBlockEntity extends BlockEntity {
     /** Swaps the implants. Returns false if the plan can no longer be carried out safely. */
     private boolean operate(ServerPlayer player) {
         SurgeryPlan.Outcome outcome = preview(player);
-        if (outcome.fatal() || !outcome.changes()) {
-            player.displayClientMessage(Component.translatable("ripperdoc.surgery.would_kill"), true);
+        if (outcome.blocked() || !outcome.changes()) {
+            player.displayClientMessage(Component.translatable(
+                    outcome.fatal() ? "ripperdoc.surgery.would_kill" : "ripperdoc.surgery.would_strand"), true);
             return false;
         }
 

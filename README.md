@@ -39,12 +39,20 @@ any other content mod.
   Below 25 the player starts suffering cyberpsychosis (nausea), below 15 it gets
   worse (weakness, hunger) and below 0 the body starts rejecting the chrome. The
   immunosuppressant implant and neuropozyne hold rejection back for a while.
+- **Wear.** Implants wear out with use and stop working once fully worn. Repair them
+  at an anvil with chrome plating (each one fixes a quarter). Natural parts and the
+  parts that replace them (cyberarms, cyberlegs, cybereyes, the cyberheart...) never
+  wear, so a worn implant can't leave you without a vital part.
+- **Safe surgery.** The chamber won't take out a part you can't live without
+  (brain, heart, spine, muscles, lungs) unless you're putting a replacement in, and
+  it won't take out an arm or a leg while upgrades are still mounted on it.
 - **Radio.** A cranial broadcaster talks to radio beacons. A Radio Kit, or a Radio
   Beacon on top of a tower of Radio Tower Components, reaches further and draws
   Cyberzombies to the area more often.
 - **Server config.** `serverconfig/ripperdoc-server.toml` in each world sets max
   humanity, the cyberpsychosis thresholds (or turns it off), the base energy capacity,
-  and implants that are disabled on the server.
+  implants that are disabled on the server, how fast implants wear, and what happens
+  to implants when a player dies: keep them, drop them, or drop them with some worn.
 
 ## Controls
 
@@ -66,6 +74,7 @@ drawn on the player, in first person too.
 | `/ripperdoc install <players> <implant>` | Installs an implant |
 | `/ripperdoc remove <player> <slot> <number>` | Removes an implant and gives it back |
 | `/ripperdoc clear <players>` | Removes every implant |
+| `/ripperdoc reset <players>` | Gets a stuck player out of trouble: natural body back, implants to the inventory, effects cleared, full health |
 | `/ripperdoc energy <players> <amount>` | Sets stored energy |
 
 All of them except `info` on yourself need operator permissions.

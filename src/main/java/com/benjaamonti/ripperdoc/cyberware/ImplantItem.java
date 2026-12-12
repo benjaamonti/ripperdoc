@@ -151,7 +151,7 @@ public class ImplantItem extends Item {
 
     /** False if the player switched the implant off. Implants that can't be switched off are always on. */
     public static boolean isEnabled(ItemStack stack) {
-        return !Boolean.FALSE.equals(stack.get(ModDataComponents.ENABLED.get()));
+        return !Boolean.FALSE.equals(stack.get(ModDataComponents.ENABLED.get())) && !Wear.isBroken(stack);
     }
 
     public static void setEnabled(ItemStack stack, boolean enabled) {
@@ -205,6 +205,22 @@ public class ImplantItem extends Item {
     }
 
     @Override
+    public boolean isBarVisible(ItemStack stack) {
+        return Wear.get(stack) > 0;
+    }
+
+    @Override
+    public int getBarWidth(ItemStack stack) {
+        return Math.round(13.0f - 13.0f * Wear.get(stack) / Wear.MAX);
+    }
+
+    @Override
+    public int getBarColor(ItemStack stack) {
+        float left = 1.0f - (float) Wear.get(stack) / Wear.MAX;
+        return net.minecraft.util.Mth.hsvToRgb(left / 3.0f, 1.0f, 1.0f);
+    }
+
+    @Override
     public Component getName(ItemStack stack) {
         Component name = super.getName(stack);
         return isScavenged(stack) ? Component.translatable("ripperdoc.quality.scavenged.name", name) : name;
@@ -217,6 +233,11 @@ public class ImplantItem extends Item {
         }
         if (isScavenged(stack)) {
             tooltip.add(Component.translatable("ripperdoc.quality.scavenged").withStyle(ChatFormatting.DARK_RED));
+        }
+        if (Wear.isBroken(stack)) {
+            tooltip.add(Component.translatable("ripperdoc.wear.broken").withStyle(ChatFormatting.RED));
+        } else if (Wear.get(stack) > 0) {
+            tooltip.add(Component.translatable("ripperdoc.wear.worn", Wear.get(stack) * 100 / Wear.MAX).withStyle(ChatFormatting.GRAY));
         }
         if (toggleable) {
             tooltip.add(Component.translatable(isEnabled(stack) ? "ripperdoc.tooltip.enabled" : "ripperdoc.tooltip.disabled")

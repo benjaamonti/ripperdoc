@@ -280,5 +280,11 @@
   "item.ripperdoc.human_muscle": "Human Muscles",
   "item.ripperdoc.human_muscle.desc": "The original part. Nothing to power, nothing to lose.",
   "item.ripperdoc.human_bone": "Human Bones",
-  "item.ripperdoc.human_bone.desc": "The original part. Nothing to power, nothing to lose."
+  "item.ripperdoc.human_bone.desc": "The original part. Nothing to power, nothing to lose.",
+  "ripperdoc.surgery.stranded": "Take these out too, they're mounted on what you're removing: %s",
+  "ripperdoc.surgery.would_strand": "The operation was called off: take out the upgrades mounted on that part first",
+  "ripperdoc.wear.worn": "Worn: %s%%",
+  "ripperdoc.wear.broken": "Broken. Repair it with chrome plating at an anvil.",
+  "ripperdoc.wear.broke": "Your %s wore out and stopped working.",
+  "ripperdoc.command.reset": "Reset the body of %s player(s): natural parts back, implants in the inventory."
 }

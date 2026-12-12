@@ -29,6 +29,11 @@ public final class RipperdocConfig {
     public static final ModConfigSpec.IntValue SCANNER_TIME;
     public static final ModConfigSpec.IntValue CHARGER_FE_PER_ENERGY;
 
+    public static final ModConfigSpec.EnumValue<DeathMode> DEATH_MODE;
+    public static final ModConfigSpec.BooleanValue DEATH_KEEP_INVENTORY;
+    public static final ModConfigSpec.DoubleValue DEATH_DAMAGE_CHANCE;
+    public static final ModConfigSpec.IntValue WEAR_INTERVAL;
+
     public static final ModConfigSpec.BooleanValue CYBERZOMBIES;
     public static final ModConfigSpec.DoubleValue CYBERZOMBIE_DROP_CHANCE;
     public static final ModConfigSpec.DoubleValue BRUTE_CHANCE;
@@ -96,6 +101,28 @@ public final class RipperdocConfig {
                 .defineInRange("chargerFePerEnergy", 1, 0, 1_000_000);
         builder.pop();
 
+        builder.comment("What happens to a player's implants when they die.").push("death");
+        DEATH_MODE = builder
+                .comment("KEEP: implants stay in the body. DROP: implants fall where the player died and they respawn",
+                        "with natural body parts. DROP_DAMAGED: like DROP, but some of the dropped implants are worn.")
+                .defineEnum("mode", DeathMode.KEEP);
+        DEATH_KEEP_INVENTORY = builder
+                .comment("With the keepInventory game rule on, implants always stay in the body.")
+                .define("respectKeepInventory", true);
+        DEATH_DAMAGE_CHANCE = builder
+                .comment("With DROP_DAMAGED, percent chance each dropped implant comes out worn (a quarter to three",
+                        "quarters of the way to broken).")
+                .defineInRange("damagedChance", 50.0, 0.0, 100.0);
+        builder.pop();
+
+        builder.comment("Implants wear out with use. A fully worn implant stops working until it's repaired with",
+                "chrome plating at an anvil. Natural parts and the parts that replace them never wear.").push("wear");
+        WEAR_INTERVAL = builder
+                .comment("Seconds of use for each point of wear; an implant breaks at 1000. 0 turns wear off.",
+                        "The default of 120 gives a bit over 33 hours of use.")
+                .defineInRange("secondsPerPoint", 120, 0, 1_000_000);
+        builder.pop();
+
         builder.comment("Cyberzombies and the gear zombies can spawn with. Spawn weight and biomes are in the",
                 "data pack file data/ripperdoc/neoforge/biome_modifier/cyberzombies.json.").push("mobs");
         CYBERZOMBIES = builder
@@ -117,6 +144,8 @@ public final class RipperdocConfig {
 
         SPEC = builder.build();
     }
+
+    public enum DeathMode { KEEP, DROP, DROP_DAMAGED }
 
     private RipperdocConfig() {}
 }
