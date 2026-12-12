@@ -8,7 +8,11 @@ import com.benjaamonti.ripperdoc.registry.ModEffects;
 import com.benjaamonti.ripperdoc.registry.ModItems;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -228,7 +232,8 @@ public final class CyberwareManager {
 
         for (int i = 0; i < entries.size(); i++) {
             if (entries.get(i).stack().getItem() instanceof ImplantItem implant) {
-                implant.tickSecond(player, entries.get(i).stack(), energy.powered()[i]);
+                ItemStack stack = entries.get(i).stack();
+                implant.tickSecond(player, stack, energy.powered()[i] && ImplantItem.isEnabled(stack));
             }
         }
 
@@ -238,6 +243,18 @@ public final class CyberwareManager {
         if (changed) {
             player.syncData(ModAttachments.CYBERWARE);
         }
+    }
+
+    /** Switches an installed implant on or off. Returns false if it can't be switched. */
+    public static boolean toggle(ServerPlayer player, BodySlot slot, int index) {
+        CyberwareData data = ensureInitialized(player);
+        List<ItemStack> inSlot = data.get(slot);
+        if (index < 0 || index >= inSlot.size()) return false;
+        ItemStack stack = inSlot.get(index);
+        if (!(stack.getItem() instanceof ImplantItem implant) || !implant.isToggleable()) return false;
+        ImplantItem.setEnabled(stack, !ImplantItem.isEnabled(stack));
+        refresh(player);
+        return true;
     }
 
     /** Spends stored energy outside the regular grid (for one-off effects). Returns false if there isn't enough. */
@@ -263,9 +280,14 @@ public final class CyberwareManager {
 
     private static List<ImplantStats> statsOf(Player player, List<CyberwareData.Entry> entries) {
         List<ImplantStats> stats = new ArrayList<>(entries.size());
+        Map<Item, Integer> copies = new HashMap<>();
         for (CyberwareData.Entry entry : entries) {
-            stats.add(entry.stack().getItem() instanceof ImplantItem implant
-                    ? implant.currentStats(player, entry.stack()) : ImplantStats.NONE);
+            if (entry.stack().getItem() instanceof ImplantItem implant) {
+                int copy = copies.merge(implant, 1, Integer::sum) - 1;
+                stats.add(implant.currentStats(player, entry.stack(), copy));
+            } else {
+                stats.add(ImplantStats.NONE);
+            }
         }
         return stats;
     }
@@ -284,9 +306,12 @@ public final class CyberwareManager {
         data.appliedModifiers().clear();
 
         boolean[] powered = data.powered();
+        Set<Item> applied = new HashSet<>();
         for (int i = 0; i < entries.size() && i < powered.length; i++) {
             CyberwareData.Entry entry = entries.get(i);
-            if (!powered[i] || !(entry.stack().getItem() instanceof ImplantItem implant) || isDisabled(implant)) continue;
+            if (!powered[i] || !(entry.stack().getItem() instanceof ImplantItem implant) || isDisabled(implant)
+                    || !ImplantItem.isEnabled(entry.stack())) continue;
+            if (!applied.add(implant) && implant.attributesOnce()) continue;
 
             List<ImplantItem.AttributeBonus> bonuses = implant.attributes();
             for (int j = 0; j < bonuses.size(); j++) {
@@ -354,8 +379,9 @@ public final class CyberwareManager {
         }
 
         if (!data.hasWorkingEssential(Essential.HEART)) {
-            // A cyberheart without power stops pumping.
-            player.hurt(ModDamageTypes.source(player.level(), ModDamageTypes.HEARTLESS), 4.0f);
+            // A cyberheart without power stops pumping, and that's the end of it.
+            kill(player, ModDamageTypes.HEARTLESS);
+            return;
         }
         if (!data.hasWorkingEssential(Essential.MUSCLE)) {
             player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 3, true, true));
