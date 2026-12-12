@@ -31,7 +31,7 @@ import org.joml.Vector3f;
 public class MonowireHookRenderer extends EntityRenderer<MonowireHook> {
     private static final ResourceLocation LINE = Ripperdoc.id("textures/entity/monowire_line.png");
     private static final ResourceLocation TIP = Ripperdoc.id("textures/entity/monowire_hook.png");
-    private static final float LINE_WIDTH = 0.035f;
+    private static final float LINE_WIDTH = 0.05f;
     private static final float TIP_SIZE = 0.09f;
 
     public MonowireHookRenderer(EntityRendererProvider.Context context) {
