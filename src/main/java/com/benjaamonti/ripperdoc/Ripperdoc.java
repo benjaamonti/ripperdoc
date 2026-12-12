@@ -1,11 +1,13 @@
 package com.benjaamonti.ripperdoc;
 
+import com.benjaamonti.ripperdoc.registry.ModArmorMaterials;
 import com.benjaamonti.ripperdoc.registry.ModAttachments;
 import com.benjaamonti.ripperdoc.registry.ModBlockEntities;
 import com.benjaamonti.ripperdoc.registry.ModBlocks;
 import com.benjaamonti.ripperdoc.registry.ModCreativeTabs;
 import com.benjaamonti.ripperdoc.registry.ModDataComponents;
 import com.benjaamonti.ripperdoc.registry.ModEffects;
+import com.benjaamonti.ripperdoc.registry.ModEntities;
 import com.benjaamonti.ripperdoc.registry.ModItems;
 import com.benjaamonti.ripperdoc.registry.ModMenus;
 import com.mojang.logging.LogUtils;
@@ -23,7 +25,9 @@ public final class Ripperdoc {
 
     public Ripperdoc(IEventBus modBus, ModContainer container) {
         ModBlocks.BLOCKS.register(modBus);
+        ModArmorMaterials.MATERIALS.register(modBus);
         ModItems.ITEMS.register(modBus);
+        ModEntities.ENTITIES.register(modBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modBus);
         ModMenus.MENUS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);

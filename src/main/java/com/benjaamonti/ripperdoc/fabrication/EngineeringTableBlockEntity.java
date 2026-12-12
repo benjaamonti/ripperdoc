@@ -2,7 +2,6 @@ package com.benjaamonti.ripperdoc.fabrication;
 
 import com.benjaamonti.ripperdoc.RipperdocConfig;
 import com.benjaamonti.ripperdoc.registry.ModBlockEntities;
-import com.benjaamonti.ripperdoc.registry.ModTags;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -64,7 +63,7 @@ public class EngineeringTableBlockEntity extends MachineBlockEntity {
     public static boolean isValid(int slot, ItemStack stack) {
         if (slot == INPUT) return Components.canDismantle(stack);
         if (slot == PAPER) return stack.is(Items.PAPER);
-        if (slot >= FIRST_PART && slot < FIRST_PART + PARTS) return stack.is(ModTags.COMPONENTS) || stack.getItem() instanceof BlueprintItem;
+        if (slot >= FIRST_PART && slot < FIRST_PART + PARTS) return true; // some things need vanilla parts, like leather
         if (slot == BLUEPRINT) return BlueprintItem.target(stack) != null;
         return false;
     }

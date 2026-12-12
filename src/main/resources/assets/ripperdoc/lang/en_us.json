@@ -250,5 +250,12 @@
   "ripperdoc.engineering.paper": "Paper: each one may become a blueprint of what you take apart",
   "ripperdoc.engineering.blueprint": "A blueprint: builds its implant from the parts beside it",
   "ripperdoc.scanner.input": "An implant to study. More copies raise the chance.",
-  "ripperdoc.scanner.chance": "Blueprint chance: %s%%"
+  "ripperdoc.scanner.chance": "Blueprint chance: %s%%",
+  "item.ripperdoc.katana": "Katana",
+  "item.ripperdoc.mirrorshades": "Mirrorshades",
+  "item.ripperdoc.mirrorshades_round": "Round Mirrorshades",
+  "item.ripperdoc.biker_jacket": "Biker Jacket",
+  "item.ripperdoc.trench_coat": "Trench Coat",
+  "item.ripperdoc.cyberzombie_spawn_egg": "Cyberzombie Spawn Egg",
+  "entity.ripperdoc.cyberzombie": "Cyberzombie"
 }

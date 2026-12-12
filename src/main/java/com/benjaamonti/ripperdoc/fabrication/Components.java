@@ -1,7 +1,6 @@
 package com.benjaamonti.ripperdoc.fabrication;
 
 import com.benjaamonti.ripperdoc.Ripperdoc;
-import com.benjaamonti.ripperdoc.cyberware.ImplantItem;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -12,7 +11,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * What each implant is made of, from the original Cyberware. The Engineering Table takes an implant
+ * What each implant (and the katana and clothes) is made of, from the original Cyberware. The Engineering Table takes an implant
  * apart into these, and builds one from a blueprint and these.
  */
 public final class Components {
@@ -93,6 +92,12 @@ public final class Components {
         add("implanted_spurs", actuator, 1, mesh, 1, plating, 1);
         add("aquatic_propulsion", actuator, 2, mesh, 1, cell, 1);
         add("deployable_wheels", actuator, 2, cell, 2);
+
+        add("katana", "minecraft:iron_ingot", 2, mesh, 1, plating, 1);
+        add("trench_coat", mesh, 2, "minecraft:leather", 12, "minecraft:black_dye", 1);
+        add("biker_jacket", mesh, 1, "minecraft:leather", 8, "minecraft:black_dye", 1);
+        add("mirrorshades", "minecraft:black_stained_glass", 4, plating, 1);
+        add("mirrorshades_round", "minecraft:black_stained_glass", 4, plating, 1);
     }
 
     private static void add(String implant, Object... parts) {
@@ -105,14 +110,15 @@ public final class Components {
 
     /** The components an item is made of, or an empty list if it can't be taken apart. */
     public static List<ItemStack> of(Item item) {
-        if (!(item instanceof ImplantItem)) return List.of();
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
         if (!id.getNamespace().equals(Ripperdoc.MOD_ID)) return List.of();
         List<Part> parts = RECIPES.get(id.getPath());
         if (parts == null) return List.of();
         List<ItemStack> stacks = new ArrayList<>(parts.size());
         for (Part part : parts) {
-            stacks.add(new ItemStack(BuiltInRegistries.ITEM.get(Ripperdoc.id(part.component())), part.count()));
+            ResourceLocation partId = part.component().contains(":")
+                    ? ResourceLocation.parse(part.component()) : Ripperdoc.id(part.component());
+            stacks.add(new ItemStack(BuiltInRegistries.ITEM.get(partId), part.count()));
         }
         return stacks;
     }
