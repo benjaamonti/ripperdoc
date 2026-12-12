@@ -286,5 +286,12 @@
   "ripperdoc.wear.worn": "Worn: %s%%",
   "ripperdoc.wear.broken": "Broken. Repair it with chrome plating at an anvil.",
   "ripperdoc.wear.broke": "Your %s wore out and stopped working.",
-  "ripperdoc.command.reset": "Reset the body of %s player(s): natural parts back, implants in the inventory."
+  "ripperdoc.command.reset": "Reset the body of %s player(s): natural parts back, implants in the inventory.",
+  "item.ripperdoc.monowire": "Monowire",
+  "item.ripperdoc.monowire.desc": "Fires a grappling line from the wrist (G). Swing, reel in or out with the mouse wheel, and jump to let go.",
+  "key.ripperdoc.monowire": "Fire or pull back the monowire",
+  "key.ripperdoc.monowire_up": "Reel in the monowire",
+  "key.ripperdoc.monowire_down": "Reel out the monowire",
+  "ripperdoc.monowire.no_energy": "Not enough energy to fire the monowire",
+  "entity.ripperdoc.monowire_hook": "Monowire"
 }

@@ -325,6 +325,11 @@ public final class ModItems {
             .incompatibleWith(FINE_MANIPULATORS_ID)
             .incompatibleWith(REINFORCED_FIST_ID));
 
+    /** A monofilament line fired from the wrist: swing, reel in and jump off. */
+    public static final DeferredItem<ImplantItem> MONOWIRE = implant("monowire", BodySlot.HAND, b -> b
+            .humanity(4)
+            .requiresAnyOf(CYBERARM_LEFT_ID, CYBERARM_RIGHT_ID));
+
     public static final DeferredItem<ImplantItem> REINFORCED_FIST = implant("reinforced_fist", BodySlot.HAND, b -> b
             .humanity(1)
             .requiresAnyOf(CYBERARM_LEFT_ID, CYBERARM_RIGHT_ID)

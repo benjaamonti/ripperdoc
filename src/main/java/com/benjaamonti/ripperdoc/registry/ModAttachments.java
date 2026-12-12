@@ -29,5 +29,9 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<ImplantState>> IMPLANT_STATE = ATTACHMENTS.register("implant_state",
             () -> AttachmentType.builder(ImplantState::new).build());
 
+    /** The monowire line a player is holding. Never saved or synced (the line is an entity of its own). */
+    public static final Supplier<AttachmentType<com.benjaamonti.ripperdoc.grapple.Grapple.State>> GRAPPLE = ATTACHMENTS.register("grapple",
+            () -> AttachmentType.builder(com.benjaamonti.ripperdoc.grapple.Grapple.State::new).build());
+
     private ModAttachments() {}
 }

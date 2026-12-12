@@ -39,6 +39,9 @@ public final class RipperdocConfig {
     public static final ModConfigSpec.DoubleValue BRUTE_CHANCE;
     public static final ModConfigSpec.BooleanValue ZOMBIE_CLOTHES;
     public static final ModConfigSpec.BooleanValue CYBERZOMBIE_KATANAS;
+    public static final ModConfigSpec.IntValue MONOWIRE_RANGE;
+    public static final ModConfigSpec.IntValue MONOWIRE_ENERGY;
+    public static final ModConfigSpec.DoubleValue MONOWIRE_DAMAGE;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -81,6 +84,12 @@ public final class RipperdocConfig {
                 .comment("Item ids of implants that can't be installed on this server, e.g. [\"ripperdoc:myomer_muscle\"].")
                 .defineListAllowEmpty("disabled", List.of(), () -> "ripperdoc:",
                         o -> o instanceof String s && ResourceLocation.tryParse(s) != null);
+        builder.pop();
+
+        builder.comment("The monowire grapple in the hand slot.").push("monowire");
+        MONOWIRE_RANGE = builder.comment("How far the line reaches, in blocks.").defineInRange("range", 30, 4, 128);
+        MONOWIRE_ENERGY = builder.comment("Energy spent each time the line is fired.").defineInRange("energyPerShot", 25, 0, 10000);
+        MONOWIRE_DAMAGE = builder.comment("Damage the tip does to a creature it hits.").defineInRange("hitDamage", 2.0, 0.0, 100.0);
         builder.pop();
 
         builder.comment("Machines that take implants apart and make new ones, same defaults as the original.").push("machines");

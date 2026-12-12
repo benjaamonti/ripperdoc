@@ -33,7 +33,7 @@ public final class ZombieWare {
         w(UNCOMMON, "subdermal_spikes", "synthetic_skin", "wired_reflexes", "bonelacing", "marrow_battery",
                 "implanted_spurs", "deployable_wheels");
         w(RARE, "immunosuppressant", "myomer_muscle", "citrate_enhancement", "quickdraw_flywheels", "fine_manipulators",
-                "retractable_claws", "reinforced_fist", "linear_actuators", "fall_bracers", "aquatic_propulsion");
+                "retractable_claws", "monowire", "reinforced_fist", "linear_actuators", "fall_bracers", "aquatic_propulsion");
     }
 
     private static void w(int weight, String... ids) {
