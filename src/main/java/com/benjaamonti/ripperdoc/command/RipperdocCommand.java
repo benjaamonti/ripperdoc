@@ -105,9 +105,11 @@ public final class RipperdocCommand {
     private static int install(CommandSourceStack source, Collection<ServerPlayer> targets, ItemStack stack) {
         int installed = 0;
         for (ServerPlayer player : targets) {
-            CyberwareManager.InstallResult result = CyberwareManager.install(player, stack);
+            CyberwareManager.Installation installation = CyberwareManager.install(player, stack, true);
+            CyberwareManager.InstallResult result = installation.result();
             if (result == CyberwareManager.InstallResult.SUCCESS) {
                 installed++;
+                if (!installation.replaced().isEmpty()) player.getInventory().placeItemBackInInventory(installation.replaced());
                 source.sendSuccess(() -> Component.translatable("ripperdoc.command.installed",
                         stack.getHoverName(), player.getDisplayName()), true);
             } else {

@@ -3,7 +3,6 @@ package com.benjaamonti.ripperdoc.registry;
 import com.benjaamonti.ripperdoc.Ripperdoc;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.level.Level;
@@ -12,11 +11,23 @@ import net.minecraft.world.level.Level;
  * Damage types are data-driven; the json files live in {@code data/ripperdoc/damage_type}.
  */
 public final class ModDamageTypes {
-    public static final ResourceKey<DamageType> REJECTION = ResourceKey.create(Registries.DAMAGE_TYPE,
-            ResourceLocation.fromNamespaceAndPath(Ripperdoc.MOD_ID, "rejection"));
+    public static final ResourceKey<DamageType> REJECTION = key("rejection");
+    public static final ResourceKey<DamageType> BRAINLESS = key("brainless");
+    public static final ResourceKey<DamageType> HEARTLESS = key("heartless");
+    public static final ResourceKey<DamageType> SPINELESS = key("spineless");
+    public static final ResourceKey<DamageType> NO_MUSCLES = key("no_muscles");
+    public static final ResourceKey<DamageType> SURGERY = key("surgery");
+
+    private static ResourceKey<DamageType> key(String name) {
+        return ResourceKey.create(Registries.DAMAGE_TYPE, Ripperdoc.id(name));
+    }
+
+    public static DamageSource source(Level level, ResourceKey<DamageType> type) {
+        return new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(type));
+    }
 
     public static DamageSource rejection(Level level) {
-        return new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(REJECTION));
+        return source(level, REJECTION);
     }
 
     private ModDamageTypes() {}
