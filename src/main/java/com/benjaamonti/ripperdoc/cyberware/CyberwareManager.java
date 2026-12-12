@@ -245,6 +245,10 @@ public final class CyberwareManager {
 
         applyMissingEssentials(player, data);
         applyPsychosis(player, data.psychosisLevel());
+        if (Wear.isDue(player)) {
+            Wear.wearDown(player);
+            changed = false;
+        }
 
         if (changed) {
             player.syncData(ModAttachments.CYBERWARE);
@@ -257,7 +261,7 @@ public final class CyberwareManager {
         List<ItemStack> inSlot = data.get(slot);
         if (index < 0 || index >= inSlot.size()) return false;
         ItemStack stack = inSlot.get(index);
-        if (!(stack.getItem() instanceof ImplantItem implant) || !implant.isToggleable()) return false;
+        if (!(stack.getItem() instanceof ImplantItem implant) || !implant.isToggleable() || Wear.isBroken(stack)) return false;
         ImplantItem.setEnabled(stack, !ImplantItem.isEnabled(stack));
         refresh(player);
         return true;

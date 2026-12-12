@@ -8,12 +8,16 @@ import com.benjaamonti.ripperdoc.cyberware.CyberwareManager;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareManager.InstallResult;
 import com.benjaamonti.ripperdoc.cyberware.Essential;
 import com.benjaamonti.ripperdoc.cyberware.ImplantItem;
+import com.benjaamonti.ripperdoc.cyberware.Wear;
+import com.benjaamonti.ripperdoc.event.DeathRules;
 import com.benjaamonti.ripperdoc.registry.ModBlocks;
 import com.benjaamonti.ripperdoc.registry.ModItems;
 import com.benjaamonti.ripperdoc.surgery.RobosurgeonBlockEntity;
 import com.benjaamonti.ripperdoc.surgery.SurgeryChamberBlock;
 import com.benjaamonti.ripperdoc.surgery.SurgeryPlan;
 import java.util.List;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -303,9 +307,19 @@ public final class CyberwareGameTests {
             CyberwareManager.install(player, stack(ModItems.RETRACTABLE_CLAWS.get()));
             data = CyberwareManager.data(player);
             SurgeryPlan.Outcome armless = SurgeryPlan.simulate(data, List.of(markFor(data, ModItems.CYBERARM_RIGHT.get())), List.of(), max);
-            helper.assertTrue(armless.returned().stream().anyMatch(s -> s.is(ModItems.RETRACTABLE_CLAWS.get())), "claws come out with the arm");
+            helper.assertTrue(armless.stranded().stream().anyMatch(s -> s.is(ModItems.RETRACTABLE_CLAWS.get())), "claws would be left without an arm");
+            helper.assertTrue(armless.blocked(), "the arm can't come out while the claws are on it");
             helper.assertTrue(armless.missing().contains(Essential.RIGHT_ARM), "right arm missing");
             helper.assertFalse(armless.fatal(), "an arm isn't fatal");
+
+            data = CyberwareManager.data(player);
+            SurgeryPlan.Outcome both = SurgeryPlan.simulate(data, List.of(markFor(data, ModItems.CYBERARM_RIGHT.get()),
+                    markFor(data, ModItems.RETRACTABLE_CLAWS.get())), List.of(), max);
+            helper.assertFalse(both.blocked(), "arm and claws can come out together");
+            helper.assertTrue(both.returned().stream().anyMatch(s -> s.is(ModItems.RETRACTABLE_CLAWS.get())), "claws come out");
+
+            SurgeryPlan.Outcome breathless = SurgeryPlan.simulate(data, List.of(markFor(data, ModItems.naturalPart(Essential.LUNGS))), List.of(), max);
+            helper.assertTrue(breathless.blocked(), "the lungs can't come out without a replacement");
         });
     }
 
@@ -338,6 +352,75 @@ public final class CyberwareGameTests {
             helper.assertTrue(surgeon.staged().getStackInSlot(0).isEmpty(), "staged slot used up");
             helper.assertTrue(helper.getBlockState(lower).getValue(SurgeryChamberBlock.OPEN), "door opens again");
             player.getServer().getPlayerList().remove(player);
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void implantsWearOutAndGetRepaired(GameTestHelper helper) {
+        withPlayer(helper, player -> {
+            double baseHealth = player.getAttributeValue(Attributes.MAX_HEALTH);
+            CyberwareManager.install(player, stack(ModItems.BONELACING.get()));
+            CyberwareManager.install(player, stack(ModItems.CYBERHEART.get()), true);
+            CyberwareManager.install(player, stack(ModItems.INTERNAL_BATTERY.get()));
+            CyberwareData data = CyberwareManager.data(player);
+            data.setStoredEnergy(1000);
+            CyberwareManager.tickSecond(player);
+            helper.assertTrue(player.getAttributeValue(Attributes.MAX_HEALTH) > baseHealth, "bonelacing adds health");
+
+            ItemStack lacing = data.get(BodySlot.BONE).stream().filter(s -> s.is(ModItems.BONELACING.get())).findFirst().orElseThrow();
+            Wear.set(lacing, Wear.MAX - 1);
+            Wear.wearDown(player);
+            helper.assertTrue(Wear.isBroken(lacing), "bonelacing wore out");
+            helper.assertFalse(ImplantItem.isEnabled(lacing), "a broken implant doesn't work");
+            helper.assertValueEqual(player.getAttributeValue(Attributes.MAX_HEALTH), baseHealth, "no bonus from a broken implant");
+
+            ItemStack heart = data.get(BodySlot.HEART).get(0);
+            helper.assertFalse(Wear.canWear(heart), "a cyberheart never wears");
+            helper.assertFalse(Wear.canWear(stack(ModItems.naturalPart(Essential.EYES))), "natural parts never wear");
+
+            ItemStack worn = stack(ModItems.BONELACING.get());
+            Wear.set(worn, Wear.MAX);
+            AnvilUpdateEvent anvil = new AnvilUpdateEvent(worn, new ItemStack(BuiltInRegistries.ITEM.get(Ripperdoc.id("chrome_plating")), 3), "", 0, player);
+            Wear.onAnvil(anvil);
+            helper.assertValueEqual(Wear.get(anvil.getOutput()), Wear.MAX - 3 * Wear.REPAIR_PER_PLATING, "three platings repair three quarters");
+            helper.assertValueEqual(anvil.getMaterialCost(), 3, "uses three platings");
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void deathCanDropImplants(GameTestHelper helper) {
+        withPlayer(helper, player -> {
+            CyberwareManager.install(player, stack(ModItems.CYBEREYES.get()), true);
+            CyberwareManager.install(player, stack(ModItems.BONELACING.get()));
+            List<ItemStack> dropped = DeathRules.dropImplants(player, RipperdocConfig.DeathMode.DROP, player.getRandom());
+            helper.assertValueEqual(dropped.size(), 2, "both implants drop");
+            CyberwareData data = CyberwareManager.data(player);
+            helper.assertValueEqual(data.countInstalled(ModItems.naturalPart(Essential.EYES)), 1, "natural eyes back");
+            helper.assertValueEqual(data.countInstalled(ModItems.BONELACING.get()), 0, "bonelacing gone");
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void resetCommandRestoresTheBody(GameTestHelper helper) {
+        withPlayer(helper, player -> {
+            CyberwareManager.install(player, stack(ModItems.CYBERARM_RIGHT.get()), true);
+            CyberwareManager.install(player, stack(ModItems.RETRACTABLE_CLAWS.get()));
+            CyberwareData data = CyberwareManager.data(player);
+            data.remove(BodySlot.HEART, 0);
+            helper.assertTrue(data.findEssential(Essential.HEART) == null, "heartless before the reset");
+
+            var server = helper.getLevel().getServer();
+            try {
+                server.getCommands().getDispatcher().execute("ripperdoc reset @s",
+                        player.createCommandSourceStack().withPermission(4).withSuppressedOutput());
+            } catch (Exception e) {
+                throw new IllegalStateException("reset failed: " + e.getMessage(), e);
+            }
+
+            data = CyberwareManager.data(player);
+            helper.assertTrue(data.findEssential(Essential.HEART) != null, "heart back");
+            helper.assertValueEqual(data.countInstalled(ModItems.naturalPart(Essential.RIGHT_ARM)), 1, "natural arm back");
+            helper.assertTrue(player.getInventory().contains(stack(ModItems.RETRACTABLE_CLAWS.get())), "claws handed back");
         });
     }
 }

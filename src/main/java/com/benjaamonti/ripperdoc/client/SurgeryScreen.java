@@ -111,6 +111,13 @@ public class SurgeryScreen extends AbstractContainerScreen<SurgeryMenu> {
 
         if (outcome.fatal()) {
             lines.add(Component.translatable("ripperdoc.surgery.fatal", joined(outcome.missing(), true)).withStyle(ChatFormatting.DARK_RED));
+        } else if (!outcome.stranded().isEmpty()) {
+            MutableComponent names = Component.empty();
+            for (int i = 0; i < outcome.stranded().size(); i++) {
+                if (i > 0) names.append(", ");
+                names.append(outcome.stranded().get(i).getHoverName());
+            }
+            lines.add(Component.translatable("ripperdoc.surgery.stranded", names).withStyle(ChatFormatting.DARK_RED));
         } else if (!outcome.failures().isEmpty()) {
             SurgeryPlan.Failure failure = outcome.failures().get(0);
             lines.add(Component.translatable("ripperdoc.surgery.failed", failure.stack().getHoverName(), failure.reason().message())

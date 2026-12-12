@@ -280,5 +280,11 @@
   "item.ripperdoc.human_muscle": "Músculos humanos",
   "item.ripperdoc.human_muscle.desc": "La pieza original. No necesita energía ni cuesta humanidad.",
   "item.ripperdoc.human_bone": "Huesos humanos",
-  "item.ripperdoc.human_bone.desc": "La pieza original. No necesita energía ni cuesta humanidad."
+  "item.ripperdoc.human_bone.desc": "La pieza original. No necesita energía ni cuesta humanidad.",
+  "ripperdoc.surgery.stranded": "Sacá también estos, están montados en lo que vas a sacar: %s",
+  "ripperdoc.surgery.would_strand": "Se canceló la operación: primero sacá las mejoras montadas en esa parte",
+  "ripperdoc.wear.worn": "Desgaste: %s%%",
+  "ripperdoc.wear.broken": "Roto. Arreglalo con recubrimiento de cromo en un yunque.",
+  "ripperdoc.wear.broke": "Tu %s se gastó y dejó de funcionar.",
+  "ripperdoc.command.reset": "Se reinició el cuerpo de %s jugador(es): partes naturales de vuelta, implantes en el inventario."
 }

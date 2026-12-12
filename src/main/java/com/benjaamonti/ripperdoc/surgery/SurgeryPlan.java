@@ -24,8 +24,9 @@ import net.minecraft.world.item.ItemStack;
  * uses this to preview the result, and the Robosurgeon itself uses it to carry the operation out.
  */
 public final class SurgeryPlan {
-    /** Body parts nobody survives without. */
-    public static final Set<Essential> FATAL = EnumSet.of(Essential.BRAIN, Essential.HEART, Essential.BONE, Essential.MUSCLE);
+    /** Body parts nobody survives without. The chamber won't take one out without a replacement. */
+    public static final Set<Essential> FATAL = EnumSet.of(Essential.BRAIN, Essential.HEART, Essential.BONE, Essential.MUSCLE,
+            Essential.LUNGS);
 
     /** An installed implant chosen for removal. The item is kept so a changed body doesn't remove the wrong thing. */
     public record Mark(BodySlot slot, int index, Item item) {
@@ -49,14 +50,22 @@ public final class SurgeryPlan {
      * @param consumed how many items of each staged stack go in
      * @param failures staged implants that can't go in, and why
      * @param missing essential parts the body would be left without
+     * @param stranded implants that would be left without the part they're mounted on, like claws without an arm;
+     *                 they have to be marked for removal too, so nothing comes out by surprise
      */
     public record Outcome(CyberwareData body, List<ItemStack> returned, int[] consumed, List<Failure> failures,
-                          List<Essential> missing, int humanity, boolean unpowered, boolean changes) {
+                          List<Essential> missing, List<ItemStack> stranded, int humanity, boolean unpowered,
+                          boolean changes) {
         public boolean fatal() {
             for (Essential essential : missing) {
                 if (FATAL.contains(essential)) return true;
             }
             return false;
+        }
+
+        /** True if the chamber refuses to carry this out. */
+        public boolean blocked() {
+            return fatal() || !stranded.isEmpty();
         }
     }
 
@@ -101,16 +110,11 @@ public final class SurgeryPlan {
             }
         }
 
-        // Anything left without the implant it needs comes out too.
-        boolean removedSome = true;
-        while (removedSome) {
-            removedSome = false;
-            for (CyberwareData.Entry entry : body.entries()) {
-                if (entry.stack().getItem() instanceof ImplantItem implant && !CyberwareManager.requirementsMet(body, implant)) {
-                    returned.add(body.remove(entry.slot(), entry.index()));
-                    removedSome = true;
-                    break;
-                }
+        // Anything left without the implant it needs blocks the operation.
+        List<ItemStack> stranded = new ArrayList<>();
+        for (CyberwareData.Entry entry : body.entries()) {
+            if (entry.stack().getItem() instanceof ImplantItem implant && !CyberwareManager.requirementsMet(body, implant)) {
+                stranded.add(entry.stack());
             }
         }
 
@@ -119,7 +123,8 @@ public final class SurgeryPlan {
             if (body.findEssential(essential) == null) missing.add(essential);
         }
 
-        return new Outcome(body, returned, consumed, failures, missing, humanity(body, maxHumanity), unpowered(body), changes);
+        return new Outcome(body, returned, consumed, failures, missing, stranded, humanity(body, maxHumanity), unpowered(body),
+                changes);
     }
 
     /** Humanity left with these implants, counting stacked copies like the body does. */
