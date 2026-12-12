@@ -18,6 +18,10 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<Boolean>> SCAVENGED = COMPONENTS.registerComponentType("scavenged",
             b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
 
+    /** False when the player switched a toggleable implant off. Missing means on. */
+    public static final Supplier<DataComponentType<Boolean>> ENABLED = COMPONENTS.registerComponentType("enabled",
+            b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+
     /** Air stored in a compressed oxygen implant, in ticks. */
     public static final Supplier<DataComponentType<Integer>> STORED_AIR = COMPONENTS.registerComponentType("stored_air",
             b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));

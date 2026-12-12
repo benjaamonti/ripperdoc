@@ -117,7 +117,7 @@ public final class CyberwareData {
             List<ItemStack> list = installed.get(slot);
             if (list == null) continue;
             for (ItemStack stack : list) {
-                if (stack.is(item) && (i >= powered.length || powered[i])) count++;
+                if (stack.is(item) && ImplantItem.isEnabled(stack) && (i >= powered.length || powered[i])) count++;
                 i++;
             }
         }
@@ -126,6 +126,17 @@ public final class CyberwareData {
 
     public boolean isActive(Item item) {
         return countActive(item) > 0;
+    }
+
+    /** True if this installed stack is powered and switched on. */
+    public boolean isActive(ItemStack installed) {
+        List<Entry> entries = entries();
+        for (int i = 0; i < entries.size(); i++) {
+            if (entries.get(i).stack() == installed) {
+                return ImplantItem.isEnabled(installed) && (i >= powered.length || powered[i]);
+            }
+        }
+        return false;
     }
 
     /** The first installed stack of the item, to read or update its state. */

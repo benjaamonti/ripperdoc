@@ -4,20 +4,56 @@ import com.benjaamonti.ripperdoc.Ripperdoc;
 import com.benjaamonti.ripperdoc.cyberware.BodySlot;
 import com.benjaamonti.ripperdoc.cyberware.Essential;
 import com.benjaamonti.ripperdoc.cyberware.ImplantItem;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
-import net.minecraft.world.entity.ai.attributes.Attributes;
+import com.benjaamonti.ripperdoc.implant.ImplantTickers;
+import com.benjaamonti.ripperdoc.item.ExperienceCapsuleItem;
+import com.benjaamonti.ripperdoc.item.NeuropozyneItem;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.function.UnaryOperator;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+/**
+ * Every item in the mod. Implant numbers (humanity, energy, limits) follow the original Cyberware.
+ */
 public final class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Ripperdoc.MOD_ID);
 
-    // ---- Materials ----
+    // Ids used for requirements and incompatibilities, so items can refer to ones registered later.
+    private static final ResourceLocation CYBEREYES_ID = Ripperdoc.id("cybereyes");
+    private static final ResourceLocation HUDJACK_ID = Ripperdoc.id("hudjack");
+    private static final ResourceLocation CYBERHEART_ID = Ripperdoc.id("cyberheart");
+    private static final ResourceLocation CORTICAL_STACK_ID = Ripperdoc.id("cortical_stack");
+    private static final ResourceLocation CONSCIOUSNESS_TRANSMITTER_ID = Ripperdoc.id("consciousness_transmitter");
+    private static final ResourceLocation INTERNAL_BATTERY_ID = Ripperdoc.id("internal_battery");
+    private static final ResourceLocation ULTRADENSE_CAPACITOR_ID = Ripperdoc.id("ultradense_capacitor");
+    private static final ResourceLocation BONELACING_ID = Ripperdoc.id("bonelacing");
+    private static final ResourceLocation CITRATE_ENHANCEMENT_ID = Ripperdoc.id("citrate_enhancement");
+    private static final ResourceLocation MARROW_BATTERY_ID = Ripperdoc.id("marrow_battery");
+    private static final ResourceLocation CYBERARM_LEFT_ID = Ripperdoc.id("cyberarm_left");
+    private static final ResourceLocation CYBERARM_RIGHT_ID = Ripperdoc.id("cyberarm_right");
+    private static final ResourceLocation CYBERLEG_LEFT_ID = Ripperdoc.id("cyberleg_left");
+    private static final ResourceLocation CYBERLEG_RIGHT_ID = Ripperdoc.id("cyberleg_right");
+    private static final ResourceLocation FINE_MANIPULATORS_ID = Ripperdoc.id("fine_manipulators");
+    private static final ResourceLocation RETRACTABLE_CLAWS_ID = Ripperdoc.id("retractable_claws");
+    private static final ResourceLocation REINFORCED_FIST_ID = Ripperdoc.id("reinforced_fist");
+
+    // ---- Materials and consumables ----
 
     public static final DeferredItem<Item> TITANIUM_INGOT = ITEMS.registerSimpleItem("titanium_ingot", new Item.Properties());
+
+    /** Holds off cyberware rejection for a while. */
+    public static final DeferredItem<NeuropozyneItem> NEUROPOZYNE = ITEMS.register("neuropozyne",
+            () -> new NeuropozyneItem(new Item.Properties().stacksTo(16)));
+
+    /** Experience saved by a cortical stack when its owner died. */
+    public static final DeferredItem<ExperienceCapsuleItem> EXPERIENCE_CAPSULE = ITEMS.register("experience_capsule",
+            () -> new ExperienceCapsuleItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
 
     // ---- Natural body parts ----
 
@@ -36,39 +72,265 @@ public final class ModItems {
         return NATURAL_PARTS.get(essential).get();
     }
 
-    // ---- Implants ----
+    // ---- Eyes ----
 
-    /** Stores energy for other implants. */
-    public static final DeferredItem<ImplantItem> INTERNAL_BATTERY = ITEMS.register("internal_battery",
-            () -> ImplantItem.builder(BodySlot.ORGANS)
-                    .humanity(10)
-                    .energyCapacity(3000)
-                    .build(implantProperties()));
+    /** Replacement eyes: immune to blindness, and the base for every cybereye upgrade. */
+    public static final DeferredItem<ImplantItem> CYBEREYES = implant("cybereyes", BodySlot.EYES, b -> b
+            .essential(Essential.EYES)
+            .humanity(8)
+            .energyUse(1)
+            .onSecond(ImplantTickers::cybereyes));
 
-    /** Turns the body's own metabolism into a trickle of energy. */
-    public static final DeferredItem<ImplantItem> METABOLIC_GENERATOR = ITEMS.register("metabolic_generator",
+    public static final DeferredItem<ImplantItem> LOW_LIGHT_VISION = implant("low_light_vision", BodySlot.EYES, b -> b
+            .humanity(2)
+            .toggleable()
+            .requiresAnyOf(CYBEREYES_ID)
+            .onSecond(ImplantTickers::nightVision));
+
+    public static final DeferredItem<ImplantItem> LIQUID_REFRACTION_CALIBRATOR = implant("liquid_refraction_calibrator", BodySlot.EYES, b -> b
+            .humanity(2)
+            .requiresAnyOf(CYBEREYES_ID));
+
+    /** Shows power and implant info on screen, and lets other implants draw on it. */
+    public static final DeferredItem<ImplantItem> HUDJACK = implant("hudjack", BodySlot.EYES, b -> b
+            .humanity(1)
+            .requiresAnyOf(CYBEREYES_ID));
+
+    public static final DeferredItem<ImplantItem> TARGETING_OVERLAY = implant("targeting_overlay", BodySlot.EYES, b -> b
+            .humanity(1)
+            .toggleable()
+            .requiresAnyOf(CYBEREYES_ID)
+            .requiresAnyOf(HUDJACK_ID));
+
+    public static final DeferredItem<ImplantItem> DISTANCE_ENHANCER = implant("distance_enhancer", BodySlot.EYES, b -> b
+            .humanity(1)
+            .requiresAnyOf(CYBEREYES_ID));
+
+    /** A HUD for organic eyes. */
+    public static final DeferredItem<ImplantItem> HUDLENS = implant("hudlens", BodySlot.EYES, b -> b
+            .humanity(1));
+
+    // ---- Brain ----
+
+    public static final DeferredItem<ImplantItem> CORTICAL_STACK = implant("cortical_stack", BodySlot.BRAIN, b -> b
+            .humanity(3)
+            .incompatibleWith(CONSCIOUSNESS_TRANSMITTER_ID));
+
+    public static final DeferredItem<ImplantItem> ENDER_JAMMER = implant("ender_jammer", BodySlot.BRAIN, b -> b
+            .humanity(10)
+            .toggleable());
+
+    public static final DeferredItem<ImplantItem> CONSCIOUSNESS_TRANSMITTER = implant("consciousness_transmitter", BodySlot.BRAIN, b -> b
+            .humanity(2)
+            .incompatibleWith(CORTICAL_STACK_ID));
+
+    public static final DeferredItem<ImplantItem> NEURAL_CONTEXTUALIZER = implant("neural_contextualizer", BodySlot.BRAIN, b -> b
+            .humanity(2)
+            .energyUse(1)
+            .toggleable());
+
+    public static final DeferredItem<ImplantItem> THREAT_MATRIX = implant("threat_matrix", BodySlot.BRAIN, b -> b
+            .humanity(8)
+            .energyUse(8));
+
+    public static final DeferredItem<ImplantItem> CRANIAL_BROADCASTER = implant("cranial_broadcaster", BodySlot.BRAIN, b -> b
+            .humanity(2)
+            .energyUse(2));
+
+    // ---- Heart ----
+
+    public static final DeferredItem<ImplantItem> CYBERHEART = implant("cyberheart", BodySlot.HEART, b -> b
+            .essential(Essential.HEART)
+            .humanity(5)
+            .energyUse(2)
+            .onSecond(ImplantTickers::cyberheart));
+
+    /** Brings you back from death once, then it's spent. */
+    public static final DeferredItem<ImplantItem> INTERNAL_DEFIBRILLATOR = implant("internal_defibrillator", BodySlot.HEART, b -> b
+            .humanity(10)
+            .incompatibleWith(CYBERHEART_ID));
+
+    public static final DeferredItem<ImplantItem> PLATELET_DISPATCHER = implant("platelet_dispatcher", BodySlot.HEART, b -> b
+            .humanity(5)
+            .energyUse(3)
+            .onSecond(ImplantTickers::platelets));
+
+    public static final DeferredItem<ImplantItem> STEM_CELL_SYNTHESIZER = implant("stem_cell_synthesizer", BodySlot.HEART, b -> b
+            .humanity(15)
+            .energyUse(7)
+            .onSecond(ImplantTickers::stemCells));
+
+    public static final DeferredItem<ImplantItem> CARDIOVASCULAR_COUPLER = implant("cardiovascular_coupler", BodySlot.HEART, b -> b
+            .humanity(10)
+            .energyProduction(5)
+            .incompatibleWith(CYBERHEART_ID));
+
+    // ---- Lungs ----
+
+    public static final DeferredItem<ImplantItem> COMPRESSED_OXYGEN = implant("compressed_oxygen", BodySlot.LUNGS, b -> b
+            .humanity(15));
+
+    public static final DeferredItem<ImplantItem> HYPEROXYGENATION_BOOST = implant("hyperoxygenation_boost", BodySlot.LUNGS, b -> b
+            .humanityTotals(2, 4, 5)
+            .energyUse(1));
+
+    // ---- Lower organs ----
+
+    public static final DeferredItem<ImplantItem> LIVER_FILTER = implant("liver_filter", BodySlot.ORGANS, b -> b
+            .humanity(5));
+
+    /** Burns food for energy. */
+    public static final DeferredItem<ImplantItem> METABOLIC_GENERATOR = implant("metabolic_generator", BodySlot.ORGANS, b -> b
+            .humanity(5)
+            .energyProduction(25)
+            .toggleable()
+            .producer(ImplantTickers::metabolicProduction)
+            .onSecond(ImplantTickers::metabolic));
+
+    public static final DeferredItem<ImplantItem> INTERNAL_BATTERY = implant("internal_battery", BodySlot.ORGANS, b -> b
+            .humanityTotals(5, 7, 9, 11)
+            .energyCapacity(3000)
+            .incompatibleWith(ULTRADENSE_CAPACITOR_ID));
+
+    public static final DeferredItem<ImplantItem> ADRENALINE_PUMP = implant("adrenaline_pump", BodySlot.ORGANS, b -> b
+            .humanity(5)
+            .onSecond(ImplantTickers::adrenaline));
+
+    public static final DeferredItem<ImplantItem> ULTRADENSE_CAPACITOR = implant("ultradense_capacitor", BodySlot.ORGANS, b -> b
+            .humanity(15)
+            .energyCapacity(60000)
+            .incompatibleWith(INTERNAL_BATTERY_ID));
+
+    /** Endless energy, for creative mode and testing. */
+    public static final DeferredItem<ImplantItem> CREATIVE_CAPACITOR = ITEMS.register("creative_capacitor",
             () -> ImplantItem.builder(BodySlot.ORGANS)
-                    .humanity(5)
-                    .energyProduction(4)
-                    .build(implantProperties()));
+                    .energyCapacity(1_000_000)
+                    .energyProduction(1_000_000)
+                    .build(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+
+    // ---- Skin ----
+
+    public static final DeferredItem<ImplantItem> SOLARSKIN = implant("solarskin", BodySlot.SKIN, b -> b
+            .humanity(12)
+            .energyProduction(4)
+            .producesWhen(ImplantTickers::inSunlight));
+
+    public static final DeferredItem<ImplantItem> SUBDERMAL_SPIKES = implant("subdermal_spikes", BodySlot.SKIN, b -> b
+            .humanity(12));
+
+    /** Looks like skin. Hides cyberlimbs. */
+    public static final DeferredItem<ImplantItem> SYNTHETIC_SKIN = implant("synthetic_skin", BodySlot.SKIN, b -> b);
+
+    /** Gives back humanity, but needs a steady supply of power to keep the immune system in check. */
+    public static final DeferredItem<ImplantItem> IMMUNOSUPPRESSANT = implant("immunosuppressant", BodySlot.SKIN, b -> b
+            .humanity(-25)
+            .energyUse(10)
+            .onSecond(ImplantTickers::immunosuppressant));
+
+    // ---- Muscles ----
+
+    public static final DeferredItem<ImplantItem> WIRED_REFLEXES = implant("wired_reflexes", BodySlot.MUSCLE, b -> b
+            .humanityTotals(9, 10, 11)
+            .energyUse(2)
+            .toggleable()
+            .attributesOnce()
+            .attribute(Attributes.ATTACK_SPEED, 1.5, Operation.ADD_VALUE));
 
     /** Synthetic muscle fibers: faster and stronger, as long as they have power. */
-    public static final DeferredItem<ImplantItem> MYOMER_MUSCLE = ITEMS.register("myomer_muscle",
-            () -> ImplantItem.builder(BodySlot.MUSCLE)
-                    .essential(Essential.MUSCLE)
-                    .humanity(15)
-                    .energyUse(3)
-                    .attribute(Attributes.MOVEMENT_SPEED, 0.2, Operation.ADD_MULTIPLIED_BASE)
-                    .attribute(Attributes.ATTACK_DAMAGE, 1.0, Operation.ADD_VALUE)
-                    .build(implantProperties()));
+    public static final DeferredItem<ImplantItem> MYOMER_MUSCLE = implant("myomer_muscle", BodySlot.MUSCLE, b -> b
+            .essential(Essential.MUSCLE)
+            .humanity(15)
+            .energyUse(3)
+            .attribute(Attributes.MOVEMENT_SPEED, 0.3, Operation.ADD_MULTIPLIED_BASE)
+            .attribute(Attributes.ATTACK_DAMAGE, 3.0, Operation.ADD_VALUE));
 
-    /** Reinforced bones. Passive, and can be installed up to three times. */
-    public static final DeferredItem<ImplantItem> BONELACING = ITEMS.register("bonelacing",
-            () -> ImplantItem.builder(BodySlot.BONE)
-                    .humanity(3)
-                    .maxInstalled(3)
-                    .attribute(Attributes.MAX_HEALTH, 4.0, Operation.ADD_VALUE)
-                    .build(implantProperties()));
+    // ---- Bones ----
+
+    public static final DeferredItem<ImplantItem> BONELACING = implant("bonelacing", BodySlot.BONE, b -> b
+            .humanityTotals(3, 6, 9, 12, 15)
+            .attribute(Attributes.MAX_HEALTH, 4.0, Operation.ADD_VALUE)
+            .incompatibleWith(CITRATE_ENHANCEMENT_ID)
+            .incompatibleWith(MARROW_BATTERY_ID));
+
+    public static final DeferredItem<ImplantItem> CITRATE_ENHANCEMENT = implant("citrate_enhancement", BodySlot.BONE, b -> b
+            .humanity(5)
+            .incompatibleWith(BONELACING_ID)
+            .incompatibleWith(MARROW_BATTERY_ID));
+
+    public static final DeferredItem<ImplantItem> MARROW_BATTERY = implant("marrow_battery", BodySlot.BONE, b -> b
+            .humanityTotals(2, 3, 4, 5)
+            .energyCapacity(900)
+            .incompatibleWith(BONELACING_ID)
+            .incompatibleWith(CITRATE_ENHANCEMENT_ID));
+
+    // ---- Arms and hands ----
+
+    public static final DeferredItem<ImplantItem> CYBERARM_LEFT = cyberlimb("cyberarm_left", BodySlot.ARM, Essential.LEFT_ARM);
+    public static final DeferredItem<ImplantItem> CYBERARM_RIGHT = cyberlimb("cyberarm_right", BodySlot.ARM, Essential.RIGHT_ARM);
+
+    public static final DeferredItem<ImplantItem> QUICKDRAW_FLYWHEELS = implant("quickdraw_flywheels", BodySlot.ARM, b -> b
+            .humanity(3)
+            .requiresAnyOf(CYBERARM_LEFT_ID, CYBERARM_RIGHT_ID));
+
+    public static final DeferredItem<ImplantItem> FINE_MANIPULATORS = implant("fine_manipulators", BodySlot.HAND, b -> b
+            .humanity(2)
+            .requiresAnyOf(CYBERARM_LEFT_ID, CYBERARM_RIGHT_ID)
+            .incompatibleWith(RETRACTABLE_CLAWS_ID)
+            .incompatibleWith(REINFORCED_FIST_ID));
+
+    public static final DeferredItem<ImplantItem> RETRACTABLE_CLAWS = implant("retractable_claws", BodySlot.HAND, b -> b
+            .humanity(2)
+            .toggleable()
+            .requiresAnyOf(CYBERARM_LEFT_ID, CYBERARM_RIGHT_ID)
+            .incompatibleWith(FINE_MANIPULATORS_ID)
+            .incompatibleWith(REINFORCED_FIST_ID));
+
+    public static final DeferredItem<ImplantItem> REINFORCED_FIST = implant("reinforced_fist", BodySlot.HAND, b -> b
+            .humanity(1)
+            .requiresAnyOf(CYBERARM_LEFT_ID, CYBERARM_RIGHT_ID)
+            .incompatibleWith(FINE_MANIPULATORS_ID)
+            .incompatibleWith(RETRACTABLE_CLAWS_ID));
+
+    // ---- Legs and feet ----
+
+    public static final DeferredItem<ImplantItem> CYBERLEG_LEFT = cyberlimb("cyberleg_left", BodySlot.LEG, Essential.LEFT_LEG);
+    public static final DeferredItem<ImplantItem> CYBERLEG_RIGHT = cyberlimb("cyberleg_right", BodySlot.LEG, Essential.RIGHT_LEG);
+
+    public static final DeferredItem<ImplantItem> LINEAR_ACTUATORS = implant("linear_actuators", BodySlot.LEG, b -> b
+            .humanity(3)
+            .requiresAnyOf(CYBERLEG_LEFT_ID, CYBERLEG_RIGHT_ID));
+
+    public static final DeferredItem<ImplantItem> FALL_BRACERS = implant("fall_bracers", BodySlot.LEG, b -> b
+            .humanity(2)
+            .requiresAnyOf(CYBERLEG_LEFT_ID, CYBERLEG_RIGHT_ID));
+
+    public static final DeferredItem<ImplantItem> IMPLANTED_SPURS = implant("implanted_spurs", BodySlot.FOOT, b -> b
+            .humanity(1));
+
+    public static final DeferredItem<ImplantItem> AQUATIC_PROPULSION = implant("aquatic_propulsion", BodySlot.FOOT, b -> b
+            .humanity(2)
+            .energyUse(1)
+            .requiresAnyOf(CYBERLEG_LEFT_ID, CYBERLEG_RIGHT_ID));
+
+    /** Walk straight up full blocks. */
+    public static final DeferredItem<ImplantItem> DEPLOYABLE_WHEELS = implant("deployable_wheels", BodySlot.FOOT, b -> b
+            .humanity(3)
+            .energyUse(2)
+            .toggleable()
+            .attribute(Attributes.STEP_HEIGHT, 0.4, Operation.ADD_VALUE));
+
+    // ---- Helpers ----
+
+    private static DeferredItem<ImplantItem> implant(String name, BodySlot slot, UnaryOperator<ImplantItem.Builder> setup) {
+        return ITEMS.register(name, () -> setup.apply(ImplantItem.builder(slot)).build(implantProperties()));
+    }
+
+    private static DeferredItem<ImplantItem> cyberlimb(String name, BodySlot slot, Essential side) {
+        return implant(name, slot, b -> b
+                .essential(side)
+                .humanity(25)
+                .energyUse(10));
+    }
 
     private static Item.Properties implantProperties() {
         return new Item.Properties().stacksTo(16);

@@ -2,6 +2,7 @@ package com.benjaamonti.ripperdoc.registry;
 
 import com.benjaamonti.ripperdoc.Ripperdoc;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareData;
+import com.benjaamonti.ripperdoc.implant.ImplantState;
 import java.util.function.Supplier;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -23,6 +24,10 @@ public final class ModAttachments {
                     .sync((holder, to) -> to.connection != null && to.connection.hasChannel(SYNC_CHANNEL),
                             CyberwareData.STREAM_CODEC)
                     .build());
+
+    /** Timers and counters for implant effects. Never saved or synced. */
+    public static final Supplier<AttachmentType<ImplantState>> IMPLANT_STATE = ATTACHMENTS.register("implant_state",
+            () -> AttachmentType.builder(ImplantState::new).build());
 
     private ModAttachments() {}
 }

@@ -3,6 +3,8 @@ package com.benjaamonti.ripperdoc.command;
 import com.benjaamonti.ripperdoc.cyberware.BodySlot;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareData;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareManager;
+import com.benjaamonti.ripperdoc.implant.LimbEffects;
+import com.benjaamonti.ripperdoc.cyberware.ImplantItem;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -58,6 +60,16 @@ public final class RipperdocCommand {
                                                 .executes(c -> remove(c.getSource(), EntityArgument.getPlayer(c, "target"),
                                                         slot(StringArgumentType.getString(c, "slot")),
                                                         IntegerArgumentType.getInteger(c, "number") - 1))))))
+                // Anyone can switch their own implants on and off, or open the fine manipulators' crafting grid.
+                .then(Commands.literal("toggle")
+                        .then(Commands.argument("slot", StringArgumentType.word())
+                                .suggests(SLOTS)
+                                .then(Commands.argument("number", IntegerArgumentType.integer(1, BodySlot.CAPACITY))
+                                        .executes(c -> toggle(c.getSource(), c.getSource().getPlayerOrException(),
+                                                slot(StringArgumentType.getString(c, "slot")),
+                                                IntegerArgumentType.getInteger(c, "number") - 1)))))
+                .then(Commands.literal("craft")
+                        .executes(c -> craft(c.getSource(), c.getSource().getPlayerOrException())))
                 .then(Commands.literal("clear")
                         .requires(s -> s.hasPermission(2))
                         .then(Commands.argument("targets", EntityArgument.players())
@@ -129,6 +141,26 @@ public final class RipperdocCommand {
         player.getInventory().placeItemBackInInventory(removal.stack());
         source.sendSuccess(() -> Component.translatable("ripperdoc.command.removed",
                 removal.stack().getHoverName(), player.getDisplayName()), true);
+        return 1;
+    }
+
+    private static int toggle(CommandSourceStack source, ServerPlayer player, BodySlot slot, int index) {
+        if (!CyberwareManager.toggle(player, slot, index)) {
+            source.sendFailure(Component.translatable("ripperdoc.command.not_toggleable"));
+            return 0;
+        }
+        ItemStack stack = CyberwareManager.data(player).get(slot).get(index);
+        boolean on = ImplantItem.isEnabled(stack);
+        source.sendSuccess(() -> Component.translatable(on ? "ripperdoc.command.toggled_on" : "ripperdoc.command.toggled_off",
+                stack.getHoverName()), false);
+        return 1;
+    }
+
+    private static int craft(CommandSourceStack source, ServerPlayer player) {
+        if (!LimbEffects.openPortableCrafting(player)) {
+            source.sendFailure(Component.translatable("ripperdoc.command.no_manipulators"));
+            return 0;
+        }
         return 1;
     }
 

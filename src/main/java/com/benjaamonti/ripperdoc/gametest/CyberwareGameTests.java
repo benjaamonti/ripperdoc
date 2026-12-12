@@ -55,9 +55,9 @@ public final class CyberwareGameTests {
             for (int i = 0; i < 3; i++) CyberwareManager.tickSecond(player);
 
             CyberwareData data = CyberwareManager.data(player);
-            helper.assertValueEqual(data.storedEnergy(), 12, "stored energy after 3 seconds");
+            helper.assertValueEqual(data.storedEnergy(), 75, "stored energy after 3 seconds");
             helper.assertValueEqual(data.energyCapacity(), 3000, "capacity");
-            helper.assertValueEqual(data.humanity(), 85, "humanity");
+            helper.assertValueEqual(data.humanity(), 90, "humanity");
         });
     }
 
@@ -78,15 +78,16 @@ public final class CyberwareGameTests {
     @GameTest(template = "empty")
     public static void bonelacingStacksUpToLimit(GameTestHelper helper) {
         withPlayer(helper, player -> {
-            for (int i = 0; i < 3; i++) {
+            for (int i = 0; i < 5; i++) {
                 helper.assertValueEqual(CyberwareManager.install(player, stack(ModItems.BONELACING.get())), InstallResult.SUCCESS, "bonelacing " + i);
             }
-            helper.assertValueEqual(CyberwareManager.install(player, stack(ModItems.BONELACING.get())), InstallResult.LIMIT_REACHED, "fourth bonelacing");
-            helper.assertValueEqual(player.getMaxHealth(), 32.0f, "max health with 3 bonelacing");
+            helper.assertValueEqual(CyberwareManager.install(player, stack(ModItems.BONELACING.get())), InstallResult.LIMIT_REACHED, "sixth bonelacing");
+            helper.assertValueEqual(player.getMaxHealth(), 40.0f, "max health with 5 bonelacing");
+            helper.assertValueEqual(CyberwareManager.data(player).humanity(), RipperdocConfig.MAX_HUMANITY.get() - 15, "stacked bonelacing cost");
 
             CyberwareManager.Removal removal = CyberwareManager.remove(player, BodySlot.BONE, 1);
             helper.assertValueEqual(removal.result(), CyberwareManager.RemoveResult.SUCCESS, "removal");
-            helper.assertValueEqual(player.getMaxHealth(), 28.0f, "max health after removing one");
+            helper.assertValueEqual(player.getMaxHealth(), 36.0f, "max health after removing one");
 
             CyberwareManager.clear(player);
             helper.assertValueEqual(player.getMaxHealth(), 20.0f, "max health after clearing");
@@ -207,6 +208,62 @@ public final class CyberwareGameTests {
             CyberwareData.Entry leg = data.findEssential(Essential.LEFT_LEG);
             CyberwareManager.remove(player, leg.slot(), leg.index());
             helper.assertTrue(player.getAttributeValue(Attributes.MOVEMENT_SPEED) < baseSpeed, "one leg missing is slower");
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void stackedCopiesCostLess(GameTestHelper helper) {
+        ImplantItem battery = ModItems.INTERNAL_BATTERY.get();
+        ItemStack fresh = stack(battery);
+        helper.assertValueEqual(battery.humanityCost(fresh, 0), 5, "first battery");
+        helper.assertValueEqual(battery.humanityCost(fresh, 1), 2, "second battery");
+        helper.assertValueEqual(battery.humanityCost(fresh, 3), 2, "fourth battery");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void switchedOffImplantGivesNoBonus(GameTestHelper helper) {
+        withPlayer(helper, player -> {
+            double baseSpeed = player.getAttributeValue(Attributes.ATTACK_SPEED);
+            CyberwareManager.install(player, stack(ModItems.METABOLIC_GENERATOR.get()));
+            CyberwareManager.install(player, stack(ModItems.WIRED_REFLEXES.get()));
+            CyberwareManager.install(player, stack(ModItems.WIRED_REFLEXES.get()));
+            CyberwareManager.tickSecond(player);
+            helper.assertValueEqual(player.getAttributeValue(Attributes.ATTACK_SPEED), baseSpeed + 1.5, "reflexes bonus counts once");
+
+            List<ItemStack> muscle = CyberwareManager.data(player).get(BodySlot.MUSCLE);
+            for (int i = 0; i < muscle.size(); i++) {
+                if (muscle.get(i).is(ModItems.WIRED_REFLEXES.get())) {
+                    helper.assertTrue(CyberwareManager.toggle(player, BodySlot.MUSCLE, i), "toggle reflexes " + i);
+                }
+            }
+            helper.assertValueEqual(player.getAttributeValue(Attributes.ATTACK_SPEED), baseSpeed, "switched off");
+            helper.assertValueEqual(CyberwareManager.data(player).countActive(ModItems.WIRED_REFLEXES.get()), 0, "none active");
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void unpoweredCyberheartKills(GameTestHelper helper) {
+        withPlayer(helper, player -> {
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            CyberwareManager.install(player, stack(ModItems.CYBERHEART.get()), true);
+            CyberwareManager.tickSecond(player);
+            helper.assertTrue(player.isDeadOrDying(), "a heart with no power should be fatal");
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void defibrillatorSavesOnce(GameTestHelper helper) {
+        withPlayer(helper, player -> {
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            CyberwareManager.install(player, stack(ModItems.INTERNAL_BATTERY.get()));
+            CyberwareManager.install(player, stack(ModItems.INTERNAL_DEFIBRILLATOR.get()));
+            CyberwareManager.data(player).setStoredEnergy(1000);
+            // Mock players keep their spawn protection, so call the death path directly.
+            player.die(player.damageSources().generic());
+            helper.assertTrue(player.isAlive(), "defibrillator should bring you back");
+            helper.assertValueEqual(CyberwareManager.data(player).countActive(ModItems.INTERNAL_DEFIBRILLATOR.get()), 0, "defibrillator is used up");
+            helper.assertValueEqual(CyberwareManager.data(player).storedEnergy(), 500, "defibrillator energy");
         });
     }
 }

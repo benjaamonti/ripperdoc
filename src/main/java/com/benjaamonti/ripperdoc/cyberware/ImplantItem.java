@@ -30,14 +30,23 @@ public class ImplantItem extends Item {
         boolean test(Player player, ItemStack stack);
     }
 
-    /** Runs once per second on the server for every installed copy. */
+    /** Energy a generator implant makes right now, per second. */
+    @FunctionalInterface
+    public interface Producer {
+        int produce(Player player, ItemStack stack);
+    }
+
+    /** Runs once per second on the server for every installed copy. {@code active} means powered and switched on. */
     @FunctionalInterface
     public interface Ticker {
-        void tick(ServerPlayer player, ItemStack stack, boolean powered);
+        void tick(ServerPlayer player, ItemStack stack, boolean active);
     }
 
     private final BodySlot slot;
     private final int humanityCost;
+    private final int[] humanityTotals;
+    private final boolean toggleable;
+    private final boolean attributesOnce;
     private final int energyUse;
     private final int energyProduction;
     private final int energyCapacity;
@@ -49,7 +58,7 @@ public class ImplantItem extends Item {
     private final List<List<ResourceLocation>> requires;
     private final List<ResourceLocation> incompatible;
     @Nullable
-    private final Condition producesWhen;
+    private final Producer producer;
     @Nullable
     private final Ticker onSecond;
 
@@ -57,6 +66,9 @@ public class ImplantItem extends Item {
         super(properties);
         this.slot = builder.slot;
         this.humanityCost = builder.humanityCost;
+        this.humanityTotals = builder.humanityTotals;
+        this.toggleable = builder.toggleable;
+        this.attributesOnce = builder.attributesOnce;
         this.energyUse = builder.energyUse;
         this.energyProduction = builder.energyProduction;
         this.energyCapacity = builder.energyCapacity;
@@ -66,7 +78,7 @@ public class ImplantItem extends Item {
         this.attributes = List.copyOf(builder.attributes);
         this.requires = builder.requires.stream().map(List::copyOf).toList();
         this.incompatible = List.copyOf(builder.incompatible);
-        this.producesWhen = builder.producesWhen;
+        this.producer = builder.producer;
         this.onSecond = builder.onSecond;
     }
 
@@ -74,21 +86,41 @@ public class ImplantItem extends Item {
         return slot;
     }
 
-    /** Humanity lost while installed. Scavenged implants cost half again as much. */
+    /** Humanity lost by the first installed copy. */
     public int humanityCost(ItemStack stack) {
-        if (!isScavenged(stack) || humanityCost == 0) return humanityCost;
-        int extra = (int) Math.ceil(Math.abs(humanityCost) / 2.0);
-        return humanityCost > 0 ? humanityCost + extra : humanityCost - extra;
+        return humanityCost(stack, 0);
+    }
+
+    /**
+     * Humanity lost by one installed copy.
+     *
+     * @param copy how many copies of this implant come before it in the body (0 for the first)
+     */
+    public int humanityCost(ItemStack stack, int copy) {
+        int base = humanityCost;
+        if (humanityTotals != null) {
+            int i = Math.min(copy, humanityTotals.length - 1);
+            base = humanityTotals[i] - (i == 0 ? 0 : humanityTotals[i - 1]);
+        }
+        // Scavenged implants cost half again as much.
+        if (!isScavenged(stack) || base == 0) return base;
+        int extra = (int) Math.ceil(Math.abs(base) / 2.0);
+        return base > 0 ? base + extra : base - extra;
     }
 
     public ImplantStats stats(ItemStack stack) {
         return new ImplantStats(humanityCost(stack), energyUse, energyProduction, energyCapacity);
     }
 
-    /** Stats right now: generators with a condition only produce while it holds. */
-    public ImplantStats currentStats(Player player, ItemStack stack) {
-        int production = producesWhen == null || producesWhen.test(player, stack) ? energyProduction : 0;
-        return new ImplantStats(humanityCost(stack), energyUse, production, energyCapacity);
+    /**
+     * Stats right now. Implants switched off use no energy and make none,
+     * and generators with a producer make whatever it says.
+     */
+    public ImplantStats currentStats(Player player, ItemStack stack, int copy) {
+        int humanity = humanityCost(stack, copy);
+        if (!isEnabled(stack)) return new ImplantStats(humanity, 0, 0, energyCapacity);
+        int production = producer == null ? energyProduction : Math.max(0, producer.produce(player, stack));
+        return new ImplantStats(humanity, energyUse, production, energyCapacity);
     }
 
     public void tickSecond(ServerPlayer player, ItemStack stack, boolean powered) {
@@ -101,6 +133,25 @@ public class ImplantItem extends Item {
 
     public int energyProduction() {
         return energyProduction;
+    }
+
+    public int energyCapacity() {
+        return energyCapacity;
+    }
+
+    /** Whether the player can switch this implant on and off. */
+    public boolean isToggleable() {
+        return toggleable;
+    }
+
+    /** False if the player switched the implant off. Implants that can't be switched off are always on. */
+    public static boolean isEnabled(ItemStack stack) {
+        return !Boolean.FALSE.equals(stack.get(ModDataComponents.ENABLED.get()));
+    }
+
+    public static void setEnabled(ItemStack stack, boolean enabled) {
+        if (enabled) stack.remove(ModDataComponents.ENABLED.get());
+        else stack.set(ModDataComponents.ENABLED.get(), false);
     }
 
     /** How many copies of this implant can be installed at once. */
@@ -117,6 +168,11 @@ public class ImplantItem extends Item {
     @Nullable
     public Essential essential() {
         return essential;
+    }
+
+    /** True if extra copies don't add their attribute bonuses again. */
+    public boolean attributesOnce() {
+        return attributesOnce;
     }
 
     /** Attribute bonuses granted while the implant is powered. */
@@ -157,13 +213,20 @@ public class ImplantItem extends Item {
         if (isScavenged(stack)) {
             tooltip.add(Component.translatable("ripperdoc.quality.scavenged").withStyle(ChatFormatting.DARK_RED));
         }
+        if (toggleable) {
+            tooltip.add(Component.translatable(isEnabled(stack) ? "ripperdoc.tooltip.enabled" : "ripperdoc.tooltip.disabled")
+                    .withStyle(isEnabled(stack) ? ChatFormatting.GREEN : ChatFormatting.RED));
+        }
         MutableComponent where = Component.translatable("ripperdoc.tooltip.slot", slot.displayName());
         tooltip.add(where.withStyle(ChatFormatting.GRAY));
         if (essential != null && !natural) {
             tooltip.add(Component.translatable("ripperdoc.tooltip.replaces", essential.displayName()).withStyle(ChatFormatting.YELLOW));
         }
         int cost = humanityCost(stack);
-        if (cost > 0) {
+        if (humanityTotals != null && humanityTotals.length > 1) {
+            tooltip.add(Component.translatable("ripperdoc.tooltip.humanity_stacked", humanityCost(stack, 0), humanityCost(stack, 1))
+                    .withStyle(ChatFormatting.GOLD));
+        } else if (cost > 0) {
             tooltip.add(Component.translatable("ripperdoc.tooltip.humanity", cost).withStyle(ChatFormatting.GOLD));
         } else if (cost < 0) {
             tooltip.add(Component.translatable("ripperdoc.tooltip.humanity_gain", -cost).withStyle(ChatFormatting.GREEN));
@@ -199,6 +262,9 @@ public class ImplantItem extends Item {
     public static final class Builder {
         private final BodySlot slot;
         private int humanityCost;
+        private int[] humanityTotals;
+        private boolean toggleable;
+        private boolean attributesOnce;
         private int energyUse;
         private int energyProduction;
         private int energyCapacity;
@@ -208,7 +274,7 @@ public class ImplantItem extends Item {
         private final List<AttributeBonus> attributes = new ArrayList<>();
         private final List<List<ResourceLocation>> requires = new ArrayList<>();
         private final List<ResourceLocation> incompatible = new ArrayList<>();
-        private Condition producesWhen;
+        private Producer producer;
         private Ticker onSecond;
 
         private Builder(BodySlot slot) {
@@ -217,6 +283,29 @@ public class ImplantItem extends Item {
 
         public Builder humanity(int cost) {
             this.humanityCost = cost;
+            return this;
+        }
+
+        /**
+         * Humanity lost in total with 1, 2, 3... copies installed, like the original's stacked implants.
+         * Each copy costs the difference from the previous total. Also sets how many copies fit.
+         */
+        public Builder humanityTotals(int... totals) {
+            this.humanityTotals = totals.clone();
+            this.humanityCost = totals[0];
+            this.maxInstalled = totals.length;
+            return this;
+        }
+
+        /** Lets the player switch the implant on and off. */
+        public Builder toggleable() {
+            this.toggleable = true;
+            return this;
+        }
+
+        /** Only the first working copy grants the attribute bonuses. */
+        public Builder attributesOnce() {
+            this.attributesOnce = true;
             return this;
         }
 
@@ -266,8 +355,15 @@ public class ImplantItem extends Item {
             return this;
         }
 
+        /** Only makes its energy production while the condition holds. */
         public Builder producesWhen(Condition condition) {
-            this.producesWhen = condition;
+            this.producer = (player, stack) -> condition.test(player, stack) ? energyProduction : 0;
+            return this;
+        }
+
+        /** Makes a variable amount of energy, worked out every second. */
+        public Builder producer(Producer producer) {
+            this.producer = producer;
             return this;
         }
 
