@@ -1,0 +1,39 @@
+package com.benjaamonti.ripperdoc.registry;
+
+import com.benjaamonti.ripperdoc.Ripperdoc;
+import com.mojang.serialization.Codec;
+import java.util.function.Supplier;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.world.item.Item;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModDataComponents {
+    public static final DeferredRegister.DataComponents COMPONENTS =
+            DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, Ripperdoc.MOD_ID);
+
+    /** Salvaged from a cyberzombie: works, but costs half again as much humanity. */
+    public static final Supplier<DataComponentType<Boolean>> SCAVENGED = COMPONENTS.registerComponentType("scavenged",
+            b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+
+    /** Air stored in a compressed oxygen implant, in ticks. */
+    public static final Supplier<DataComponentType<Integer>> STORED_AIR = COMPONENTS.registerComponentType("stored_air",
+            b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** Game time until which an implant is recharging. */
+    public static final Supplier<DataComponentType<Long>> COOLDOWN_UNTIL = COMPONENTS.registerComponentType("cooldown_until",
+            b -> b.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
+
+    /** Experience points held by an experience capsule. */
+    public static final Supplier<DataComponentType<Integer>> STORED_XP = COMPONENTS.registerComponentType("stored_xp",
+            b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** The item a blueprint teaches how to build. */
+    public static final Supplier<DataComponentType<Item>> BLUEPRINT_OF = COMPONENTS.registerComponentType("blueprint_of",
+            b -> b.persistent(BuiltInRegistries.ITEM.byNameCodec())
+                    .networkSynchronized(ByteBufCodecs.registry(Registries.ITEM)));
+
+    private ModDataComponents() {}
+}

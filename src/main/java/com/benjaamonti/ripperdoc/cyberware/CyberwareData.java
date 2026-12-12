@@ -16,27 +16,29 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Everything a player has installed, plus the state of their power grid and humanity.
  * <p>
- * Installed implants and stored energy are saved with the player. The rest is recomputed
- * on the server every second and only sent to clients for display.
+ * Installed implants, stored energy and whether the body was set up are saved with the player.
+ * The rest is recomputed on the server every second and only sent to clients.
  */
 public final class CyberwareData {
     private final EnumMap<BodySlot, List<ItemStack>> installed = new EnumMap<>(BodySlot.class);
     private int storedEnergy;
+    private boolean initialized;
 
-    // Recomputed by the server, synced for the HUD.
+    // Recomputed by the server, synced to clients.
     private int energyCapacity;
     private int energyProduction;
     private int energyDemand;
     private int humanity;
     private int maxHumanity;
     private int psychosisLevel;
+    private boolean[] powered = new boolean[0];
 
     // Server only, never saved or synced.
-    private boolean[] powered = new boolean[0];
     private final List<AppliedModifier> appliedModifiers = new ArrayList<>();
 
     public record AppliedModifier(Holder<Attribute> attribute, ResourceLocation id) {}
@@ -45,9 +47,10 @@ public final class CyberwareData {
 
     public CyberwareData() {}
 
-    private CyberwareData(Map<BodySlot, List<ItemStack>> installed, int storedEnergy) {
+    private CyberwareData(Map<BodySlot, List<ItemStack>> installed, int storedEnergy, boolean initialized) {
         installed.forEach((slot, stacks) -> this.installed.put(slot, new ArrayList<>(stacks)));
         this.storedEnergy = storedEnergy;
+        this.initialized = initialized;
     }
 
     // ---- Installed implants ----
@@ -73,8 +76,14 @@ public final class CyberwareData {
         installed.clear();
     }
 
-    public boolean isEmpty() {
-        return installed.isEmpty();
+    /** True if nothing but natural body parts is installed. */
+    public boolean hasNoCyberware() {
+        for (List<ItemStack> list : installed.values()) {
+            for (ItemStack stack : list) {
+                if (!(stack.getItem() instanceof ImplantItem implant) || !implant.isNatural()) return false;
+            }
+        }
+        return true;
     }
 
     /** All installed implants, ordered by body slot and then install order. */
@@ -98,6 +107,63 @@ public final class CyberwareData {
             }
         }
         return count;
+    }
+
+    /** How many copies of the item are installed and currently powered. */
+    public int countActive(Item item) {
+        int count = 0;
+        int i = 0;
+        for (BodySlot slot : BodySlot.values()) {
+            List<ItemStack> list = installed.get(slot);
+            if (list == null) continue;
+            for (ItemStack stack : list) {
+                if (stack.is(item) && (i >= powered.length || powered[i])) count++;
+                i++;
+            }
+        }
+        return count;
+    }
+
+    public boolean isActive(Item item) {
+        return countActive(item) > 0;
+    }
+
+    /** The first installed stack of the item, to read or update its state. */
+    public ItemStack findInstalled(Item item) {
+        for (List<ItemStack> list : installed.values()) {
+            for (ItemStack stack : list) {
+                if (stack.is(item)) return stack;
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
+    /** The installed item filling the given essential role, if any. */
+    @Nullable
+    public Entry findEssential(Essential essential) {
+        for (Entry entry : entries()) {
+            if (entry.stack().getItem() instanceof ImplantItem implant && implant.essential() == essential) return entry;
+        }
+        return null;
+    }
+
+    /** True if the essential part is there and, if it's cyberware, powered. */
+    public boolean hasWorkingEssential(Essential essential) {
+        List<Entry> entries = entries();
+        for (int i = 0; i < entries.size(); i++) {
+            if (entries.get(i).stack().getItem() instanceof ImplantItem implant && implant.essential() == essential) {
+                return implant.isNatural() || i >= powered.length || powered[i];
+            }
+        }
+        return false;
+    }
+
+    public boolean isInitialized() {
+        return initialized;
+    }
+
+    void setInitialized() {
+        this.initialized = true;
     }
 
     // ---- Energy and humanity ----
@@ -168,7 +234,8 @@ public final class CyberwareData {
 
     public static final Codec<CyberwareData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             INSTALLED_CODEC.optionalFieldOf("installed", Map.of()).forGetter(data -> data.installed),
-            Codec.INT.optionalFieldOf("energy", 0).forGetter(data -> data.storedEnergy)
+            Codec.INT.optionalFieldOf("energy", 0).forGetter(data -> data.storedEnergy),
+            Codec.BOOL.optionalFieldOf("initialized", false).forGetter(data -> data.initialized)
     ).apply(instance, CyberwareData::new));
 
     private static final StreamCodec<RegistryFriendlyByteBuf, Map<BodySlot, List<ItemStack>>> INSTALLED_STREAM_CODEC =
@@ -178,21 +245,27 @@ public final class CyberwareData {
             (buf, data) -> {
                 INSTALLED_STREAM_CODEC.encode(buf, data.installed);
                 buf.writeVarInt(data.storedEnergy);
+                buf.writeBoolean(data.initialized);
                 buf.writeVarInt(data.energyCapacity);
                 buf.writeVarInt(data.energyProduction);
                 buf.writeVarInt(data.energyDemand);
                 buf.writeInt(data.humanity);
                 buf.writeVarInt(data.maxHumanity);
                 buf.writeVarInt(data.psychosisLevel);
+                buf.writeVarInt(data.powered.length);
+                for (boolean p : data.powered) buf.writeBoolean(p);
             },
             buf -> {
-                CyberwareData data = new CyberwareData(INSTALLED_STREAM_CODEC.decode(buf), buf.readVarInt());
+                CyberwareData data = new CyberwareData(INSTALLED_STREAM_CODEC.decode(buf), buf.readVarInt(), buf.readBoolean());
                 data.energyCapacity = buf.readVarInt();
                 data.energyProduction = buf.readVarInt();
                 data.energyDemand = buf.readVarInt();
                 data.humanity = buf.readInt();
                 data.maxHumanity = buf.readVarInt();
                 data.psychosisLevel = buf.readVarInt();
+                boolean[] powered = new boolean[buf.readVarInt()];
+                for (int i = 0; i < powered.length; i++) powered[i] = buf.readBoolean();
+                data.powered = powered;
                 return data;
             });
 }

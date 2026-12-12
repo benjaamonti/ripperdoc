@@ -6,6 +6,8 @@ import com.benjaamonti.ripperdoc.cyberware.BodySlot;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareData;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareManager;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareManager.InstallResult;
+import com.benjaamonti.ripperdoc.cyberware.Essential;
+import com.benjaamonti.ripperdoc.cyberware.ImplantItem;
 import com.benjaamonti.ripperdoc.registry.ModItems;
 import java.util.List;
 import java.util.function.Consumer;
@@ -54,8 +56,8 @@ public final class CyberwareGameTests {
 
             CyberwareData data = CyberwareManager.data(player);
             helper.assertValueEqual(data.storedEnergy(), 12, "stored energy after 3 seconds");
-            helper.assertValueEqual(data.energyCapacity(), 2000, "capacity");
-            helper.assertValueEqual(data.humanity(), 93, "humanity");
+            helper.assertValueEqual(data.energyCapacity(), 3000, "capacity");
+            helper.assertValueEqual(data.humanity(), 85, "humanity");
         });
     }
 
@@ -64,8 +66,8 @@ public final class CyberwareGameTests {
         withPlayer(helper, player -> {
             double baseSpeed = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
 
-            CyberwareManager.install(player, stack(ModItems.MYOMER_MUSCLE.get()));
-            helper.assertTrue(!CyberwareManager.data(player).powered()[0], "myomer should be unpowered with no energy source");
+            CyberwareManager.install(player, stack(ModItems.MYOMER_MUSCLE.get()), true);
+            helper.assertValueEqual(CyberwareManager.data(player).countActive(ModItems.MYOMER_MUSCLE.get()), 0, "myomer should be unpowered with no energy source");
             helper.assertValueEqual(player.getAttributeValue(Attributes.MOVEMENT_SPEED), baseSpeed, "speed without power");
 
             CyberwareManager.install(player, stack(ModItems.METABOLIC_GENERATOR.get()));
@@ -82,7 +84,7 @@ public final class CyberwareGameTests {
             helper.assertValueEqual(CyberwareManager.install(player, stack(ModItems.BONELACING.get())), InstallResult.LIMIT_REACHED, "fourth bonelacing");
             helper.assertValueEqual(player.getMaxHealth(), 32.0f, "max health with 3 bonelacing");
 
-            CyberwareManager.Removal removal = CyberwareManager.remove(player, BodySlot.BONE, 0);
+            CyberwareManager.Removal removal = CyberwareManager.remove(player, BodySlot.BONE, 1);
             helper.assertValueEqual(removal.result(), CyberwareManager.RemoveResult.SUCCESS, "removal");
             helper.assertValueEqual(player.getMaxHealth(), 28.0f, "max health after removing one");
 
@@ -103,9 +105,9 @@ public final class CyberwareGameTests {
         RipperdocConfig.MAX_HUMANITY.set(20);
         try {
             withPlayer(helper, player -> {
-                CyberwareManager.install(player, stack(ModItems.MYOMER_MUSCLE.get()));
+                CyberwareManager.install(player, stack(ModItems.MYOMER_MUSCLE.get()), true);
                 CyberwareData data = CyberwareManager.data(player);
-                helper.assertValueEqual(data.humanity(), 10, "humanity");
+                helper.assertValueEqual(data.humanity(), 5, "humanity");
                 helper.assertValueEqual(data.psychosisLevel(), 2, "psychosis level");
             });
         } finally {
@@ -119,7 +121,7 @@ public final class CyberwareGameTests {
         RipperdocConfig.DISABLED_IMPLANTS.set(List.of("ripperdoc:myomer_muscle"));
         try {
             withPlayer(helper, player -> helper.assertValueEqual(
-                    CyberwareManager.install(player, stack(ModItems.MYOMER_MUSCLE.get())), InstallResult.DISABLED, "disabled install"));
+                    CyberwareManager.install(player, stack(ModItems.MYOMER_MUSCLE.get()), true).result(), InstallResult.DISABLED, "disabled install"));
         } finally {
             RipperdocConfig.DISABLED_IMPLANTS.set(previous);
         }
@@ -137,8 +139,74 @@ public final class CyberwareGameTests {
             CyberwareData loaded = CyberwareData.CODEC.parse(ops, saved).getOrThrow();
 
             helper.assertValueEqual(loaded.storedEnergy(), 150, "stored energy");
-            helper.assertValueEqual(loaded.entries().size(), 2, "implant count");
-            helper.assertTrue(loaded.get(BodySlot.BONE).get(0).is(ModItems.BONELACING.get()), "bonelacing kept");
+            helper.assertValueEqual(loaded.entries().size(), Essential.values().length + 2, "implant count");
+            helper.assertTrue(loaded.get(BodySlot.BONE).get(1).is(ModItems.BONELACING.get()), "bonelacing kept");
+            helper.assertTrue(loaded.isInitialized(), "initialized flag kept");
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void bodyStartsWithNaturalParts(GameTestHelper helper) {
+        withPlayer(helper, player -> {
+            CyberwareData data = CyberwareManager.ensureInitialized(player);
+            for (Essential essential : Essential.values()) {
+                CyberwareData.Entry entry = data.findEssential(essential);
+                helper.assertTrue(entry != null, "missing natural " + essential.id());
+                helper.assertTrue(entry.stack().is(ModItems.naturalPart(essential)), "wrong part for " + essential.id());
+            }
+            helper.assertTrue(data.hasNoCyberware(), "natural parts aren't cyberware");
+            CyberwareManager.refresh(player);
+            helper.assertValueEqual(data.humanity(), RipperdocConfig.MAX_HUMANITY.get(), "natural parts cost no humanity");
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void replacingEssentialReturnsNaturalPart(GameTestHelper helper) {
+        withPlayer(helper, player -> {
+            helper.assertValueEqual(CyberwareManager.install(player, stack(ModItems.MYOMER_MUSCLE.get())),
+                    InstallResult.ESSENTIAL_OCCUPIED, "install without replacing");
+            CyberwareManager.Installation installation = CyberwareManager.install(player, stack(ModItems.MYOMER_MUSCLE.get()), true);
+            helper.assertValueEqual(installation.result(), InstallResult.SUCCESS, "install replacing");
+            helper.assertTrue(installation.replaced().is(ModItems.naturalPart(Essential.MUSCLE)), "natural muscles come out");
+            CyberwareData data = CyberwareManager.data(player);
+            helper.assertValueEqual(data.get(BodySlot.MUSCLE).size(), 1, "one muscle part");
+
+            List<ItemStack> removed = CyberwareManager.clear(player);
+            helper.assertValueEqual(removed.size(), 1, "clear returns the myomer");
+            helper.assertTrue(data.findEssential(Essential.MUSCLE).stack().is(ModItems.naturalPart(Essential.MUSCLE)), "natural muscles back");
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void scavengedCostsMore(GameTestHelper helper) {
+        ItemStack fresh = stack(ModItems.METABOLIC_GENERATOR.get());
+        ItemStack salvaged = ImplantItem.scavenged(stack(ModItems.METABOLIC_GENERATOR.get()));
+        ImplantItem implant = ModItems.METABOLIC_GENERATOR.get();
+        helper.assertValueEqual(implant.humanityCost(fresh), 5, "fresh cost");
+        helper.assertValueEqual(implant.humanityCost(salvaged), 8, "scavenged cost");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void missingBrainKills(GameTestHelper helper) {
+        withPlayer(helper, player -> {
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            CyberwareData data = CyberwareManager.ensureInitialized(player);
+            CyberwareData.Entry brain = data.findEssential(Essential.BRAIN);
+            CyberwareManager.remove(player, brain.slot(), brain.index());
+            CyberwareManager.tickSecond(player);
+            helper.assertTrue(player.isDeadOrDying(), "no brain should be fatal");
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void unpoweredLegsSlowYouDown(GameTestHelper helper) {
+        withPlayer(helper, player -> {
+            double baseSpeed = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
+            CyberwareData data = CyberwareManager.ensureInitialized(player);
+            CyberwareData.Entry leg = data.findEssential(Essential.LEFT_LEG);
+            CyberwareManager.remove(player, leg.slot(), leg.index());
+            helper.assertTrue(player.getAttributeValue(Attributes.MOVEMENT_SPEED) < baseSpeed, "one leg missing is slower");
         });
     }
 }

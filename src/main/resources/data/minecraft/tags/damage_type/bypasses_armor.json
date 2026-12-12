@@ -1,4 +1,11 @@
 {
   "replace": false,
-  "values": ["ripperdoc:rejection"]
+  "values": [
+    "ripperdoc:rejection",
+    "ripperdoc:brainless",
+    "ripperdoc:heartless",
+    "ripperdoc:spineless",
+    "ripperdoc:no_muscles",
+    "ripperdoc:surgery"
+  ]
 }

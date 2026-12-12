@@ -31,7 +31,7 @@ public final class CyberwareHud {
         if (player == null || mc.options.hideGui || player.isSpectator()) return;
 
         CyberwareData data = player.getData(ModAttachments.CYBERWARE);
-        if (data.isEmpty()) return;
+        if (!data.isInitialized() || data.hasNoCyberware()) return;
 
         Font font = mc.font;
         int x = 6;
