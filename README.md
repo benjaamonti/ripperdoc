@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo/ripperdoc-banner.png" alt="Ripperdoc" width="720"></p>
+
 # Ripperdoc
 
 Augment your body with cyberware: cybernetic limbs, organ replacements, sensory
