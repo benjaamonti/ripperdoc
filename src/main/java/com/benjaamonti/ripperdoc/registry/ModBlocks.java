@@ -45,10 +45,10 @@ public final class ModBlocks {
             () -> new ChargerBlock(machine()));
 
     public static final DeferredBlock<RadioBlock> RADIO_KIT = BLOCKS.register("radio_kit",
-            () -> new RadioBlock(machine().noOcclusion(), RadioBeacons.Tier.RADIO));
+            () -> new RadioBlock(machine().noOcclusion().forceSolidOn(), RadioBeacons.Tier.RADIO));
 
     public static final DeferredBlock<RadioBlock> RADIO_BEACON = BLOCKS.register("radio_beacon",
-            () -> new RadioBlock(machine().noOcclusion(), RadioBeacons.Tier.LARGE_RADIO));
+            () -> new RadioBlock(machine().noOcclusion().forceSolidOn(), RadioBeacons.Tier.LARGE_RADIO));
 
     public static final DeferredBlock<RadioPostBlock> RADIO_POST = BLOCKS.register("radio_post",
             () -> new RadioPostBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0f, 6.0f)

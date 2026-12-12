@@ -1,7 +1,9 @@
 package com.benjaamonti.ripperdoc.client;
 
 import com.benjaamonti.ripperdoc.cyberware.CyberwareData;
+import com.benjaamonti.ripperdoc.implant.Implants;
 import com.benjaamonti.ripperdoc.registry.ModAttachments;
+import com.benjaamonti.ripperdoc.registry.ModItems;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -10,8 +12,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Humanity and energy readout in the bottom-left corner. Placeholder look until the
- * proper HUD art is done.
+ * Humanity readout in the bottom-left corner. With a hudjack or hudlens it also shows stored
+ * energy and short notifications, as the original's power display did.
  */
 public final class CyberwareHud {
     private static final int BAR_WIDTH = 80;
@@ -43,6 +45,14 @@ public final class CyberwareHud {
                 x, y, humanityColor, true);
         drawBar(graphics, x, y + 10, data.humanity(), data.maxHumanity(), humanityColor);
 
+        if (!hasHud(player)) return;
+
+        int ny = y - 12;
+        for (HudNotifications.Notification note : HudNotifications.shown()) {
+            graphics.drawString(font, note.text(), x, ny, note.color(), true);
+            ny -= 10;
+        }
+
         if (data.energyCapacity() > 0 || data.energyDemand() > 0 || data.energyProduction() > 0) {
             boolean starving = data.energyDemand() > data.energyProduction() + data.storedEnergy();
             int energyColor = starving ? LOW_ENERGY_COLOR : ENERGY_COLOR;
@@ -51,6 +61,11 @@ public final class CyberwareHud {
                     x, ey, energyColor, true);
             drawBar(graphics, x, ey + 10, data.storedEnergy(), data.energyCapacity(), energyColor);
         }
+    }
+
+    /** A working hudjack (on cybereyes) or hudlens. */
+    public static boolean hasHud(Player player) {
+        return Implants.isActive(player, ModItems.HUDJACK) || Implants.isActive(player, ModItems.HUDLENS);
     }
 
     private static void drawBar(GuiGraphics graphics, int x, int y, int value, int max, int color) {

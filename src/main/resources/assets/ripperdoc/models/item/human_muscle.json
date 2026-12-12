@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "ripperdoc:item/human_bones"
+    "layer0": "ripperdoc:item/human_muscle"
   }
 }

@@ -3,6 +3,7 @@ package com.benjaamonti.ripperdoc.implant;
 import com.benjaamonti.ripperdoc.Ripperdoc;
 import com.benjaamonti.ripperdoc.item.ExperienceCapsuleItem;
 import com.benjaamonti.ripperdoc.registry.ModItems;
+import com.benjaamonti.ripperdoc.network.ModNetwork;
 import net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -161,6 +162,7 @@ public final class BrainEffects {
             player.invulnerableTime = 20;
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                     SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 0.8f, 1.6f);
+            ModNetwork.sendIfListening(player, ModNetwork.Dodged.INSTANCE);
         }
     }
 
