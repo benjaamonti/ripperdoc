@@ -24,5 +24,8 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.SURGERY.get(), SurgeryScreen::new);
+        event.register(ModMenus.ENGINEERING_TABLE.get(), EngineeringTableScreen::new);
+        event.register(ModMenus.SCANNER.get(), ScannerScreen::new);
+        event.register(ModMenus.STORAGE.get(), StorageScreen::new);
     }
 }

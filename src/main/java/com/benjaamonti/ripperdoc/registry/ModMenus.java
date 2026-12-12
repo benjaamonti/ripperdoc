@@ -1,6 +1,9 @@
 package com.benjaamonti.ripperdoc.registry;
 
 import com.benjaamonti.ripperdoc.Ripperdoc;
+import com.benjaamonti.ripperdoc.fabrication.EngineeringTableMenu;
+import com.benjaamonti.ripperdoc.fabrication.ScannerMenu;
+import com.benjaamonti.ripperdoc.fabrication.StorageMenu;
 import com.benjaamonti.ripperdoc.surgery.SurgeryMenu;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
@@ -13,6 +16,15 @@ public final class ModMenus {
 
     public static final Supplier<MenuType<SurgeryMenu>> SURGERY = MENUS.register("surgery",
             () -> IMenuTypeExtension.create(SurgeryMenu::new));
+
+    public static final Supplier<MenuType<EngineeringTableMenu>> ENGINEERING_TABLE = MENUS.register("engineering_table",
+            () -> IMenuTypeExtension.create(EngineeringTableMenu::new));
+
+    public static final Supplier<MenuType<ScannerMenu>> SCANNER = MENUS.register("scanner",
+            () -> IMenuTypeExtension.create(ScannerMenu::new));
+
+    public static final Supplier<MenuType<StorageMenu>> STORAGE = MENUS.register("storage",
+            () -> IMenuTypeExtension.create(StorageMenu::new));
 
     private ModMenus() {}
 }
