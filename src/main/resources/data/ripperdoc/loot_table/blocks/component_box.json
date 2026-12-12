@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "ripperdoc:blocks/component_box",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "ripperdoc:component_box",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "source": "block_entity",
+              "include": [
+                "minecraft:custom_name",
+                "minecraft:container"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

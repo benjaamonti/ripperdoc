@@ -1,6 +1,9 @@
 package com.benjaamonti.ripperdoc.registry;
 
 import com.benjaamonti.ripperdoc.Ripperdoc;
+import com.benjaamonti.ripperdoc.fabrication.EngineeringTableBlockEntity;
+import com.benjaamonti.ripperdoc.fabrication.ScannerBlockEntity;
+import com.benjaamonti.ripperdoc.fabrication.StorageBlockEntity;
 import com.benjaamonti.ripperdoc.surgery.RobosurgeonBlockEntity;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
@@ -14,6 +17,22 @@ public final class ModBlockEntities {
     @SuppressWarnings("DataFlowIssue")
     public static final Supplier<BlockEntityType<RobosurgeonBlockEntity>> ROBOSURGEON = BLOCK_ENTITIES.register("robosurgeon",
             () -> BlockEntityType.Builder.of(RobosurgeonBlockEntity::new, ModBlocks.ROBOSURGEON.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<EngineeringTableBlockEntity>> ENGINEERING_TABLE = BLOCK_ENTITIES.register("engineering_table",
+            () -> BlockEntityType.Builder.of(EngineeringTableBlockEntity::new, ModBlocks.ENGINEERING_TABLE.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<ScannerBlockEntity>> SCANNER = BLOCK_ENTITIES.register("scanner",
+            () -> BlockEntityType.Builder.of(ScannerBlockEntity::new, ModBlocks.SCANNER.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<StorageBlockEntity>> BLUEPRINT_ARCHIVE = BLOCK_ENTITIES.register("blueprint_archive",
+            () -> BlockEntityType.Builder.of(StorageBlockEntity::archive, ModBlocks.BLUEPRINT_ARCHIVE.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<StorageBlockEntity>> COMPONENT_BOX = BLOCK_ENTITIES.register("component_box",
+            () -> BlockEntityType.Builder.of(StorageBlockEntity::componentBox, ModBlocks.COMPONENT_BOX.get()).build(null));
 
     private ModBlockEntities() {}
 }

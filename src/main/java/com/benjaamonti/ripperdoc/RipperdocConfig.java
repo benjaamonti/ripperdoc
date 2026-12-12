@@ -23,6 +23,11 @@ public final class RipperdocConfig {
 
     public static final ModConfigSpec.ConfigValue<List<? extends String>> DISABLED_IMPLANTS;
 
+    public static final ModConfigSpec.DoubleValue ENGINEERING_CHANCE;
+    public static final ModConfigSpec.DoubleValue SCANNER_CHANCE;
+    public static final ModConfigSpec.DoubleValue SCANNER_CHANCE_PER_EXTRA;
+    public static final ModConfigSpec.IntValue SCANNER_TIME;
+
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 
@@ -64,6 +69,21 @@ public final class RipperdocConfig {
                 .comment("Item ids of implants that can't be installed on this server, e.g. [\"ripperdoc:myomer_muscle\"].")
                 .defineListAllowEmpty("disabled", List.of(), () -> "ripperdoc:",
                         o -> o instanceof String s && ResourceLocation.tryParse(s) != null);
+        builder.pop();
+
+        builder.comment("Machines that take implants apart and make new ones, same defaults as the original.").push("machines");
+        ENGINEERING_CHANCE = builder
+                .comment("Percent chance that dismantling an implant with paper in the Engineering Table gives its blueprint.")
+                .defineInRange("engineeringBlueprintChance", 15.0, 0.0, 100.0);
+        SCANNER_CHANCE = builder
+                .comment("Percent chance that a finished scan gives a blueprint.")
+                .defineInRange("scannerBlueprintChance", 10.0, 0.0, 100.0);
+        SCANNER_CHANCE_PER_EXTRA = builder
+                .comment("Extra percent chance for every additional copy of the implant being scanned. The total is capped at 50.")
+                .defineInRange("scannerChancePerExtraItem", 10.0, 0.0, 100.0);
+        SCANNER_TIME = builder
+                .comment("Ticks one scan takes. 24000 is one Minecraft day.")
+                .defineInRange("scannerTicks", 24000, 20, 1_000_000);
         builder.pop();
 
         SPEC = builder.build();

@@ -2,6 +2,10 @@
   "replace": false,
   "values": [
     "ripperdoc:robosurgeon",
-    "ripperdoc:surgery_chamber"
+    "ripperdoc:surgery_chamber",
+    "ripperdoc:engineering_table",
+    "ripperdoc:scanner",
+    "ripperdoc:blueprint_archive",
+    "ripperdoc:component_box"
   ]
 }

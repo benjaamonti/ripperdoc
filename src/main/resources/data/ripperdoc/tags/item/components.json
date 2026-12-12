@@ -1,0 +1,14 @@
+{
+  "values": [
+    "ripperdoc:actuator",
+    "ripperdoc:bioreactor",
+    "ripperdoc:titanium_mesh",
+    "ripperdoc:solid_state_circuitry",
+    "ripperdoc:chrome_plating",
+    "ripperdoc:fiber_optics",
+    "ripperdoc:fullerene_microstructures",
+    "ripperdoc:synthetic_nerves",
+    "ripperdoc:storage_cell",
+    "ripperdoc:microelectric_cells"
+  ]
+}

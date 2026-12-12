@@ -4,6 +4,8 @@ import com.benjaamonti.ripperdoc.Ripperdoc;
 import com.benjaamonti.ripperdoc.cyberware.BodySlot;
 import com.benjaamonti.ripperdoc.cyberware.Essential;
 import com.benjaamonti.ripperdoc.cyberware.ImplantItem;
+import com.benjaamonti.ripperdoc.fabrication.BlueprintItem;
+import com.benjaamonti.ripperdoc.fabrication.Components;
 import com.benjaamonti.ripperdoc.implant.ImplantTickers;
 import com.benjaamonti.ripperdoc.item.ExperienceCapsuleItem;
 import com.benjaamonti.ripperdoc.item.NeuropozyneItem;
@@ -46,6 +48,15 @@ public final class ModItems {
     // ---- Materials and consumables ----
 
     public static final DeferredItem<Item> TITANIUM_INGOT = ITEMS.registerSimpleItem("titanium_ingot", new Item.Properties());
+
+    // ---- Fabrication ----
+
+    public static final DeferredItem<BlueprintItem> BLUEPRINT = ITEMS.register("blueprint",
+            () -> new BlueprintItem(new Item.Properties().stacksTo(1)));
+
+    static {
+        for (String component : Components.ALL) ITEMS.registerSimpleItem(component, new Item.Properties());
+    }
 
     /** Holds off cyberware rejection for a while. */
     public static final DeferredItem<NeuropozyneItem> NEUROPOZYNE = ITEMS.register("neuropozyne",
