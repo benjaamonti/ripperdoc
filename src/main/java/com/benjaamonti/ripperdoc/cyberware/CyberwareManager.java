@@ -108,6 +108,15 @@ public final class CyberwareManager {
         int inSlot = data.get(implant.slot()).size() - (occupant != null && occupant.slot() == implant.slot() ? 1 : 0);
         if (inSlot >= BodySlot.CAPACITY) return InstallResult.SLOT_FULL;
         if (data.countInstalled(implant) >= implant.maxInstalled()) return InstallResult.LIMIT_REACHED;
+        if (!requirementsMet(data, implant)) return InstallResult.MISSING_REQUIREMENT;
+        for (CyberwareData.Entry entry : data.entries()) {
+            if (entry != occupant && conflicts(implant, entry.stack().getItem())) return InstallResult.INCOMPATIBLE;
+        }
+        return InstallResult.SUCCESS;
+    }
+
+    /** True if every implant this one needs is in the body. */
+    public static boolean requirementsMet(CyberwareData data, ImplantItem implant) {
         for (List<ResourceLocation> group : implant.requires()) {
             boolean satisfied = false;
             for (ResourceLocation id : group) {
@@ -116,12 +125,9 @@ public final class CyberwareManager {
                     break;
                 }
             }
-            if (!satisfied) return InstallResult.MISSING_REQUIREMENT;
+            if (!satisfied) return false;
         }
-        for (CyberwareData.Entry entry : data.entries()) {
-            if (entry != occupant && conflicts(implant, entry.stack().getItem())) return InstallResult.INCOMPATIBLE;
-        }
-        return InstallResult.SUCCESS;
+        return true;
     }
 
     public static InstallResult install(ServerPlayer player, ItemStack stack) {
@@ -450,7 +456,7 @@ public final class CyberwareManager {
     // ---- Helpers ----
 
     /** Creative and spectator players don't suffer from missing parts or psychosis. */
-    private static boolean isProtected(ServerPlayer player) {
+    public static boolean isProtected(Player player) {
         // Checks the abilities rather than the game mode, so test players in survival rules are affected too.
         return player.getAbilities().invulnerable || player.isSpectator();
     }

@@ -135,6 +135,11 @@ public class ImplantItem extends Item {
         return energyProduction;
     }
 
+    /** True if this implant can make energy at all. */
+    public boolean producesEnergy() {
+        return energyProduction > 0 || producer != null;
+    }
+
     public int energyCapacity() {
         return energyCapacity;
     }

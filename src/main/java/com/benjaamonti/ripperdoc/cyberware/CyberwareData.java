@@ -76,6 +76,28 @@ public final class CyberwareData {
         installed.clear();
     }
 
+    /** A copy of the installed implants, for planning changes without touching the real body. */
+    public CyberwareData copy() {
+        CyberwareData copy = new CyberwareData(Map.of(), storedEnergy, initialized);
+        installed.forEach((slot, stacks) -> {
+            List<ItemStack> list = new ArrayList<>(stacks.size());
+            for (ItemStack stack : stacks) list.add(stack.copy());
+            copy.installed.put(slot, list);
+        });
+        copy.maxHumanity = maxHumanity;
+        return copy;
+    }
+
+    /** Replaces the installed implants with the ones in {@code other}. */
+    public void setInstalledFrom(CyberwareData other) {
+        installed.clear();
+        other.installed.forEach((slot, stacks) -> {
+            List<ItemStack> list = new ArrayList<>(stacks.size());
+            for (ItemStack stack : stacks) list.add(stack.copy());
+            installed.put(slot, list);
+        });
+    }
+
     /** True if nothing but natural body parts is installed. */
     public boolean hasNoCyberware() {
         for (List<ItemStack> list : installed.values()) {

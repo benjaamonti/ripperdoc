@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "ripperdoc:block/robosurgeon_side",
+    "top": "ripperdoc:block/robosurgeon_top",
+    "bottom": "ripperdoc:block/robosurgeon_bottom"
+  }
+}

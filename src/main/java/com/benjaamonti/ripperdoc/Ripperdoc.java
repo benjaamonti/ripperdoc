@@ -1,10 +1,13 @@
 package com.benjaamonti.ripperdoc;
 
 import com.benjaamonti.ripperdoc.registry.ModAttachments;
+import com.benjaamonti.ripperdoc.registry.ModBlockEntities;
+import com.benjaamonti.ripperdoc.registry.ModBlocks;
 import com.benjaamonti.ripperdoc.registry.ModCreativeTabs;
 import com.benjaamonti.ripperdoc.registry.ModDataComponents;
 import com.benjaamonti.ripperdoc.registry.ModEffects;
 import com.benjaamonti.ripperdoc.registry.ModItems;
+import com.benjaamonti.ripperdoc.registry.ModMenus;
 import com.mojang.logging.LogUtils;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
@@ -19,7 +22,10 @@ public final class Ripperdoc {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public Ripperdoc(IEventBus modBus, ModContainer container) {
+        ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);
+        ModBlockEntities.BLOCK_ENTITIES.register(modBus);
+        ModMenus.MENUS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
         ModAttachments.ATTACHMENTS.register(modBus);
         ModDataComponents.COMPONENTS.register(modBus);

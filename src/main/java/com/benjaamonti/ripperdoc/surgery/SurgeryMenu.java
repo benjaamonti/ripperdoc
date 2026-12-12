@@ -1,0 +1,154 @@
+package com.benjaamonti.ripperdoc.surgery;
+
+import com.benjaamonti.ripperdoc.cyberware.CyberwareData;
+import com.benjaamonti.ripperdoc.cyberware.CyberwareManager;
+import com.benjaamonti.ripperdoc.cyberware.ImplantItem;
+import com.benjaamonti.ripperdoc.registry.ModBlocks;
+import com.benjaamonti.ripperdoc.registry.ModMenus;
+import java.util.List;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.SimpleContainerData;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.SlotItemHandler;
+
+/**
+ * The Robosurgeon's screen: nine slots for implants to put in, and the player's body, where
+ * installed implants can be marked to come out. Marks travel to the client as bits.
+ */
+public class SurgeryMenu extends AbstractContainerMenu {
+    public static final int STAGED_X = 47;
+    public static final int STAGED_Y = 124;
+    public static final int INVENTORY_X = 47;
+    public static final int INVENTORY_Y = 166;
+    /** Enough bits for every slot of every body part. */
+    public static final int MARK_WORDS = 8;
+
+    private final ContainerLevelAccess access;
+    private final ContainerData markBits;
+    private final BlockPos pos;
+    @Nullable
+    private final RobosurgeonBlockEntity surgeon;
+
+    /** Client side. */
+    public SurgeryMenu(int id, Inventory inventory, RegistryFriendlyByteBuf buf) {
+        this(id, inventory, buf.readBlockPos(), new ItemStackHandler(RobosurgeonBlockEntity.STAGED_SLOTS) {
+            @Override
+            public boolean isItemValid(int slot, ItemStack stack) {
+                return isImplant(stack);
+            }
+        }, new SimpleContainerData(MARK_WORDS), null);
+    }
+
+    /** Server side. */
+    public SurgeryMenu(int id, Inventory inventory, RobosurgeonBlockEntity surgeon) {
+        this(id, inventory, surgeon.getBlockPos(), surgeon.staged(), new MarkBits(surgeon, inventory.player), surgeon);
+    }
+
+    private SurgeryMenu(int id, Inventory inventory, BlockPos pos, ItemStackHandler staged, ContainerData markBits,
+                        @Nullable RobosurgeonBlockEntity surgeon) {
+        super(ModMenus.SURGERY.get(), id);
+        this.pos = pos;
+        this.surgeon = surgeon;
+        this.markBits = markBits;
+        this.access = ContainerLevelAccess.create(inventory.player.level(), pos);
+
+        for (int i = 0; i < RobosurgeonBlockEntity.STAGED_SLOTS; i++) {
+            addSlot(new SlotItemHandler(staged, i, STAGED_X + i * 18, STAGED_Y));
+        }
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 9; col++) {
+                addSlot(new Slot(inventory, col + row * 9 + 9, INVENTORY_X + col * 18, INVENTORY_Y + row * 18));
+            }
+        }
+        for (int col = 0; col < 9; col++) {
+            addSlot(new Slot(inventory, col, INVENTORY_X + col * 18, INVENTORY_Y + 58));
+        }
+        addDataSlots(markBits);
+    }
+
+    public static boolean isImplant(ItemStack stack) {
+        return stack.getItem() instanceof ImplantItem;
+    }
+
+    public BlockPos pos() {
+        return pos;
+    }
+
+    /** True if the entry at this position in the player's body list is marked to come out. */
+    public boolean isMarked(int entryIndex) {
+        if (entryIndex < 0 || entryIndex >= MARK_WORDS * 16) return false;
+        return ((markBits.get(entryIndex / 16) & 0xFFFF) >> (entryIndex % 16) & 1) != 0;
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (surgeon != null && player instanceof ServerPlayer serverPlayer) {
+            surgeon.toggleMark(serverPlayer, id);
+        }
+        return true;
+    }
+
+    @Override
+    public ItemStack quickMoveStack(Player player, int index) {
+        Slot slot = slots.get(index);
+        if (!slot.hasItem()) return ItemStack.EMPTY;
+        ItemStack stack = slot.getItem();
+        ItemStack original = stack.copy();
+        int staged = RobosurgeonBlockEntity.STAGED_SLOTS;
+        if (index < staged) {
+            if (!moveItemStackTo(stack, staged, slots.size(), true)) return ItemStack.EMPTY;
+        } else if (isImplant(stack)) {
+            if (!moveItemStackTo(stack, 0, staged, false)) return ItemStack.EMPTY;
+        } else {
+            return ItemStack.EMPTY;
+        }
+        if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
+        else slot.setChanged();
+        return original;
+    }
+
+    @Override
+    public boolean stillValid(Player player) {
+        return stillValid(access, player, ModBlocks.ROBOSURGEON.get())
+                && (surgeon == null || (surgeon.isPlanner(player) && !surgeon.isOperating()));
+    }
+
+    @Override
+    public void removed(Player player) {
+        super.removed(player);
+        if (surgeon != null) surgeon.onClosed(player);
+    }
+
+    /** Packs the marks into shorts, in the order of the player's body list. */
+    private record MarkBits(RobosurgeonBlockEntity surgeon, Player player) implements ContainerData {
+        @Override
+        public int get(int word) {
+            List<CyberwareData.Entry> entries = CyberwareManager.data(player).entries();
+            int bits = 0;
+            for (int bit = 0; bit < 16; bit++) {
+                int i = word * 16 + bit;
+                if (i >= entries.size()) break;
+                if (surgeon.isMarked(entries.get(i))) bits |= 1 << bit;
+            }
+            return (short) bits;
+        }
+
+        @Override
+        public void set(int word, int value) {}
+
+        @Override
+        public int getCount() {
+            return MARK_WORDS;
+        }
+    }
+}
