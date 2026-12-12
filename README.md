@@ -50,6 +50,10 @@ any other content mod.
   line. It anchors to the first block it hits, holds you at that length so you can
   swing, and reels in or out. Each shot costs energy, and a fall is forgiven while
   the line holds you.
+- **Arm cannon.** A cannon built into a cyberarm with a five-slot magazine. It
+  fires nuggets (an instant hit), arrows, fire charges, wind charges, firework
+  rockets, TNT or snowballs, each kind with its own reload time, and every shot
+  costs energy. The ammo stays loaded in the implant, even when it's taken out.
 - **Recipes.** What each implant is built from, and taken apart into, lives in
   `data/ripperdoc/recipe/engineering/` as `ripperdoc:engineering` recipes, so a
   datapack can change or add them. With [JEI](https://www.curseforge.com/minecraft/mc-mods/jei)
@@ -60,7 +64,7 @@ any other content mod.
 - **Server config.** `serverconfig/ripperdoc-server.toml` in each world sets max
   humanity, the cyberpsychosis thresholds (or turns it off), the base energy capacity,
   implants that are disabled on the server, the monowire's range, energy per shot and
-  damage, how fast implants wear, and what happens
+  damage, the arm cannon's energy per shot and nugget damage and range, how fast implants wear, and what happens
   to implants when a player dies: keep them, drop them, or drop them with some worn.
 
 ## Controls
@@ -74,6 +78,9 @@ any other content mod.
 | **Space** while hanging | Lets go of the monowire with a jump in the direction you look |
 | **Mouse wheel** while hanging | Reels the monowire in (up) or out (down) |
 | Reel in / Reel out (unbound) | Same as the mouse wheel, as held keys |
+| **Right-click** with an empty hand | Fires the arm cannon (sneak to fire at a block instead of using it) |
+| **V** | Opens the arm cannon's magazine |
+| **B** | Selects the next loaded slot of the arm cannon |
 
 The energy readout and notifications (like a dodge from the threat matrix) show on
 screen only with a hudjack or a hudlens installed. Cybernetic arms and legs are
@@ -98,12 +105,14 @@ Ripperdoc exists thanks to the mods that came before it:
 
 - **[Cyberware](https://github.com/Flaxbeard/Cyberware)** by **Flaxbeard** (2016,
   Minecraft 1.9.4 – 1.10.2). The original mod and the reason this one exists.
-- **[Cybernetics](https://github.com/Perigrine33/Cybernetics)** by **Perigrine33**,
+- **[Cybernetics](https://github.com/Perigrine33/Create-Cybernetics)** by **Perigrine33**,
   the modern NeoForge 1.21.1 continuation of Cyberware, with contributions from:
   - Models: Artistic VoidK (HexCore)
   - Sound design: Tar
   - Translations: Roll54, Tenwoc (Ukrainian), hamutaromaru (Japanese),
     InventedReality, Filarin, mrNeon777 (Russian), OrzMirror (Chinese)
+
+  The arm cannon's ammunition, speeds and reload times are adapted from its arm cannon.
 - **[Yori3o's Grappling Hooks](https://github.com/yori3o/Yori3osGrapplingHooks)** by **yori3o**.
   The monowire's swinging, reeling and jump-off are adapted from its hook physics.
 

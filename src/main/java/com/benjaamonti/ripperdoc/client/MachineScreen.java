@@ -1,6 +1,6 @@
 package com.benjaamonti.ripperdoc.client;
 
-import com.benjaamonti.ripperdoc.fabrication.MachineMenu;
+import com.benjaamonti.ripperdoc.fabrication.SlotMenu;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -8,7 +8,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 
 /** A plain machine window drawn in code: a grey panel with a frame behind every slot. */
-public abstract class MachineScreen<M extends MachineMenu> extends AbstractContainerScreen<M> {
+public abstract class MachineScreen<M extends SlotMenu> extends AbstractContainerScreen<M> {
     protected static final int TEXT = 0xFF3F3F3F;
 
     protected MachineScreen(M menu, Inventory inventory, Component title, int height) {

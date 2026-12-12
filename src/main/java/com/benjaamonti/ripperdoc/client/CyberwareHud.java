@@ -1,5 +1,6 @@
 package com.benjaamonti.ripperdoc.client;
 
+import com.benjaamonti.ripperdoc.cannon.ArmCannon;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareData;
 import com.benjaamonti.ripperdoc.implant.Implants;
 import com.benjaamonti.ripperdoc.registry.ModAttachments;
@@ -10,6 +11,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Humanity readout in the bottom-left corner. With a hudjack or hudlens it also shows stored
@@ -24,6 +26,7 @@ public final class CyberwareHud {
     private static final int ENERGY_COLOR = 0xFF40D0E0;
     private static final int LOW_ENERGY_COLOR = 0xFFE04040;
     private static final int BAR_BACKGROUND = 0xA0101418;
+    private static final int CANNON_COLOR = 0xFFE0A040;
 
     private CyberwareHud() {}
 
@@ -45,9 +48,19 @@ public final class CyberwareHud {
                 x, y, humanityColor, true);
         drawBar(graphics, x, y + 10, data.humanity(), data.maxHumanity(), humanityColor);
 
+        int ny = y - 12;
+        ItemStack cannon = ArmCannon.installed(player);
+        if (!cannon.isEmpty()) {
+            ItemStack ammo = ArmCannon.selectedAmmo(cannon);
+            Component line = ammo.isEmpty()
+                    ? Component.translatable("ripperdoc.hud.arm_cannon.empty")
+                    : Component.translatable("ripperdoc.hud.arm_cannon", ammo.getHoverName(), ammo.getCount());
+            graphics.drawString(font, line, x, ny, CANNON_COLOR, true);
+            ny -= 10;
+        }
+
         if (!hasHud(player)) return;
 
-        int ny = y - 12;
         for (HudNotifications.Notification note : HudNotifications.shown()) {
             graphics.drawString(font, note.text(), x, ny, note.color(), true);
             ny -= 10;

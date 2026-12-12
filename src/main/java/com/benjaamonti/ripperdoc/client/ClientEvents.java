@@ -46,5 +46,6 @@ public final class ClientEvents {
         event.register(ModMenus.ENGINEERING_TABLE.get(), EngineeringTableScreen::new);
         event.register(ModMenus.SCANNER.get(), ScannerScreen::new);
         event.register(ModMenus.STORAGE.get(), StorageScreen::new);
+        event.register(ModMenus.ARM_CANNON.get(), ArmCannonScreen::new);
     }
 }

@@ -8,6 +8,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class ModDataComponents {
@@ -42,6 +43,14 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<Item>> BLUEPRINT_OF = COMPONENTS.registerComponentType("blueprint_of",
             b -> b.persistent(BuiltInRegistries.ITEM.byNameCodec())
                     .networkSynchronized(ByteBufCodecs.registry(Registries.ITEM)));
+
+    /** The ammunition loaded in an arm cannon. */
+    public static final Supplier<DataComponentType<ItemContainerContents>> ARM_CANNON_MAGAZINE = COMPONENTS.registerComponentType(
+            "arm_cannon_magazine", b -> b.persistent(ItemContainerContents.CODEC).networkSynchronized(ItemContainerContents.STREAM_CODEC));
+
+    /** Which magazine slot an arm cannon fires from. */
+    public static final Supplier<DataComponentType<Integer>> ARM_CANNON_SELECTED = COMPONENTS.registerComponentType(
+            "arm_cannon_selected", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
     private ModDataComponents() {}
 }

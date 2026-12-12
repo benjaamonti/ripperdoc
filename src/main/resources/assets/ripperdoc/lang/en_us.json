@@ -298,5 +298,14 @@
   "ripperdoc.jei.dismantling": "Implant Dismantling",
   "ripperdoc.jei.blueprint_kept": "The blueprint is not used up",
   "ripperdoc.jei.parts_lost": "One or two parts are lost, more on harder difficulties",
-  "ripperdoc.jei.blueprint_chance": "Sometimes, when there is paper in the table"
+  "ripperdoc.jei.blueprint_chance": "Sometimes, when there is paper in the table",
+  "item.ripperdoc.arm_cannon": "Arm Cannon",
+  "item.ripperdoc.arm_cannon.desc": "A cannon in the cyberarm. Load nuggets, arrows, charges, rockets or TNT (V), pick one (B) and right-click with an empty hand to fire.",
+  "key.ripperdoc.arm_cannon_magazine": "Arm cannon magazine",
+  "key.ripperdoc.arm_cannon_cycle": "Next arm cannon ammo",
+  "ripperdoc.arm_cannon.empty": "The arm cannon has nothing loaded there",
+  "ripperdoc.arm_cannon.selected": "Arm cannon: %s x%s",
+  "ripperdoc.arm_cannon.no_energy": "Not enough energy to fire the arm cannon",
+  "ripperdoc.hud.arm_cannon": "Cannon: %s x%s",
+  "ripperdoc.hud.arm_cannon.empty": "Cannon: empty"
 }

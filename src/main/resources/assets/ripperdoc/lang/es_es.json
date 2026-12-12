@@ -298,5 +298,14 @@
   "ripperdoc.jei.dismantling": "Desarmado de implantes",
   "ripperdoc.jei.blueprint_kept": "El plano no se gasta",
   "ripperdoc.jei.parts_lost": "Se pierden una o dos piezas, más en dificultades altas",
-  "ripperdoc.jei.blueprint_chance": "A veces, si hay papel en la mesa"
+  "ripperdoc.jei.blueprint_chance": "A veces, si hay papel en la mesa",
+  "item.ripperdoc.arm_cannon": "Cañón de brazo",
+  "item.ripperdoc.arm_cannon.desc": "Un cañón en el ciberbrazo. Cargá pepitas, flechas, cargas, cohetes o TNT (V), elegí uno (B) y hacé clic derecho con la mano vacía para disparar.",
+  "key.ripperdoc.arm_cannon_magazine": "Cargador del cañón de brazo",
+  "key.ripperdoc.arm_cannon_cycle": "Siguiente munición del cañón de brazo",
+  "ripperdoc.arm_cannon.empty": "El cañón de brazo no tiene nada cargado ahí",
+  "ripperdoc.arm_cannon.selected": "Cañón de brazo: %s x%s",
+  "ripperdoc.arm_cannon.no_energy": "No hay energía suficiente para disparar el cañón de brazo",
+  "ripperdoc.hud.arm_cannon": "Cañón: %s x%s",
+  "ripperdoc.hud.arm_cannon.empty": "Cañón: vacío"
 }

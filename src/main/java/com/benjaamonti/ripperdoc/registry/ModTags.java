@@ -11,5 +11,9 @@ public final class ModTags {
     public static final TagKey<Item> COMPONENTS =
             TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(Ripperdoc.MOD_ID, "components"));
 
+    /** What an arm cannon can be loaded with. */
+    public static final TagKey<Item> ARM_CANNON_AMMO =
+            TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(Ripperdoc.MOD_ID, "arm_cannon_ammo"));
+
     private ModTags() {}
 }
