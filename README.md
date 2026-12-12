@@ -46,12 +46,17 @@ any other content mod.
 - **Safe surgery.** The chamber won't take out a part you can't live without
   (brain, heart, spine, muscles, lungs) unless you're putting a replacement in, and
   it won't take out an arm or a leg while upgrades are still mounted on it.
+- **Monowire.** A hand implant for a cyberarm that fires a monofilament grappling
+  line. It anchors to the first block it hits, holds you at that length so you can
+  swing, and reels in or out. Each shot costs energy, and a fall is forgiven while
+  the line holds you.
 - **Radio.** A cranial broadcaster talks to radio beacons. A Radio Kit, or a Radio
   Beacon on top of a tower of Radio Tower Components, reaches further and draws
   Cyberzombies to the area more often.
 - **Server config.** `serverconfig/ripperdoc-server.toml` in each world sets max
   humanity, the cyberpsychosis thresholds (or turns it off), the base energy capacity,
-  implants that are disabled on the server, how fast implants wear, and what happens
+  implants that are disabled on the server, the monowire's range, energy per shot and
+  damage, how fast implants wear, and what happens
   to implants when a player dies: keep them, drop them, or drop them with some worn.
 
 ## Controls
@@ -61,6 +66,10 @@ any other content mod.
 | Hold **R** | Opens the cyberware menu: point at an entry and let go of R to switch an implant on or off, change the zoom of the distance enhancer or open the crafting grid of fine manipulators |
 | Zoom (unbound) | Cycles the zoom of the distance enhancer |
 | Portable crafting (unbound) | Opens the crafting grid of fine manipulators |
+| **G** | Fires the monowire from a cyberarm's wrist, or pulls it back |
+| **Space** while hanging | Lets go of the monowire with a jump in the direction you look |
+| **Mouse wheel** while hanging | Reels the monowire in (up) or out (down) |
+| Reel in / Reel out (unbound) | Same as the mouse wheel, as held keys |
 
 The energy readout and notifications (like a dodge from the threat matrix) show on
 screen only with a hudjack or a hudlens installed. Cybernetic arms and legs are
@@ -91,6 +100,8 @@ Ripperdoc exists thanks to the mods that came before it:
   - Sound design: Tar
   - Translations: Roll54, Tenwoc (Ukrainian), hamutaromaru (Japanese),
     InventedReality, Filarin, mrNeon777 (Russian), OrzMirror (Chinese)
+- **[Yori3o's Grappling Hooks](https://github.com/yori3o/Yori3osGrapplingHooks)** by **yori3o**.
+  The monowire's swinging, reeling and jump-off are adapted from its hook physics.
 
 See [LICENSE](LICENSE) for the license and third-party notices.
 

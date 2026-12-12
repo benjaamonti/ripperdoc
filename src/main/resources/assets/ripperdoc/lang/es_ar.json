@@ -286,5 +286,12 @@
   "ripperdoc.wear.worn": "Desgaste: %s%%",
   "ripperdoc.wear.broken": "Roto. Arreglalo con recubrimiento de cromo en un yunque.",
   "ripperdoc.wear.broke": "Tu %s se gastó y dejó de funcionar.",
-  "ripperdoc.command.reset": "Se reinició el cuerpo de %s jugador(es): partes naturales de vuelta, implantes en el inventario."
+  "ripperdoc.command.reset": "Se reinició el cuerpo de %s jugador(es): partes naturales de vuelta, implantes en el inventario.",
+  "item.ripperdoc.monowire": "Monofilamento",
+  "item.ripperdoc.monowire.desc": "Dispara una línea de enganche desde la muñeca (G). Balanceate, subí o bajá con la ruedita del mouse y saltá para soltarte.",
+  "key.ripperdoc.monowire": "Disparar o recoger el monofilamento",
+  "key.ripperdoc.monowire_up": "Recoger línea del monofilamento",
+  "key.ripperdoc.monowire_down": "Soltar línea del monofilamento",
+  "ripperdoc.monowire.no_energy": "No hay energía suficiente para disparar el monofilamento",
+  "entity.ripperdoc.monowire_hook": "Monofilamento"
 }

@@ -30,6 +30,7 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.CYBERZOMBIE.get(), CyberZombieRenderer::new);
+        event.registerEntityRenderer(ModEntities.MONOWIRE_HOOK.get(), MonowireHookRenderer::new);
     }
 
     @SubscribeEvent

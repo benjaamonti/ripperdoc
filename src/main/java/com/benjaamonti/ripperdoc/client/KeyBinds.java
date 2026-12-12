@@ -20,7 +20,7 @@ import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
-/** The cyberware menu key (R, like the original), plus optional keys for zoom and crafting. */
+/** The cyberware menu key (R, like the original), the monowire (G), plus optional keys for zoom, crafting and reeling. */
 @EventBusSubscriber(modid = Ripperdoc.MOD_ID, value = Dist.CLIENT)
 public final class KeyBinds {
     public static final String CATEGORY = "key.categories.ripperdoc";
@@ -29,6 +29,13 @@ public final class KeyBinds {
     public static final KeyMapping ZOOM = new KeyMapping("key.ripperdoc.zoom", KeyConflictContext.IN_GAME,
             InputConstants.UNKNOWN, CATEGORY);
     public static final KeyMapping CRAFTING = new KeyMapping("key.ripperdoc.crafting", KeyConflictContext.IN_GAME,
+            InputConstants.UNKNOWN, CATEGORY);
+
+    public static final KeyMapping MONOWIRE = new KeyMapping("key.ripperdoc.monowire", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY);
+    public static final KeyMapping MONOWIRE_UP = new KeyMapping("key.ripperdoc.monowire_up", KeyConflictContext.IN_GAME,
+            InputConstants.UNKNOWN, CATEGORY);
+    public static final KeyMapping MONOWIRE_DOWN = new KeyMapping("key.ripperdoc.monowire_down", KeyConflictContext.IN_GAME,
             InputConstants.UNKNOWN, CATEGORY);
 
     private KeyBinds() {}
@@ -42,6 +49,9 @@ public final class KeyBinds {
             event.register(MENU);
             event.register(ZOOM);
             event.register(CRAFTING);
+            event.register(MONOWIRE);
+            event.register(MONOWIRE_UP);
+            event.register(MONOWIRE_DOWN);
         }
     }
 

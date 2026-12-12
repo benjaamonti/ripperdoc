@@ -3,6 +3,7 @@ package com.benjaamonti.ripperdoc.network;
 import com.benjaamonti.ripperdoc.Ripperdoc;
 import com.benjaamonti.ripperdoc.cyberware.BodySlot;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareManager;
+import com.benjaamonti.ripperdoc.grapple.Grapple;
 import com.benjaamonti.ripperdoc.implant.LimbEffects;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -57,11 +58,56 @@ public final class ModNetwork {
         }
     }
 
+    /** Fires the monowire, or pulls it back in. */
+    public record MonowireFire() implements CustomPacketPayload {
+        public static final MonowireFire INSTANCE = new MonowireFire();
+        public static final Type<MonowireFire> TYPE = new Type<>(Ripperdoc.id("monowire_fire"));
+        public static final StreamCodec<ByteBuf, MonowireFire> CODEC = StreamCodec.unit(INSTANCE);
+
+        @Override
+        public Type<MonowireFire> type() {
+            return TYPE;
+        }
+    }
+
+    /** Lets go of the anchored monowire. */
+    public record MonowireRelease() implements CustomPacketPayload {
+        public static final MonowireRelease INSTANCE = new MonowireRelease();
+        public static final Type<MonowireRelease> TYPE = new Type<>(Ripperdoc.id("monowire_release"));
+        public static final StreamCodec<ByteBuf, MonowireRelease> CODEC = StreamCodec.unit(INSTANCE);
+
+        @Override
+        public Type<MonowireRelease> type() {
+            return TYPE;
+        }
+    }
+
+    /** Reels the monowire in (up) or out by one step. */
+    public record MonowireClimb(boolean up, boolean playSound) implements CustomPacketPayload {
+        public static final Type<MonowireClimb> TYPE = new Type<>(Ripperdoc.id("monowire_climb"));
+        public static final StreamCodec<ByteBuf, MonowireClimb> CODEC = StreamCodec.composite(
+                ByteBufCodecs.BOOL, MonowireClimb::up, ByteBufCodecs.BOOL, MonowireClimb::playSound, MonowireClimb::new);
+
+        @Override
+        public Type<MonowireClimb> type() {
+            return TYPE;
+        }
+    }
+
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1").optional();
         registrar.playToServer(ToggleImplant.TYPE, ToggleImplant.CODEC, ModNetwork::onToggle);
         registrar.playToServer(OpenCrafting.TYPE, OpenCrafting.CODEC, ModNetwork::onOpenCrafting);
+        registrar.playToServer(MonowireFire.TYPE, MonowireFire.CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player) Grapple.fireOrRetract(player);
+        });
+        registrar.playToServer(MonowireRelease.TYPE, MonowireRelease.CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player) Grapple.release(player);
+        });
+        registrar.playToServer(MonowireClimb.TYPE, MonowireClimb.CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player) Grapple.climb(player, payload.up(), payload.playSound());
+        });
         registrar.playToClient(Dodged.TYPE, Dodged.CODEC, (payload, context) -> ClientHandlers.dodged());
     }
 

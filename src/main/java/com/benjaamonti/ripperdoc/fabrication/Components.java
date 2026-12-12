@@ -86,6 +86,7 @@ public final class Components {
         add("quickdraw_flywheels", actuator, 4, plating, 2);
         add("fine_manipulators", actuator, 4, circuit, 1, plating, 1);
         add("retractable_claws", actuator, 2, mesh, 2, plating, 1, material, 1, storage, 2);
+        add("monowire", actuator, 2, fiber, 2, circuit, 1, plating, 1);
         add("reinforced_fist", actuator, 2, mesh, 1, plating, 1, material, 2);
         add("linear_actuators", actuator, 2, mesh, 2);
         add("fall_bracers", mesh, 3, plating, 1, fiber, 1);
