@@ -334,7 +334,7 @@ public final class CyberwareManager {
     // ---- Missing body parts ----
 
     private static void applyMissingEssentials(ServerPlayer player, CyberwareData data) {
-        if (player.isCreative() || player.isSpectator()) return;
+        if (isProtected(player)) return;
 
         if (data.findEssential(Essential.BRAIN) == null) {
             kill(player, ModDamageTypes.BRAINLESS);
@@ -385,7 +385,7 @@ public final class CyberwareManager {
     // ---- Cyberpsychosis ----
 
     private static void applyPsychosis(ServerPlayer player, int level) {
-        if (level <= 0 || player.isCreative() || player.isSpectator()) return;
+        if (level <= 0 || isProtected(player)) return;
         if (player.hasEffect(ModEffects.NEUROPOZYNE)) return;
         RandomSource random = player.getRandom();
 
@@ -422,6 +422,12 @@ public final class CyberwareManager {
     }
 
     // ---- Helpers ----
+
+    /** Creative and spectator players don't suffer from missing parts or psychosis. */
+    private static boolean isProtected(ServerPlayer player) {
+        // Checks the abilities rather than the game mode, so test players in survival rules are affected too.
+        return player.getAbilities().invulnerable || player.isSpectator();
+    }
 
     /** Number of powered copies of an implant the entity has. Works on both sides. */
     public static int active(@Nullable Player player, Item item) {
