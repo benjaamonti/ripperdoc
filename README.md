@@ -8,22 +8,55 @@ implants, and the surgery needed to install them.
 Ripperdoc is a NeoForge mod for **Minecraft 1.21.1**. It does not require Create or
 any other content mod.
 
-> Early development. The core systems work, but there's no surgery yet:
-> implants are installed with commands for now.
+## Getting started
+
+1. **Find chrome.** Cyberzombies spawn at night like regular zombies and carry
+   scavenged implants. Brutes are bigger and carry more. Some wear mirrorshades,
+   a biker jacket or a trench coat, or swing a katana.
+2. **Take it apart.** Put an implant in the **Engineering Table** and press
+   Dismantle to get its components, with a chance of a blueprint if there's paper
+   in the paper slot. The **Scanner** slowly studies an implant and may also give
+   you its blueprint.
+3. **Build your own.** With a blueprint and the components it lists, the
+   Engineering Table builds a fresh implant. Keep blueprints in a **Blueprint
+   Archive** and spare parts in a **Component Box**.
+4. **Go under the knife.** Stack a **Robosurgeon** on top of a **Surgery
+   Chamber**, step inside and open it. Pick, for each body slot, what to install,
+   remove or replace, then close the doors and the surgery runs. Parts you take out
+   (natural ones included) go back to your inventory.
 
 ## How it works
 
 - **Body slots.** Implants go in a body slot (eyes, brain, heart, lungs, lower organs,
-  skin, muscles, bones, and each arm, hand, leg and foot). Each slot holds up to 8.
-- **Energy.** Some implants produce energy, some store it, and some need it to work.
-  Every second, producers charge the grid and powered implants draw from it in install
-  order. Implants without power stop giving their bonuses.
-- **Humanity.** Every implant costs humanity. Below 25 the player starts suffering
-  cyberpsychosis (nausea), below 15 it gets worse (weakness, hunger) and below 0 the
-  body starts rejecting the chrome (slowness, darkness, damage).
+  skin, muscles, bones, and each arm, hand, leg and foot). Some slots hold an
+  essential part (your eyes, heart, a cyberarm in place of an arm): take it out
+  without a replacement and you'll go blind, stop breathing, lose that hand or die.
+- **Energy.** Some implants produce energy (metabolic generator, solarskin,
+  cardiovascular coupler), some store it (internal battery, marrow batteries,
+  ultradense capacitor) and some need it to work. Implants without power stop giving
+  their bonuses. A **Cyberware Charger** fed with FE tops you up while you stand on it.
+- **Humanity.** Every implant costs humanity, and scavenged implants cost more.
+  Below 25 the player starts suffering cyberpsychosis (nausea), below 15 it gets
+  worse (weakness, hunger) and below 0 the body starts rejecting the chrome. The
+  immunosuppressant implant and neuropozyne hold rejection back for a while.
+- **Radio.** A cranial broadcaster talks to radio beacons. A Radio Kit, or a Radio
+  Beacon on top of a tower of Radio Tower Components, reaches further and draws
+  Cyberzombies to the area more often.
 - **Server config.** `serverconfig/ripperdoc-server.toml` in each world sets max
   humanity, the cyberpsychosis thresholds (or turns it off), the base energy capacity,
   and implants that are disabled on the server.
+
+## Controls
+
+| Key | What it does |
+|---|---|
+| Hold **R** | Opens the cyberware menu: point at an entry and let go of R to switch an implant on or off, change the zoom of the distance enhancer or open the crafting grid of fine manipulators |
+| Zoom (unbound) | Cycles the zoom of the distance enhancer |
+| Portable crafting (unbound) | Opens the crafting grid of fine manipulators |
+
+The energy readout and notifications (like a dodge from the threat matrix) show on
+screen only with a hudjack or a hudlens installed. Cybernetic arms and legs are
+drawn on the player, in first person too.
 
 ## Commands
 
