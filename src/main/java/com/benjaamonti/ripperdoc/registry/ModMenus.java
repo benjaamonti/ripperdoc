@@ -1,6 +1,7 @@
 package com.benjaamonti.ripperdoc.registry;
 
 import com.benjaamonti.ripperdoc.Ripperdoc;
+import com.benjaamonti.ripperdoc.cannon.ArmCannonMenu;
 import com.benjaamonti.ripperdoc.fabrication.EngineeringTableMenu;
 import com.benjaamonti.ripperdoc.fabrication.ScannerMenu;
 import com.benjaamonti.ripperdoc.fabrication.StorageMenu;
@@ -25,6 +26,9 @@ public final class ModMenus {
 
     public static final Supplier<MenuType<StorageMenu>> STORAGE = MENUS.register("storage",
             () -> IMenuTypeExtension.create(StorageMenu::new));
+
+    public static final Supplier<MenuType<ArmCannonMenu>> ARM_CANNON = MENUS.register("arm_cannon",
+            () -> new MenuType<>(ArmCannonMenu::new, net.minecraft.world.flag.FeatureFlags.VANILLA_SET));
 
     private ModMenus() {}
 }

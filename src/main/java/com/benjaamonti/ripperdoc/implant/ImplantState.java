@@ -1,6 +1,8 @@
 package com.benjaamonti.ripperdoc.implant;
 
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.Holder;
 import net.minecraft.world.effect.MobEffect;
@@ -34,5 +36,8 @@ public final class ImplantState {
 
     /** True while the immunosuppressant is stretching an effect, so it doesn't react to its own change. */
     public boolean extendingEffect;
+
+    /** Game time when each kind of arm cannon ammo can fire again. */
+    public final Map<String, Long> cannonReady = new HashMap<>();
 
 }

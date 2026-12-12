@@ -42,6 +42,9 @@ public final class RipperdocConfig {
     public static final ModConfigSpec.IntValue MONOWIRE_RANGE;
     public static final ModConfigSpec.IntValue MONOWIRE_ENERGY;
     public static final ModConfigSpec.DoubleValue MONOWIRE_DAMAGE;
+    public static final ModConfigSpec.IntValue ARM_CANNON_ENERGY;
+    public static final ModConfigSpec.DoubleValue ARM_CANNON_NUGGET_DAMAGE;
+    public static final ModConfigSpec.IntValue ARM_CANNON_RANGE;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -90,6 +93,12 @@ public final class RipperdocConfig {
         MONOWIRE_RANGE = builder.comment("How far the line reaches, in blocks.").defineInRange("range", 30, 4, 128);
         MONOWIRE_ENERGY = builder.comment("Energy spent each time the line is fired.").defineInRange("energyPerShot", 25, 0, 10000);
         MONOWIRE_DAMAGE = builder.comment("Damage the tip does to a creature it hits.").defineInRange("hitDamage", 2.0, 0.0, 100.0);
+        builder.pop();
+
+        builder.comment("The arm cannon in a cyberarm.").push("armCannon");
+        ARM_CANNON_ENERGY = builder.comment("Energy spent on each shot.").defineInRange("energyPerShot", 25, 0, 10000);
+        ARM_CANNON_NUGGET_DAMAGE = builder.comment("Damage a nugget round does to what it hits.").defineInRange("nuggetDamage", 6.0, 0.0, 100.0);
+        ARM_CANNON_RANGE = builder.comment("How far a nugget round reaches, in blocks.").defineInRange("nuggetRange", 64, 4, 256);
         builder.pop();
 
         builder.comment("Machines that take implants apart and make new ones, same defaults as the original.").push("machines");

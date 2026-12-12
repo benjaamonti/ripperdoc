@@ -1,6 +1,7 @@
 package com.benjaamonti.ripperdoc.network;
 
 import com.benjaamonti.ripperdoc.Ripperdoc;
+import com.benjaamonti.ripperdoc.cannon.ArmCannon;
 import com.benjaamonti.ripperdoc.cyberware.BodySlot;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareManager;
 import com.benjaamonti.ripperdoc.grapple.Grapple;
@@ -94,6 +95,42 @@ public final class ModNetwork {
         }
     }
 
+    /** Right-click with an empty hand: fire the arm cannon. */
+    public record ArmCannonFire() implements CustomPacketPayload {
+        public static final ArmCannonFire INSTANCE = new ArmCannonFire();
+        public static final Type<ArmCannonFire> TYPE = new Type<>(Ripperdoc.id("arm_cannon_fire"));
+        public static final StreamCodec<ByteBuf, ArmCannonFire> CODEC = StreamCodec.unit(INSTANCE);
+
+        @Override
+        public Type<ArmCannonFire> type() {
+            return TYPE;
+        }
+    }
+
+    /** Select the next loaded magazine slot. */
+    public record ArmCannonCycle() implements CustomPacketPayload {
+        public static final ArmCannonCycle INSTANCE = new ArmCannonCycle();
+        public static final Type<ArmCannonCycle> TYPE = new Type<>(Ripperdoc.id("arm_cannon_cycle"));
+        public static final StreamCodec<ByteBuf, ArmCannonCycle> CODEC = StreamCodec.unit(INSTANCE);
+
+        @Override
+        public Type<ArmCannonCycle> type() {
+            return TYPE;
+        }
+    }
+
+    /** Open the arm cannon's magazine. */
+    public record ArmCannonMagazine() implements CustomPacketPayload {
+        public static final ArmCannonMagazine INSTANCE = new ArmCannonMagazine();
+        public static final Type<ArmCannonMagazine> TYPE = new Type<>(Ripperdoc.id("arm_cannon_magazine"));
+        public static final StreamCodec<ByteBuf, ArmCannonMagazine> CODEC = StreamCodec.unit(INSTANCE);
+
+        @Override
+        public Type<ArmCannonMagazine> type() {
+            return TYPE;
+        }
+    }
+
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1").optional();
@@ -107,6 +144,15 @@ public final class ModNetwork {
         });
         registrar.playToServer(MonowireClimb.TYPE, MonowireClimb.CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player) Grapple.climb(player, payload.up(), payload.playSound());
+        });
+        registrar.playToServer(ArmCannonFire.TYPE, ArmCannonFire.CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player) ArmCannon.fire(player);
+        });
+        registrar.playToServer(ArmCannonCycle.TYPE, ArmCannonCycle.CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player) ArmCannon.cycle(player);
+        });
+        registrar.playToServer(ArmCannonMagazine.TYPE, ArmCannonMagazine.CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player) ArmCannon.openMagazine(player);
         });
         registrar.playToClient(Dodged.TYPE, Dodged.CODEC, (payload, context) -> ClientHandlers.dodged());
     }

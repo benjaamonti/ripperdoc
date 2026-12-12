@@ -330,6 +330,11 @@ public final class ModItems {
             .humanity(4)
             .requiresAnyOf(CYBERARM_LEFT_ID, CYBERARM_RIGHT_ID));
 
+    /** A cannon built into a cyberarm that fires nuggets, arrows, charges, rockets and TNT from its magazine. */
+    public static final DeferredItem<ImplantItem> ARM_CANNON = implant("arm_cannon", BodySlot.ARM, b -> b
+            .humanity(7)
+            .requiresAnyOf(CYBERARM_LEFT_ID, CYBERARM_RIGHT_ID));
+
     public static final DeferredItem<ImplantItem> REINFORCED_FIST = implant("reinforced_fist", BodySlot.HAND, b -> b
             .humanity(1)
             .requiresAnyOf(CYBERARM_LEFT_ID, CYBERARM_RIGHT_ID)
