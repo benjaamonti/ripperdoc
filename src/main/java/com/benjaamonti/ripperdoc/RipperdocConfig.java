@@ -27,6 +27,13 @@ public final class RipperdocConfig {
     public static final ModConfigSpec.DoubleValue SCANNER_CHANCE;
     public static final ModConfigSpec.DoubleValue SCANNER_CHANCE_PER_EXTRA;
     public static final ModConfigSpec.IntValue SCANNER_TIME;
+    public static final ModConfigSpec.IntValue CHARGER_FE_PER_ENERGY;
+
+    public static final ModConfigSpec.BooleanValue CYBERZOMBIES;
+    public static final ModConfigSpec.DoubleValue CYBERZOMBIE_DROP_CHANCE;
+    public static final ModConfigSpec.DoubleValue BRUTE_CHANCE;
+    public static final ModConfigSpec.BooleanValue ZOMBIE_CLOTHES;
+    public static final ModConfigSpec.BooleanValue CYBERZOMBIE_KATANAS;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -84,6 +91,28 @@ public final class RipperdocConfig {
         SCANNER_TIME = builder
                 .comment("Ticks one scan takes. 24000 is one Minecraft day.")
                 .defineInRange("scannerTicks", 24000, 20, 1_000_000);
+        CHARGER_FE_PER_ENERGY = builder
+                .comment("Forge Energy the Cyberware Charger spends for each point of implant energy it gives.")
+                .defineInRange("chargerFePerEnergy", 1, 0, 1_000_000);
+        builder.pop();
+
+        builder.comment("Cyberzombies and the gear zombies can spawn with. Spawn weight and biomes are in the",
+                "data pack file data/ripperdoc/neoforge/biome_modifier/cyberzombies.json.").push("mobs");
+        CYBERZOMBIES = builder
+                .comment("Lets Cyberzombies spawn, naturally and near radio beacons.")
+                .define("cyberzombies", true);
+        CYBERZOMBIE_DROP_CHANCE = builder
+                .comment("Percent chance a Cyberzombie drops one of its implants, scavenged. Looting adds 5 per level.")
+                .defineInRange("implantDropChance", 50.0, 0.0, 100.0);
+        BRUTE_CHANCE = builder
+                .comment("Percent chance a naturally spawned Cyberzombie is a brute: bigger, tougher and with more implants.")
+                .defineInRange("bruteChance", 5.0, 0.0, 100.0);
+        ZOMBIE_CLOTHES = builder
+                .comment("Lets zombies spawn wearing mirrorshades, trench coats and biker jackets.")
+                .define("zombieClothes", true);
+        CYBERZOMBIE_KATANAS = builder
+                .comment("Cyberzombies that would carry an iron sword carry a katana instead.")
+                .define("katanas", true);
         builder.pop();
 
         SPEC = builder.build();

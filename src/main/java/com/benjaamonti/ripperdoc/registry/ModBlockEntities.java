@@ -4,6 +4,8 @@ import com.benjaamonti.ripperdoc.Ripperdoc;
 import com.benjaamonti.ripperdoc.fabrication.EngineeringTableBlockEntity;
 import com.benjaamonti.ripperdoc.fabrication.ScannerBlockEntity;
 import com.benjaamonti.ripperdoc.fabrication.StorageBlockEntity;
+import com.benjaamonti.ripperdoc.machine.ChargerBlockEntity;
+import com.benjaamonti.ripperdoc.machine.RadioBlockEntity;
 import com.benjaamonti.ripperdoc.surgery.RobosurgeonBlockEntity;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
@@ -33,6 +35,14 @@ public final class ModBlockEntities {
     @SuppressWarnings("DataFlowIssue")
     public static final Supplier<BlockEntityType<StorageBlockEntity>> COMPONENT_BOX = BLOCK_ENTITIES.register("component_box",
             () -> BlockEntityType.Builder.of(StorageBlockEntity::componentBox, ModBlocks.COMPONENT_BOX.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<ChargerBlockEntity>> CHARGER = BLOCK_ENTITIES.register("charger",
+            () -> BlockEntityType.Builder.of(ChargerBlockEntity::new, ModBlocks.CHARGER.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<RadioBlockEntity>> RADIO = BLOCK_ENTITIES.register("radio",
+            () -> BlockEntityType.Builder.of(RadioBlockEntity::new, ModBlocks.RADIO_KIT.get(), ModBlocks.RADIO_BEACON.get()).build(null));
 
     private ModBlockEntities() {}
 }

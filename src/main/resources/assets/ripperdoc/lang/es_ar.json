@@ -250,5 +250,18 @@
   "ripperdoc.engineering.paper": "Papel: cada hoja puede convertirse en el plano de lo que desarmás",
   "ripperdoc.engineering.blueprint": "Un plano: arma su implante con las piezas de al lado",
   "ripperdoc.scanner.input": "Un implante para estudiar. Más copias suben la probabilidad.",
-  "ripperdoc.scanner.chance": "Probabilidad de plano: %s%%"
+  "ripperdoc.scanner.chance": "Probabilidad de plano: %s%%",
+  "item.ripperdoc.katana": "Katana",
+  "item.ripperdoc.mirrorshades": "Lentes espejados",
+  "item.ripperdoc.mirrorshades_round": "Lentes espejados redondos",
+  "item.ripperdoc.biker_jacket": "Campera de motociclista",
+  "item.ripperdoc.trench_coat": "Gabardina",
+  "item.ripperdoc.cyberzombie_spawn_egg": "Huevo generador de cyberzombi",
+  "entity.ripperdoc.cyberzombie": "Cyberzombi",
+  "block.ripperdoc.charger": "Cargador de cyberware",
+  "block.ripperdoc.radio_kit": "Kit de radio",
+  "block.ripperdoc.radio_beacon": "Baliza de radio",
+  "block.ripperdoc.radio_post": "Pieza de torre de radio",
+  "ripperdoc.radio.kit.desc": "Aumenta un poco la aparición de cyberzombis cerca. Se apaga con redstone.",
+  "ripperdoc.radio.large.desc": "Aumenta la aparición de cyberzombis cerca. Va arriba de una torre de radio."
 }

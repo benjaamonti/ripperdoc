@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "ripperdoc:block/radio_kit"
+    },
+    "facing=east": {
+      "model": "ripperdoc:block/radio_kit",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "ripperdoc:block/radio_kit",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "ripperdoc:block/radio_kit",
+      "y": 270
+    }
+  }
+}

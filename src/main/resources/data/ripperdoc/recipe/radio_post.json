@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "B B",
+    "BFB",
+    "BPB"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:iron_bars"
+    },
+    "F": {
+      "item": "ripperdoc:fiber_optics"
+    },
+    "P": {
+      "item": "ripperdoc:chrome_plating"
+    }
+  },
+  "result": {
+    "id": "ripperdoc:radio_post",
+    "count": 6
+  }
+}

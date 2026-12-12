@@ -8,15 +8,22 @@ import com.benjaamonti.ripperdoc.fabrication.BlueprintItem;
 import com.benjaamonti.ripperdoc.fabrication.Components;
 import com.benjaamonti.ripperdoc.implant.ImplantTickers;
 import com.benjaamonti.ripperdoc.item.ExperienceCapsuleItem;
+import com.benjaamonti.ripperdoc.item.KatanaItem;
 import com.benjaamonti.ripperdoc.item.NeuropozyneItem;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.function.UnaryOperator;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.component.DyedItemColor;
+import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -65,6 +72,28 @@ public final class ModItems {
     /** Experience saved by a cortical stack when its owner died. */
     public static final DeferredItem<ExperienceCapsuleItem> EXPERIENCE_CAPSULE = ITEMS.register("experience_capsule",
             () -> new ExperienceCapsuleItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+
+    // ---- Gear ----
+
+    public static final int TRENCH_COAT_COLOR = 0x333333;
+
+    public static final DeferredItem<KatanaItem> KATANA = ITEMS.register("katana", () -> new KatanaItem(new Item.Properties()));
+
+    public static final DeferredItem<ArmorItem> MIRRORSHADES = clothing("mirrorshades", ModArmorMaterials.MIRRORSHADES, ArmorItem.Type.HELMET, UnaryOperator.identity());
+    public static final DeferredItem<ArmorItem> MIRRORSHADES_ROUND = clothing("mirrorshades_round", ModArmorMaterials.MIRRORSHADES_ROUND, ArmorItem.Type.HELMET, UnaryOperator.identity());
+    public static final DeferredItem<ArmorItem> BIKER_JACKET = clothing("biker_jacket", ModArmorMaterials.BIKER_JACKET, ArmorItem.Type.CHESTPLATE, UnaryOperator.identity());
+    /** Dyeable; dark grey until it's dyed. */
+    public static final DeferredItem<ArmorItem> TRENCH_COAT = clothing("trench_coat", ModArmorMaterials.TRENCH_COAT, ArmorItem.Type.CHESTPLATE,
+            p -> p.component(DataComponents.DYED_COLOR, new DyedItemColor(TRENCH_COAT_COLOR, true)));
+
+    public static final DeferredItem<DeferredSpawnEggItem> CYBERZOMBIE_SPAWN_EGG = ITEMS.register("cyberzombie_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.CYBERZOMBIE, 0x6B6B6B, 0x799C65, new Item.Properties()));
+
+    private static DeferredItem<ArmorItem> clothing(String name, Holder<ArmorMaterial> material, ArmorItem.Type type,
+                                                     UnaryOperator<Item.Properties> extra) {
+        return ITEMS.register(name, () -> new ArmorItem(material, type,
+                extra.apply(new Item.Properties().durability(type.getDurability(ModArmorMaterials.DURABILITY)))));
+    }
 
     // ---- Natural body parts ----
 

@@ -250,5 +250,18 @@
   "ripperdoc.engineering.paper": "Paper: each one may become a blueprint of what you take apart",
   "ripperdoc.engineering.blueprint": "A blueprint: builds its implant from the parts beside it",
   "ripperdoc.scanner.input": "An implant to study. More copies raise the chance.",
-  "ripperdoc.scanner.chance": "Blueprint chance: %s%%"
+  "ripperdoc.scanner.chance": "Blueprint chance: %s%%",
+  "item.ripperdoc.katana": "Katana",
+  "item.ripperdoc.mirrorshades": "Mirrorshades",
+  "item.ripperdoc.mirrorshades_round": "Round Mirrorshades",
+  "item.ripperdoc.biker_jacket": "Biker Jacket",
+  "item.ripperdoc.trench_coat": "Trench Coat",
+  "item.ripperdoc.cyberzombie_spawn_egg": "Cyberzombie Spawn Egg",
+  "entity.ripperdoc.cyberzombie": "Cyberzombie",
+  "block.ripperdoc.charger": "Cyberware Charger",
+  "block.ripperdoc.radio_kit": "Radio Kit",
+  "block.ripperdoc.radio_beacon": "Radio Beacon",
+  "block.ripperdoc.radio_post": "Radio Tower Component",
+  "ripperdoc.radio.kit.desc": "Slightly increases Cyberzombie spawns nearby. Off while powered by redstone.",
+  "ripperdoc.radio.large.desc": "Increases Cyberzombie spawns nearby. Goes on top of a radio tower."
 }
