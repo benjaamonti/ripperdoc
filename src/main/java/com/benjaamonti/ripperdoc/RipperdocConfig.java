@@ -1,0 +1,73 @@
+package com.benjaamonti.ripperdoc;
+
+import java.util.List;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+/**
+ * Server settings, stored per world in {@code serverconfig/ripperdoc-server.toml}.
+ */
+public final class RipperdocConfig {
+    public static final ModConfigSpec SPEC;
+
+    public static final ModConfigSpec.IntValue MAX_HUMANITY;
+
+    public static final ModConfigSpec.BooleanValue CYBERPSYCHOSIS_ENABLED;
+    public static final ModConfigSpec.IntValue LEVEL_1_BELOW;
+    public static final ModConfigSpec.IntValue LEVEL_2_BELOW;
+    public static final ModConfigSpec.IntValue LEVEL_3_BELOW;
+    public static final ModConfigSpec.DoubleValue REJECTION_DAMAGE;
+    public static final ModConfigSpec.IntValue REJECTION_INTERVAL;
+
+    public static final ModConfigSpec.IntValue BASE_ENERGY_CAPACITY;
+
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> DISABLED_IMPLANTS;
+
+    static {
+        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
+
+        builder.comment("Humanity is lost with every implant installed.").push("humanity");
+        MAX_HUMANITY = builder
+                .comment("Humanity a player has with no implants installed.")
+                .defineInRange("maxHumanity", 100, 1, 10_000);
+        builder.pop();
+
+        builder.comment("Cyberpsychosis sets in when humanity drops too low.").push("cyberpsychosis");
+        CYBERPSYCHOSIS_ENABLED = builder
+                .comment("Set to false to turn off every cyberpsychosis effect.")
+                .define("enabled", true);
+        LEVEL_1_BELOW = builder
+                .comment("Level 1 (occasional nausea) starts below this much humanity.")
+                .defineInRange("level1Below", 25, -10_000, 10_000);
+        LEVEL_2_BELOW = builder
+                .comment("Level 2 (weakness, hunger, more nausea) starts below this much humanity.")
+                .defineInRange("level2Below", 15, -10_000, 10_000);
+        LEVEL_3_BELOW = builder
+                .comment("Level 3 (slowness, darkness, rejection damage) starts below this much humanity.")
+                .defineInRange("level3Below", 0, -10_000, 10_000);
+        REJECTION_DAMAGE = builder
+                .comment("Damage dealt by cyberware rejection at level 3.")
+                .defineInRange("rejectionDamage", 1.0, 0.0, 100.0);
+        REJECTION_INTERVAL = builder
+                .comment("Seconds between rejection damage at level 3.")
+                .defineInRange("rejectionIntervalSeconds", 5, 1, 3600);
+        builder.pop();
+
+        builder.push("energy");
+        BASE_ENERGY_CAPACITY = builder
+                .comment("Energy a body can hold without any battery implant.")
+                .defineInRange("baseCapacity", 0, 0, 1_000_000);
+        builder.pop();
+
+        builder.push("implants");
+        DISABLED_IMPLANTS = builder
+                .comment("Item ids of implants that can't be installed on this server, e.g. [\"ripperdoc:myomer_muscle\"].")
+                .defineListAllowEmpty("disabled", List.of(), () -> "ripperdoc:",
+                        o -> o instanceof String s && ResourceLocation.tryParse(s) != null);
+        builder.pop();
+
+        SPEC = builder.build();
+    }
+
+    private RipperdocConfig() {}
+}

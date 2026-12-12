@@ -1,0 +1,62 @@
+package com.benjaamonti.ripperdoc.client;
+
+import com.benjaamonti.ripperdoc.cyberware.CyberwareData;
+import com.benjaamonti.ripperdoc.registry.ModAttachments;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
+
+/**
+ * Humanity and energy readout in the bottom-left corner. Placeholder look until the
+ * proper HUD art is done.
+ */
+public final class CyberwareHud {
+    private static final int BAR_WIDTH = 80;
+    private static final int BAR_HEIGHT = 3;
+
+    private static final int HUMANITY_COLOR = 0xFFE0A030;
+    private static final int[] PSYCHOSIS_COLORS = {0xFFE07020, 0xFFD03030, 0xFF900000};
+    private static final int ENERGY_COLOR = 0xFF40D0E0;
+    private static final int LOW_ENERGY_COLOR = 0xFFE04040;
+    private static final int BAR_BACKGROUND = 0xA0101418;
+
+    private CyberwareHud() {}
+
+    public static void render(GuiGraphics graphics, DeltaTracker delta) {
+        Minecraft mc = Minecraft.getInstance();
+        Player player = mc.player;
+        if (player == null || mc.options.hideGui || player.isSpectator()) return;
+
+        CyberwareData data = player.getData(ModAttachments.CYBERWARE);
+        if (data.isEmpty()) return;
+
+        Font font = mc.font;
+        int x = 6;
+        int y = graphics.guiHeight() - 34;
+
+        int level = data.psychosisLevel();
+        int humanityColor = level > 0 ? PSYCHOSIS_COLORS[Math.min(level, 3) - 1] : HUMANITY_COLOR;
+        graphics.drawString(font, Component.translatable("ripperdoc.hud.humanity", data.humanity(), data.maxHumanity()),
+                x, y, humanityColor, true);
+        drawBar(graphics, x, y + 10, data.humanity(), data.maxHumanity(), humanityColor);
+
+        if (data.energyCapacity() > 0 || data.energyDemand() > 0 || data.energyProduction() > 0) {
+            boolean starving = data.energyDemand() > data.energyProduction() + data.storedEnergy();
+            int energyColor = starving ? LOW_ENERGY_COLOR : ENERGY_COLOR;
+            int ey = y + 16;
+            graphics.drawString(font, Component.translatable("ripperdoc.hud.energy", data.storedEnergy(), data.energyCapacity()),
+                    x, ey, energyColor, true);
+            drawBar(graphics, x, ey + 10, data.storedEnergy(), data.energyCapacity(), energyColor);
+        }
+    }
+
+    private static void drawBar(GuiGraphics graphics, int x, int y, int value, int max, int color) {
+        graphics.fill(x, y, x + BAR_WIDTH, y + BAR_HEIGHT, BAR_BACKGROUND);
+        if (max <= 0 || value <= 0) return;
+        int filled = (int) Math.round(BAR_WIDTH * Math.min(1.0, (double) value / max));
+        graphics.fill(x, y, x + filled, y + BAR_HEIGHT, color);
+    }
+}

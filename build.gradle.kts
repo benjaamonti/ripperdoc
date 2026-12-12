@@ -37,6 +37,10 @@ neoForge {
             programArgument("--nogui")
             systemProperty("neoforge.enabledGameTestNamespaces", modId)
         }
+        register("gameTestServer") {
+            type = "gameTestServer"
+            systemProperty("neoforge.enabledGameTestNamespaces", modId)
+        }
         register("data") {
             data()
             programArguments.addAll(
@@ -56,6 +60,20 @@ neoForge {
             sourceSet(sourceSets.main.get())
         }
     }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation(platform("org.junit:junit-bom:5.11.4"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 
 val generateModMetadata by tasks.registering(ProcessResources::class) {

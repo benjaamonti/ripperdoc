@@ -1,0 +1,28 @@
+package com.benjaamonti.ripperdoc.registry;
+
+import com.benjaamonti.ripperdoc.Ripperdoc;
+import com.benjaamonti.ripperdoc.cyberware.CyberwareData;
+import java.util.function.Supplier;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+
+public final class ModAttachments {
+    public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
+            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, Ripperdoc.MOD_ID);
+
+    private static final ResourceLocation SYNC_CHANNEL = ResourceLocation.fromNamespaceAndPath("neoforge", "sync_attachments");
+
+    /** Installed cyberware. Kept on death and synced to clients. */
+    public static final Supplier<AttachmentType<CyberwareData>> CYBERWARE = ATTACHMENTS.register("cyberware",
+            () -> AttachmentType.builder(CyberwareData::new)
+                    .serialize(CyberwareData.CODEC)
+                    .copyOnDeath()
+                    // Only send to connections that can receive it (fake players and test players can't).
+                    .sync((holder, to) -> to.connection != null && to.connection.hasChannel(SYNC_CHANNEL),
+                            CyberwareData.STREAM_CODEC)
+                    .build());
+
+    private ModAttachments() {}
+}
