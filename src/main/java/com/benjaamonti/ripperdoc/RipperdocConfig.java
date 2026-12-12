@@ -27,6 +27,7 @@ public final class RipperdocConfig {
     public static final ModConfigSpec.DoubleValue SCANNER_CHANCE;
     public static final ModConfigSpec.DoubleValue SCANNER_CHANCE_PER_EXTRA;
     public static final ModConfigSpec.IntValue SCANNER_TIME;
+    public static final ModConfigSpec.IntValue CHARGER_FE_PER_ENERGY;
 
     public static final ModConfigSpec.BooleanValue CYBERZOMBIES;
     public static final ModConfigSpec.DoubleValue CYBERZOMBIE_DROP_CHANCE;
@@ -90,6 +91,9 @@ public final class RipperdocConfig {
         SCANNER_TIME = builder
                 .comment("Ticks one scan takes. 24000 is one Minecraft day.")
                 .defineInRange("scannerTicks", 24000, 20, 1_000_000);
+        CHARGER_FE_PER_ENERGY = builder
+                .comment("Forge Energy the Cyberware Charger spends for each point of implant energy it gives.")
+                .defineInRange("chargerFePerEnergy", 1, 0, 1_000_000);
         builder.pop();
 
         builder.comment("Cyberzombies and the gear zombies can spawn with. Spawn weight and biomes are in the",

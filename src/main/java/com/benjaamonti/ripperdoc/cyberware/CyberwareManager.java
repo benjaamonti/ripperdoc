@@ -272,6 +272,17 @@ public final class CyberwareManager {
         return true;
     }
 
+    /** Adds energy from outside, like a charger. Returns how much fit. */
+    public static int charge(ServerPlayer player, int amount) {
+        CyberwareData data = ensureInitialized(player);
+        int added = Math.max(0, Math.min(amount, data.energyCapacity() - data.storedEnergy()));
+        if (added > 0) {
+            data.setStoredEnergy(data.storedEnergy() + added);
+            player.syncData(ModAttachments.CYBERWARE);
+        }
+        return added;
+    }
+
     private static boolean updateStatus(CyberwareData data, EnergyMath.Result energy, List<ImplantStats> stats) {
         int maxHumanity = RipperdocConfig.MAX_HUMANITY.getAsInt();
         int humanity = Humanity.compute(maxHumanity, stats);

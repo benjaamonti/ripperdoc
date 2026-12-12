@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IEI",
+    "PRP",
+    "ICI"
+  ],
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "E": {
+      "item": "minecraft:ender_eye"
+    },
+    "P": {
+      "item": "ripperdoc:titanium_mesh"
+    },
+    "R": {
+      "item": "ripperdoc:radio_kit"
+    },
+    "C": {
+      "item": "ripperdoc:solid_state_circuitry"
+    }
+  },
+  "result": {
+    "id": "ripperdoc:radio_beacon",
+    "count": 1
+  }
+}

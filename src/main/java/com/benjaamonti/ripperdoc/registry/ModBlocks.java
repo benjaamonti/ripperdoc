@@ -2,6 +2,10 @@ package com.benjaamonti.ripperdoc.registry;
 
 import com.benjaamonti.ripperdoc.Ripperdoc;
 import com.benjaamonti.ripperdoc.fabrication.MachineBlock;
+import com.benjaamonti.ripperdoc.machine.ChargerBlock;
+import com.benjaamonti.ripperdoc.machine.RadioBeacons;
+import com.benjaamonti.ripperdoc.machine.RadioBlock;
+import com.benjaamonti.ripperdoc.machine.RadioPostBlock;
 import com.benjaamonti.ripperdoc.surgery.RobosurgeonBlock;
 import com.benjaamonti.ripperdoc.surgery.SurgeryChamberBlock;
 import net.minecraft.world.item.BlockItem;
@@ -37,6 +41,19 @@ public final class ModBlocks {
             () -> new MachineBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.0f, 6.0f).sound(SoundType.METAL),
                     ModBlockEntities.COMPONENT_BOX, false));
 
+    public static final DeferredBlock<ChargerBlock> CHARGER = BLOCKS.register("charger",
+            () -> new ChargerBlock(machine()));
+
+    public static final DeferredBlock<RadioBlock> RADIO_KIT = BLOCKS.register("radio_kit",
+            () -> new RadioBlock(machine().noOcclusion(), RadioBeacons.Tier.RADIO));
+
+    public static final DeferredBlock<RadioBlock> RADIO_BEACON = BLOCKS.register("radio_beacon",
+            () -> new RadioBlock(machine().noOcclusion(), RadioBeacons.Tier.LARGE_RADIO));
+
+    public static final DeferredBlock<RadioPostBlock> RADIO_POST = BLOCKS.register("radio_post",
+            () -> new RadioPostBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0f, 6.0f)
+                    .sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops()));
+
     public static final DeferredItem<BlockItem> ROBOSURGEON_ITEM = ModItems.ITEMS.registerSimpleBlockItem(ROBOSURGEON);
 
     public static final DeferredItem<DoubleHighBlockItem> SURGERY_CHAMBER_ITEM = ModItems.ITEMS.register("surgery_chamber",
@@ -47,6 +64,11 @@ public final class ModBlocks {
     public static final DeferredItem<BlockItem> BLUEPRINT_ARCHIVE_ITEM = ModItems.ITEMS.registerSimpleBlockItem(BLUEPRINT_ARCHIVE);
     public static final DeferredItem<BlockItem> COMPONENT_BOX_ITEM = ModItems.ITEMS.register("component_box",
             () -> new BlockItem(COMPONENT_BOX.get(), new Item.Properties().stacksTo(1)));
+
+    public static final DeferredItem<BlockItem> CHARGER_ITEM = ModItems.ITEMS.registerSimpleBlockItem(CHARGER);
+    public static final DeferredItem<BlockItem> RADIO_KIT_ITEM = ModItems.ITEMS.registerSimpleBlockItem(RADIO_KIT);
+    public static final DeferredItem<BlockItem> RADIO_BEACON_ITEM = ModItems.ITEMS.registerSimpleBlockItem(RADIO_BEACON);
+    public static final DeferredItem<BlockItem> RADIO_POST_ITEM = ModItems.ITEMS.registerSimpleBlockItem(RADIO_POST);
 
     private static BlockBehaviour.Properties machine() {
         return BlockBehaviour.Properties.of()

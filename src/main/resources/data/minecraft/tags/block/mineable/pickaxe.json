@@ -6,6 +6,10 @@
     "ripperdoc:engineering_table",
     "ripperdoc:scanner",
     "ripperdoc:blueprint_archive",
-    "ripperdoc:component_box"
+    "ripperdoc:component_box",
+    "ripperdoc:charger",
+    "ripperdoc:radio_kit",
+    "ripperdoc:radio_beacon",
+    "ripperdoc:radio_post"
   ]
 }

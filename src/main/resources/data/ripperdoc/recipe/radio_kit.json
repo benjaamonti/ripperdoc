@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "F  ",
+    "III",
+    "ICI"
+  ],
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "F": {
+      "item": "ripperdoc:fiber_optics"
+    },
+    "C": {
+      "item": "ripperdoc:solid_state_circuitry"
+    }
+  },
+  "result": {
+    "id": "ripperdoc:radio_kit",
+    "count": 1
+  }
+}
