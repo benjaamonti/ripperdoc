@@ -600,5 +600,10 @@
   "ripperdoc.hud_editor.biomonitor": "Biomonitor",
   "ripperdoc.hud_editor.navigation": "Mapa de navegación",
   "ripperdoc.config_screen.title": "Ripperdoc",
-  "ripperdoc.config_screen.settings": "Ajustes..."
+  "ripperdoc.config_screen.settings": "Ajustes...",
+  "subtitles.ripperdoc.surgery_start": "Los brazos del robocirujano se traban",
+  "subtitles.ripperdoc.surgery_cut": "El robocirujano corta",
+  "subtitles.ripperdoc.surgery_done": "Termina la cirugía",
+  "subtitles.ripperdoc.surgery_aborted": "Se interrumpe la cirugía",
+  "subtitles.ripperdoc.charger_charge": "Chisporrotea el cargador"
 }

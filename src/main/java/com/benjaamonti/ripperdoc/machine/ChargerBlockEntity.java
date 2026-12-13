@@ -3,12 +3,14 @@ package com.benjaamonti.ripperdoc.machine;
 import com.benjaamonti.ripperdoc.RipperdocConfig;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareManager;
 import com.benjaamonti.ripperdoc.registry.ModBlockEntities;
+import com.benjaamonti.ripperdoc.registry.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -59,15 +61,21 @@ public class ChargerBlockEntity extends BlockEntity {
         int cost = RipperdocConfig.CHARGER_FE_PER_ENERGY.get();
         AABB above = new AABB(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(),
                 worldPosition.getX() + 1, worldPosition.getY() + 2.5, worldPosition.getZ() + 1);
+        boolean charged = false;
         for (ServerPlayer player : server.getEntitiesOfClass(ServerPlayer.class, above)) {
             int affordable = cost == 0 ? PER_CHARGE : Math.min(PER_CHARGE, energy.getEnergyStored() / cost);
-            if (affordable <= 0) return;
+            if (affordable <= 0) break;
             int added = CyberwareManager.charge(player, affordable);
             if (added <= 0) continue;
             energy.spend(added * cost);
             setChanged();
+            charged = true;
             server.sendParticles(ParticleTypes.SMOKE, worldPosition.getX() + 0.5, worldPosition.getY() + 1.0,
                     worldPosition.getZ() + 0.5, 5, 0.15, 0.05, 0.15, 0.02);
+        }
+        if (charged) {
+            server.playSound(null, worldPosition, ModSounds.CHARGER_CHARGE.get(), SoundSource.BLOCKS, 0.35f,
+                    0.9f + server.random.nextFloat() * 0.2f);
         }
     }
 
