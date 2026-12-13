@@ -219,15 +219,22 @@ crafted from a book and redstone dust.
   redstone, glowstone dust, gunpowder, a spider eye or slime balls), and pet implants for
   4 iron ingots and 4 bones.
 - **Clinics.** Some plains, meadows, forests, taigas, snowy plains, savannas and deserts
-  have a ripperdoc's clinic: one concrete room behind an iron door, with a robotic
-  surgery chamber, an engineering table, a parts box, a recovery bed and a chest
-  of components, neuropozyne and sometimes a scavenged implant. Its ripperdoc lives there
-  for good and restocks every day. `/locate structure ripperdoc:clinic` finds one; a
-  datapack can change where they appear (`data/ripperdoc/tags/worldgen/biome/has_structure/clinic.json`)
-  or how far apart (`data/ripperdoc/worldgen/structure_set/clinic.json`).
+  hide a ripperdoc's clinic: an old medical bunker under the ground. On the surface there
+  is only a hatch on a striped pad, with a lit mast next to it. A ladder goes down to an
+  entry hall, and behind its iron door is the clinic itself, with a robotic surgery
+  chamber, an engineering table, a parts box, a recovery bed and a chest of components,
+  neuropozyne and sometimes a scavenged implant. Its ripperdoc lives there for good and
+  restocks every day. The rest of the bunker is what's left of a rushed implant trial that
+  went wrong: a records office, an old operating room, a lab of failed specimens, sealed
+  quarantine cells and a ward, with logs on the lecterns that tell the story, chests of
+  scavenged implants and cyberzombie spawners in the cells and the ward.
+  `/locate structure ripperdoc:clinic` finds one; a datapack can change where they appear
+  (`data/ripperdoc/tags/worldgen/biome/has_structure/clinic.json`) or how far apart
+  (`data/ripperdoc/worldgen/structure_set/clinic.json`). Clinics generated before this
+  version stay as they were.
 - **Cyberpsychos.** A busy clinic draws attention. Every 8 sales at a clinic, its
   ripperdoc warns anyone nearby, and half a minute later a cyberpsycho shows up 10 to 20
-  blocks away, with a boss bar. It's chromed to the eyes: two titanium mantis blades,
+  blocks away (in a bunker clinic it comes down into the entry hall), with a boss bar. It's chromed to the eyes: two titanium mantis blades,
   subdermal armor, reinforced tendons and wired reflexes. It lunges across gaps, and below
   half health it goes into a frenzy, faster and hitting harder. The ripperdoc keeps away
   from it. When it dies it drops two **military-grade** implants, which cost a third less

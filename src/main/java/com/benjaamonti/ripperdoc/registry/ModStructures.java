@@ -1,6 +1,7 @@
 package com.benjaamonti.ripperdoc.registry;
 
 import com.benjaamonti.ripperdoc.Ripperdoc;
+import com.benjaamonti.ripperdoc.world.BunkerPiece;
 import com.benjaamonti.ripperdoc.world.ClinicPiece;
 import com.benjaamonti.ripperdoc.world.ClinicStructure;
 import net.minecraft.core.registries.Registries;
@@ -18,8 +19,12 @@ public final class ModStructures {
     public static final DeferredHolder<StructureType<?>, StructureType<ClinicStructure>> CLINIC =
             TYPES.register("clinic", () -> () -> ClinicStructure.CODEC);
 
+    /** The clinic before it moved underground; kept so clinics already in a world still load. */
     public static final DeferredHolder<StructurePieceType, StructurePieceType> CLINIC_PIECE =
             PIECES.register("clinic", () -> (StructurePieceType.ContextlessType) ClinicPiece::new);
+
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> BUNKER_PIECE =
+            PIECES.register("clinic_bunker", () -> (StructurePieceType.ContextlessType) BunkerPiece::new);
 
     private ModStructures() {}
 }

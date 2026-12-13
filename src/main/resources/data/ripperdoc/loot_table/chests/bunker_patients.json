@@ -1,0 +1,200 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 4
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:rotten_flesh",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 4
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bone",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:string",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "ripperdoc:chrome_plating",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "ripperdoc:storage_cell",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "ripperdoc:cybereyes",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "ripperdoc:scavenged": true,
+                "ripperdoc:wear": 1000
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "ripperdoc:myomer_muscle",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "ripperdoc:scavenged": true,
+                "ripperdoc:wear": 900
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "ripperdoc:subdermal_spikes",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "ripperdoc:scavenged": true,
+                "ripperdoc:wear": 700
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "ripperdoc:retractable_claws",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "ripperdoc:scavenged": true,
+                "ripperdoc:wear": 800
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "ripperdoc:internal_battery",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "ripperdoc:scavenged": true,
+                "ripperdoc:wear": 600
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "ripperdoc:titanium_cyberarm_left",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "ripperdoc:scavenged": true,
+                "ripperdoc:wear": 850
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "ripperdoc:marrow_battery",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "ripperdoc:scavenged": true,
+                "ripperdoc:wear": 500
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "ripperdoc:threat_matrix",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "ripperdoc:scavenged": true,
+                "ripperdoc:wear": 950
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
