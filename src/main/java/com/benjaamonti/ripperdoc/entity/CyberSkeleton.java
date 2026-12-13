@@ -43,10 +43,19 @@ public class CyberSkeleton extends Skeleton implements Chromed {
     }
 
     /** A containment squad is armored for the daylight: it doesn't catch fire in the sun. */
+    //? if >=26.3 {
+    /*@Override
+    public void aiStep() {
+        int fire = getRemainingFireTicks();
+        super.aiStep();
+        if (getTags().contains(com.benjaamonti.ripperdoc.borg.Trial.SQUAD_TAG) && getRemainingFireTicks() > fire) setRemainingFireTicks(fire);
+    }
+    *///?} else {
     @Override
     protected boolean isSunBurnTick() {
         return !getTags().contains(com.benjaamonti.ripperdoc.borg.Trial.SQUAD_TAG) && super.isSunBurnTick();
     }
+    //?}
 
     @Override
     public List<ItemStack> implants() {

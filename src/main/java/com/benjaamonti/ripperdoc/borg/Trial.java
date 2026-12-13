@@ -125,7 +125,11 @@ public final class Trial {
             mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null);
             mob.setPersistenceRequired();
             mob.addTag(SQUAD_TAG);
+            //? if >=26.3 {
+            /*mob.getPersistentData().store(OWNER_KEY, net.minecraft.core.UUIDUtil.CODEC, player.getUUID());
+            *///?} else {
             mob.getPersistentData().putUUID(OWNER_KEY, player.getUUID());
+            //?}
             mob.setTarget(player);
             if (level.addFreshEntity(mob)) sent.add(mob);
         }
@@ -158,13 +162,18 @@ public final class Trial {
     }
 
     public static boolean isSquadOf(Entity entity, UUID player) {
+        //? if >=26.3 {
+        /*return entity.getTags().contains(SQUAD_TAG)
+                && entity.getPersistentData().read(OWNER_KEY, net.minecraft.core.UUIDUtil.CODEC).filter(player::equals).isPresent();
+        *///?} else {
         return entity.getTags().contains(SQUAD_TAG) && entity.getPersistentData().hasUUID(OWNER_KEY)
                 && entity.getPersistentData().getUUID(OWNER_KEY).equals(player);
+        //?}
     }
 
     /** Sends home whatever is left of this player's squads, in every loaded world. */
     public static void dismissSquad(ServerPlayer player) {
-        for (ServerLevel level : player.server.getAllLevels()) {
+        for (ServerLevel level : player.level().getServer().getAllLevels()) {
             List<Entity> squad = new ArrayList<>();
             for (Entity entity : level.getAllEntities()) {
                 if (isSquadOf(entity, player.getUUID())) squad.add(entity);

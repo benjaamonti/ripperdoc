@@ -74,7 +74,9 @@ public final class FullBorg {
         if (isBorg(player)) {
             // Nothing left to feed: the hunger bar stays full, without the saturation that would heal fast.
             player.getFoodData().setFoodLevel(20);
+            //? if <26.3 {
             player.getFoodData().setExhaustion(0);
+            //?}
         }
     }
 
@@ -87,16 +89,16 @@ public final class FullBorg {
         state.setShutdownLeft(RipperdocConfig.FULL_BORG_SHUTDOWN_SECONDS.getAsInt());
         player.syncData(ModAttachments.BORG);
         holdStill(player, true);
-        player.displayClientMessage(Component.translatable("ripperdoc.borg.shutdown", state.shutdownLeft())
-                .withStyle(ChatFormatting.RED), false);
+        player.sendSystemMessage(Component.translatable("ripperdoc.borg.shutdown", state.shutdownLeft())
+                .withStyle(ChatFormatting.RED));
         player.level().playSound(null, player.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 1.0f, 0.6f);
     }
 
     private static void reboot(ServerPlayer player) {
         holdStill(player, false);
         CyberwareManager.startEmergencyPower(player);
-        player.displayClientMessage(Component.translatable("ripperdoc.borg.reboot", CyberwareManager.EMERGENCY_POWER_SECONDS)
-                .withStyle(ChatFormatting.YELLOW), false);
+        player.sendSystemMessage(Component.translatable("ripperdoc.borg.reboot", CyberwareManager.EMERGENCY_POWER_SECONDS)
+                .withStyle(ChatFormatting.YELLOW));
         player.level().playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0f, 1.2f);
     }
 

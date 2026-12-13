@@ -167,6 +167,12 @@ stonecutter {
                     """(?<![\w.])spawnAtLocation\(\(net\.minecraft\.server\.level\.ServerLevel\) level\(\), """, "spawnAtLocation(")
             replace("""(\w+)\.spawnAtLocation\(""", "$1.spawnAtLocation((net.minecraft.server.level.ServerLevel) $1.level(), ",
                     """(\w+)\.spawnAtLocation\(\(net\.minecraft\.server\.level\.ServerLevel\) \1\.level\(\), """, "$1.spawnAtLocation(")
+            // An entity's scoreboard tags.
+            replace("""\bgetTags\(\)\.contains\(""", "entityTags().contains(",
+                    """\bentityTags\(\)\.contains\(""", "getTags().contains(")
+            // Creating an entity says why it spawns.
+            replace("""\.get\(\)\.create\((\w+)\)""", ".get().create($1, net.minecraft.world.entity.EntitySpawnReason.EVENT)",
+                    """\.get\(\)\.create\((\w+), net\.minecraft\.world\.entity\.EntitySpawnReason\.EVENT\)""", ".get().create($1)")
             // Boss bars take an id.
             replace("""new ServerBossEvent\(""", "new ServerBossEvent(java.util.UUID.randomUUID(), ",
                     """new ServerBossEvent\(java\.util\.UUID\.randomUUID\(\), """, "new ServerBossEvent(")

@@ -299,12 +299,12 @@ public class RobosurgeonBlockEntity extends BlockEntity {
     /** The neural core is staged: everything else waits until the conversion is done. */
     private void startFinalSurgery(ServerLevel serverLevel, SurgeryChamberBlock.Machine machine, ServerPlayer player) {
         if (!FinalSurgery.isCorePlan(stagedStacks(), !marks.isEmpty())) {
-            player.displayClientMessage(Component.translatable("ripperdoc.borg.core_alone"), false);
+            player.sendSystemMessage(Component.translatable("ripperdoc.borg.core_alone"));
             return;
         }
         Component refusal = FinalSurgery.refusal(player);
         if (refusal != null) {
-            player.displayClientMessage(refusal.copy().withStyle(net.minecraft.ChatFormatting.RED), false);
+            player.sendSystemMessage(refusal.copy().withStyle(net.minecraft.ChatFormatting.RED));
             return;
         }
         BlockPos bed = machine.bed();
