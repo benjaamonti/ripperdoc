@@ -120,6 +120,17 @@ any other content mod.
   circuits, **Subdermal Armor** and **Metal Plating** (a replacement skin) add armor and
   toughness. **Reinforced Tendons** (over myomer muscles) take a tenth off most hits
   and **Ballistic Gel** takes a third off explosions.
+- **Implanted mobs.** Besides cyberzombies, **Cyber Skeletons** (targeting optics: they
+  reload faster, rarely miss and aim where you're heading) and armored **EMP Creepers**
+  spawn at night. An EMP Creeper's blast is also a pulse that shuts down your implants
+  for 8 seconds, drains half your stored energy and shorts you for 2 hearts; EMP
+  Threading halves all of it. A quarter of the brutes in a bastion are **Elite Piglin
+  Brutes** with chromed arms, either heavy knuckles that throw you back or mantis blades
+  that leave you withering. One in ten wardens a shrieker calls up is a **Chromed
+  Warden**, a boss whose sensors find you within 16 blocks however quiet or hidden you
+  are. It always drops its **Sonar Implant**, which nothing else carries: while you
+  sneak, it outlines every living thing within 32 blocks. All of them can be hacked, and
+  each may drop one of its implants, scavenged.
 - **Titanium.** The premium metal. Titanium ore generates in the Overworld from
   y 32 down to bedrock, most of it around y -16, so you'll find it in deepslate more
   often than in stone. It needs an iron pickaxe and drops raw titanium (more with
@@ -139,7 +150,8 @@ any other content mod.
   humanity, the cyberpsychosis thresholds (or turns it off), the base energy capacity,
   implants that are disabled on the server, the monowire's range, energy per shot and
   damage, the arm cannon's energy per shot and nugget damage and range, whether players
-  can hack other players, the netrunning range, cyberdeck RAM and RAM refill time, how fast implants wear, and what happens
+  can hack other players, the netrunning range, cyberdeck RAM and RAM refill time, how fast implants wear,
+  whether implanted mobs spawn and how often elite brutes and chromed wardens turn up, and what happens
   to implants when a player dies: keep them, drop them, or drop them with some worn.
 
 ## Controls

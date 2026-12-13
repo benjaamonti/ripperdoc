@@ -65,9 +65,10 @@ public final class Components {
         List<Item> items = new ArrayList<>();
         for (Item item : BuiltInRegistries.ITEM) {
             if (!BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(Ripperdoc.MOD_ID)) continue;
-            // The creative capacitor is for testing and has no recipe.
+            // The creative capacitor is for testing and the sonar only comes off a chromed warden,
+            // so neither has a recipe.
             boolean implant = item instanceof ImplantItem implantItem && !implantItem.isNatural()
-                    && item != ModItems.CREATIVE_CAPACITOR.get();
+                    && item != ModItems.CREATIVE_CAPACITOR.get() && item != ModItems.SONAR_IMPLANT.get();
             if (implant || item instanceof KatanaItem || item instanceof ArmorItem) items.add(item);
         }
         items.sort((a, b) -> BuiltInRegistries.ITEM.getKey(a).compareTo(BuiltInRegistries.ITEM.getKey(b)));

@@ -1,0 +1,19 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": {
+    "type": "neoforge:and",
+    "values": [
+      "#minecraft:is_overworld",
+      {
+        "type": "neoforge:not",
+        "value": "#c:is_mushroom"
+      }
+    ]
+  },
+  "spawners": {
+    "type": "ripperdoc:cyber_skeleton",
+    "weight": 8,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

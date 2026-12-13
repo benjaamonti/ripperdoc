@@ -33,6 +33,10 @@ public final class ClientEvents {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.CYBERZOMBIE.get(), CyberZombieRenderer::new);
         event.registerEntityRenderer(ModEntities.MONOWIRE_HOOK.get(), MonowireHookRenderer::new);
+        event.registerEntityRenderer(ModEntities.CYBER_SKELETON.get(), ImplantedMobRenderers.Skeleton::new);
+        event.registerEntityRenderer(ModEntities.EMP_CREEPER.get(), ImplantedMobRenderers.Creeper::new);
+        event.registerEntityRenderer(ModEntities.ELITE_PIGLIN_BRUTE.get(), ImplantedMobRenderers.Brute::new);
+        event.registerEntityRenderer(ModEntities.CHROMED_WARDEN.get(), ImplantedMobRenderers.ChromedWardenRenderer::new);
     }
 
     @SubscribeEvent
