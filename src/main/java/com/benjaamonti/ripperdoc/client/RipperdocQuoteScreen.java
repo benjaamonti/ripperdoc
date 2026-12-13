@@ -66,6 +66,9 @@ public class RipperdocQuoteScreen extends Screen {
         int after = quote.humanityAfter();
         int color = after < quote.maxHumanity() / 4 ? 0xFFFF6060 : after < quote.maxHumanity() / 2 ? 0xFFE0A030 : TEXT;
         lines.add(new Line(Component.translatable("ripperdoc.npc.quote.humanity", quote.humanityNow(), after, quote.maxHumanity()), color));
+        if (quote.streetExtra() > 0) {
+            lines.add(new Line(Component.translatable("ripperdoc.npc.quote.street", quote.streetExtra()), 0xFFE0A030));
+        }
         if (!quote.returned().isEmpty()) {
             MutableComponent back = Component.empty();
             for (int i = 0; i < quote.returned().size(); i++) {

@@ -205,8 +205,18 @@ public class Cyberpsycho extends Monster implements Chromed {
         spawnAtLocation(new ItemStack(ModItems.NEURAL_CORE.get()));
         for (ItemStack stack : militaryDrops(random)) spawnAtLocation(stack);
         if (random.nextFloat() < PSYCHO_DRIVE_CHANCE) spawnAtLocation(new ItemStack(ModItems.PSYCHO_DRIVE.get()));
-        // The titanium it tore out of the clinic, which any ripperdoc takes as payment.
-        spawnAtLocation(new ItemStack(ModItems.TITANIUM_INGOT.get(), 3 + random.nextInt(3)));
+        // Metal it tore out of the clinic, and the scrap of everything it ripped out of people:
+        // what a ripperdoc takes as payment.
+        spawnAtLocation(new ItemStack(ModItems.TITANIUM_INGOT.get(), 2 + random.nextInt(3)));
+        spawnAtLocation(new ItemStack(ModItems.IRIDIUM_INGOT.get()));
+        for (ItemStack scrap : scrapDrops(random)) spawnAtLocation(scrap);
+    }
+
+    /** 3 to 5 broken chips, 1 or 2 burnt circuits and a damaged core. */
+    public static List<ItemStack> scrapDrops(RandomSource random) {
+        return List.of(new ItemStack(ModItems.BROKEN_CHIP.get(), 3 + random.nextInt(3)),
+                new ItemStack(ModItems.BURNT_CIRCUIT.get(), 1 + random.nextInt(2)),
+                new ItemStack(ModItems.DAMAGED_CORE.get()));
     }
 
     /** Implants that can be built, picked at random, distinct, all military-grade and new. */

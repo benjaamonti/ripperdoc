@@ -69,7 +69,16 @@ public final class SurgeryPlan {
 
     private SurgeryPlan() {}
 
+    /** An operation in a Surgery Chamber: the implants go in as proper work, whoever put them in before. */
     public static Outcome simulate(CyberwareData current, List<Mark> marks, List<ItemStack> staged, int maxHumanity) {
+        return simulate(current, marks, staged, maxHumanity, false);
+    }
+
+    /**
+     * @param street true when a ripperdoc puts the implants in by hand, so they cost more humanity
+     *     (see {@link ImplantItem#isStreetInstalled}); false for a Surgery Chamber
+     */
+    public static Outcome simulate(CyberwareData current, List<Mark> marks, List<ItemStack> staged, int maxHumanity, boolean street) {
         CyberwareData body = current.copy();
         List<ItemStack> returned = new ArrayList<>();
         boolean changes = false;
@@ -93,7 +102,8 @@ public final class SurgeryPlan {
             // The neural core isn't installed like an implant: it starts the final surgery instead.
             if (stack.getItem() instanceof com.benjaamonti.ripperdoc.borg.NeuralCoreItem) continue;
             for (int n = 0; n < stack.getCount(); n++) {
-                ItemStack single = stack.copyWithCount(1);
+                ItemStack single = street ? ImplantItem.streetInstalled(stack.copyWithCount(1))
+                        : ImplantItem.chamberInstalled(stack.copyWithCount(1));
                 InstallResult result = CyberwareManager.canInstall(body, single, true);
                 if (result != InstallResult.SUCCESS) {
                     failures.add(new Failure(single, result));

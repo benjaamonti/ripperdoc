@@ -18,5 +18,7 @@ public final class MachineCapabilities {
                 (generator, side) -> generator.energy());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.COMBUSTION_GENERATOR.get(),
                 (generator, side) -> generator.automation());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.SCRAPPER.get(),
+                (scrapper, side) -> scrapper.automation());
     }
 }

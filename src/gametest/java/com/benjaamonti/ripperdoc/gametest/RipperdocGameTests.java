@@ -2,7 +2,7 @@ package com.benjaamonti.ripperdoc.gametest;
 
 import com.benjaamonti.ripperdoc.Ripperdoc;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareManager;
-import com.benjaamonti.ripperdoc.cyberware.Essential;
+import com.benjaamonti.ripperdoc.entity.Cyberpsycho;
 import com.benjaamonti.ripperdoc.cyberware.ImplantItem;
 import com.benjaamonti.ripperdoc.cyberware.Wear;
 import com.benjaamonti.ripperdoc.npc.RipperdocNpc;
@@ -26,10 +26,13 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -58,32 +61,38 @@ public final class RipperdocGameTests {
         for (ItemStack cost : price) player.getInventory().add(cost.copyWithCount(cost.getCount() + extra));
     }
 
+    private static boolean allScrap(List<ItemStack> price) {
+        return !price.isEmpty() && price.stream().allMatch(RipperdocPrices::isScrap);
+    }
+
     @GameTest(template = "empty")
-    public static void ripperdocInstallsForMetalAndMobDrops(GameTestHelper helper) {
+    public static void ripperdocInstallsSmallPartsForScrap(GameTestHelper helper) {
         withPatient(helper, (player, npc) -> {
-            ItemStack eyes = new ItemStack(ModItems.CYBEREYES.get());
-            List<ItemStack> price = RipperdocService.price(eyes);
-            helper.assertValueEqual(price.size(), 2, "a metal and a mob drop");
-            helper.assertTrue(price.stream().noneMatch(cost -> cost.is(Items.EMERALD)), "no emeralds");
-            player.setItemInHand(InteractionHand.MAIN_HAND, eyes);
+            ItemStack battery = new ItemStack(ModItems.INTERNAL_BATTERY.get());
+            List<ItemStack> price = RipperdocService.price(battery);
+            helper.assertTrue(allScrap(price), "the fee is scrap");
+            helper.assertTrue(price.size() == 1 && price.get(0).is(ModItems.BROKEN_CHIP.get()) && price.get(0).getCount() == 4,
+                    "a common part costs 4 broken chips");
+            player.setItemInHand(InteractionHand.MAIN_HAND, battery);
             give(player, price, 5);
             player.getInventory().add(new ItemStack(Items.EMERALD, 64));
+            player.getInventory().add(new ItemStack(Items.IRON_INGOT, 64));
 
-            RipperdocService.Estimate estimate = RipperdocService.estimate(player, npc, eyes);
+            RipperdocService.Estimate estimate = RipperdocService.estimate(player, npc, battery);
             helper.assertValueEqual(estimate.result(), Result.OK, "quote");
-            helper.assertTrue(estimate.humanityAfter() < estimate.humanityNow(), "the quote shows the humanity it costs");
-            helper.assertTrue(estimate.returned().stream().anyMatch(s -> s.is(ModItems.naturalPart(
-                    Essential.EYES))), "the quote says the human eyes come out");
+            // 5 humanity in a chamber, half again on the street, rounded up.
+            helper.assertValueEqual(estimate.streetExtra(), 3, "street work costs more humanity");
+            helper.assertValueEqual(estimate.humanityNow() - estimate.humanityAfter(), 8, "humanity the quote shows");
 
             helper.assertValueEqual(RipperdocService.install(player, npc, InteractionHand.MAIN_HAND), Result.OK, "install");
-            helper.assertTrue(CyberwareManager.data(player).countInstalled(ModItems.CYBEREYES.get()) == 1, "cybereyes in");
-            helper.assertValueEqual(player.getInventory().countItem(ModItems.CYBEREYES.get()), 0, "the implant was used");
-            for (ItemStack cost : price) {
-                helper.assertValueEqual(player.getInventory().countItem(cost.getItem()), 5, "paid " + cost.getItem());
-            }
+            var installed = CyberwareManager.data(player).entries().stream()
+                    .filter(entry -> entry.stack().is(ModItems.INTERNAL_BATTERY.get())).toList();
+            helper.assertValueEqual(installed.size(), 1, "battery in");
+            helper.assertTrue(ImplantItem.isStreetInstalled(installed.get(0).stack()), "marked as street work");
+            helper.assertValueEqual(player.getInventory().countItem(ModItems.INTERNAL_BATTERY.get()), 0, "the implant was used");
+            helper.assertValueEqual(player.getInventory().countItem(ModItems.BROKEN_CHIP.get()), 5, "paid in chips");
             helper.assertValueEqual(player.getInventory().countItem(Items.EMERALD), 64, "emeralds left alone");
-            helper.assertValueEqual(player.getInventory().countItem(ModItems.naturalPart(
-                    Essential.EYES)), 1, "got the old eyes back");
+            helper.assertValueEqual(player.getInventory().countItem(Items.IRON_INGOT), 64, "metal left alone");
             helper.assertTrue(player.hasEffect(MobEffects.CONFUSION), "dizzy after a street install");
             helper.assertValueEqual(npc.sales(), 1, "counted as a sale");
         });
@@ -96,20 +105,28 @@ public final class RipperdocGameTests {
             List<ItemStack> price = RipperdocService.price(battery);
             player.setItemInHand(InteractionHand.MAIN_HAND, battery);
             player.getInventory().add(new ItemStack(Items.EMERALD, 64));
-            player.getInventory().add(price.get(0).copy());
+            player.getInventory().add(new ItemStack(Items.DIAMOND, 64));
+            player.getInventory().add(price.get(0).copyWithCount(price.get(0).getCount() - 1));
             helper.assertValueEqual(RipperdocService.install(player, npc, InteractionHand.MAIN_HAND), Result.CANT_AFFORD,
-                    "emeralds and half the price aren't enough");
-            helper.assertValueEqual(player.getInventory().countItem(price.get(0).getItem()), price.get(0).getCount(), "nothing taken");
+                    "emeralds, diamonds and one chip short aren't enough");
+            helper.assertValueEqual(player.getInventory().countItem(price.get(0).getItem()), price.get(0).getCount() - 1, "nothing taken");
             helper.assertValueEqual(CyberwareManager.data(player).countInstalled(ModItems.INTERNAL_BATTERY.get()), 0, "not installed");
 
-            player.getInventory().add(price.get(1).copy());
+            player.getInventory().add(price.get(0).copyWithCount(1));
             Wear.set(battery, Wear.MAX);
             helper.assertValueEqual(RipperdocService.install(player, npc, InteractionHand.MAIN_HAND), Result.BROKEN, "broken part");
             Wear.set(battery, 0);
 
+            for (var big : List.of(ModItems.CYBEREYES, ModItems.CYBERARM_RIGHT, ModItems.TITANIUM_MANTIS_BLADE, ModItems.IRIDIUM_SKULL)) {
+                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(big.get()));
+                helper.assertValueEqual(RipperdocService.install(player, npc, InteractionHand.MAIN_HAND), Result.TOO_BIG,
+                        big.getId() + " needs a chamber");
+            }
+            player.setItemInHand(InteractionHand.MAIN_HAND, battery);
+
             player.moveTo(npc.getX() + 20, npc.getY(), npc.getZ());
             helper.assertValueEqual(RipperdocService.install(player, npc, InteractionHand.MAIN_HAND), Result.GONE, "too far");
-            helper.assertValueEqual(player.getInventory().countItem(price.get(1).getItem()), price.get(1).getCount(), "still nothing taken");
+            helper.assertValueEqual(player.getInventory().countItem(price.get(0).getItem()), price.get(0).getCount(), "still nothing taken");
         });
     }
 
@@ -124,23 +141,66 @@ public final class RipperdocGameTests {
         helper.assertValueEqual(RipperdocPrices.tier(ModItems.IRIDIUM_CYBERLEG_RIGHT.get()), Tier.IRIDIUM, "iridium leg");
         helper.assertValueEqual(RipperdocPrices.tier(ModItems.IRIDIUM_SKULL.get()), Tier.IRIDIUM, "iridium skull");
 
-        Tier previous = null;
+        helper.assertTrue(RipperdocPrices.streetInstallable(ModItems.HUDJACK.get()), "a small part goes in on the street");
+        helper.assertTrue(RipperdocPrices.streetInstallable(ModItems.INTERNAL_BATTERY.get()), "so does a common one");
+        helper.assertFalse(RipperdocPrices.streetInstallable(ModItems.CYBEREYES.get()), "cybereyes need a chamber");
+        helper.assertFalse(RipperdocPrices.streetInstallable(ModItems.COPPER_CYBERARM_RIGHT.get()), "so does any cyberlimb");
+
+        int previousRarest = -1;
         for (Tier tier : Tier.values()) {
-            helper.assertTrue(tier.fee().stream().noneMatch(cost -> cost.is(Items.EMERALD)), "no emeralds in " + tier);
-            if (previous != null) {
-                helper.assertFalse(tier.fee().get(0).is(previous.fee().get(0).getItem()), "a harder metal than " + previous);
+            helper.assertTrue(allScrap(tier.fee()), tier + " fee is scrap");
+            helper.assertTrue(allScrap(tier.salePrice()), tier + " sale price is scrap");
+            helper.assertTrue(tier.fee().size() <= 2 && tier.salePrice().size() <= 2, "fits in a trade");
+            for (int i = 0; i < tier.fee().size(); i++) {
+                helper.assertTrue(tier.salePrice().get(i).getCount() > tier.fee().get(i).getCount(), tier + ": buying costs more");
             }
-            for (int i = 0; i < 2; i++) {
-                helper.assertTrue(tier.salePrice().get(i).getCount() > tier.fee().get(i).getCount()
-                        || tier.fee().get(i).getCount() == 1 && tier.salePrice().get(i).getCount() == 2, "buying costs more");
-            }
-            previous = tier;
+            int pieces = tier.scrap().stream().mapToInt(ItemStack::getCount).sum();
+            helper.assertTrue(pieces >= 2 && pieces <= 3, tier + " breaks into 2 or 3 pieces, not " + pieces);
+            int rarest = rarest(tier.fee());
+            helper.assertTrue(rarest >= previousRarest, tier + " costs scrap at least as rare as the tier below");
+            previousRarest = rarest;
+            boolean core = tier.scrap().stream().anyMatch(s -> s.is(ModItems.DAMAGED_CORE.get()));
+            helper.assertValueEqual(core, tier == Tier.ELITE || tier == Tier.IRIDIUM, tier + " gives a core only from top work");
         }
 
         ItemStack scavenged = new ItemStack(ModItems.CYBEREYES.get());
         scavenged.set(ModDataComponents.SCAVENGED.get(), true);
         helper.assertValueEqual(RipperdocService.price(scavenged).get(0).getCount(),
                 RipperdocService.price(new ItemStack(ModItems.CYBEREYES.get())).get(0).getCount(), "a scavenged part costs the same");
+        helper.succeed();
+    }
+
+    /** 0 for broken chips, 1 for burnt circuits, 2 for damaged cores. */
+    private static int rarest(List<ItemStack> price) {
+        int rarest = 0;
+        for (ItemStack cost : price) {
+            if (cost.is(ModItems.BURNT_CIRCUIT.get())) rarest = Math.max(rarest, 1);
+            if (cost.is(ModItems.DAMAGED_CORE.get())) rarest = Math.max(rarest, 2);
+        }
+        return rarest;
+    }
+
+    @GameTest(template = "empty")
+    public static void streetWorkCostsMoreHumanityButNotInAChamber(GameTestHelper helper) {
+        ImplantItem battery = ModItems.INTERNAL_BATTERY.get();
+        ItemStack plain = new ItemStack(battery);
+        ItemStack street = ImplantItem.streetInstalled(plain);
+        helper.assertValueEqual(battery.humanityCost(plain), 5, "chamber cost");
+        helper.assertValueEqual(battery.humanityCost(street), 8, "street cost: half again, rounded up");
+        ItemStack hudjack = ImplantItem.streetInstalled(new ItemStack(ModItems.HUDJACK.get()));
+        int base = ModItems.HUDJACK.get().humanityCost(new ItemStack(ModItems.HUDJACK.get()));
+        helper.assertTrue(ModItems.HUDJACK.get().humanityCost(hudjack) >= base + 1, "always at least one more");
+
+        ServerPlayer player = TestPlayers.survivor(helper);
+        try {
+            var data = CyberwareManager.ensureInitialized(player);
+            var outcome = com.benjaamonti.ripperdoc.surgery.SurgeryPlan.simulate(data, List.of(), List.of(street), data.maxHumanity());
+            var put = outcome.body().entries().stream().filter(entry -> entry.stack().is(battery)).findFirst().orElseThrow();
+            helper.assertFalse(ImplantItem.isStreetInstalled(put.stack()), "a Surgery Chamber puts it in properly again");
+            helper.assertValueEqual(data.humanity() - outcome.humanity(), 5, "and it costs the chamber price");
+        } finally {
+            player.getServer().getPlayerList().remove(player);
+        }
         helper.succeed();
     }
 
@@ -155,7 +215,11 @@ public final class RipperdocGameTests {
         }
         helper.assertTrue(neuropozyne, "sells neuropozyne");
         helper.assertTrue(implant, "sells a new implant");
-        helper.assertFalse(RipperdocTrades.usesEmeralds(npc.getOffers()), "no emeralds in any trade");
+        helper.assertFalse(RipperdocTrades.outdated(npc.getOffers()), "every trade takes scrap");
+        for (MerchantOffer offer : npc.getOffers()) {
+            helper.assertTrue(RipperdocPrices.isScrap(offer.getBaseCostA()), "paid in scrap: " + offer.getBaseCostA());
+            helper.assertTrue(offer.getCostB().isEmpty() || RipperdocPrices.isScrap(offer.getCostB()), "paid in scrap: " + offer.getCostB());
+        }
 
         npc.setDespawnDelay(123);
         CompoundTag tag = npc.saveWithoutId(new CompoundTag());
@@ -203,16 +267,45 @@ public final class RipperdocGameTests {
     }
 
     @GameTest(template = "empty")
-    public static void ripperdocSavedWithEmeraldTradesGetsNewOnes(GameTestHelper helper) {
-        RipperdocNpc npc = helper.spawn(ModEntities.RIPPERDOC.get(), new BlockPos(0, 1, 0));
-        npc.getOffers().add(new MerchantOffer(new ItemCost(Items.EMERALD, 4), new ItemStack(ModItems.NEUROPOZYNE.get()), 6, 5, 0.05f));
-        CompoundTag tag = npc.saveWithoutId(new CompoundTag());
-        RipperdocNpc loaded = ModEntities.RIPPERDOC.get().create(helper.getLevel());
-        loaded.load(tag);
-        helper.assertFalse(loaded.getOffers().isEmpty(), "has wares");
-        helper.assertFalse(RipperdocTrades.usesEmeralds(loaded.getOffers()), "the old emerald trades were replaced");
-        npc.discard();
+    public static void ripperdocSavedWithOldTradesGetsNewOnes(GameTestHelper helper) {
+        for (Item old : List.of(Items.EMERALD, Items.IRON_INGOT)) {
+            RipperdocNpc npc = helper.spawn(ModEntities.RIPPERDOC.get(), new BlockPos(0, 1, 0));
+            npc.getOffers().add(new MerchantOffer(new ItemCost(old, 4), new ItemStack(ModItems.NEUROPOZYNE.get()), 6, 5, 0.05f));
+            helper.assertTrue(RipperdocTrades.outdated(npc.getOffers()), "a trade for " + old + " is outdated");
+            CompoundTag tag = npc.saveWithoutId(new CompoundTag());
+            RipperdocNpc loaded = ModEntities.RIPPERDOC.get().create(helper.getLevel());
+            loaded.load(tag);
+            helper.assertFalse(loaded.getOffers().isEmpty(), "has wares");
+            helper.assertFalse(RipperdocTrades.outdated(loaded.getOffers()), "the old " + old + " trades were replaced");
+            npc.discard();
+        }
         helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void cyberpsychoDropsMetalAndScrap(GameTestHelper helper) {
+        BlockPos at = new BlockPos(2, 2, 2);
+        Cyberpsycho psycho = helper.spawn(ModEntities.CYBERPSYCHO.get(), at);
+        psycho.equip();
+        psycho.kill();
+        helper.succeedWhen(() -> {
+            AABB box = new AABB(helper.absolutePos(at)).inflate(3);
+            var drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, box);
+            helper.assertValueEqual(count(drops, ModItems.IRIDIUM_INGOT.get()), 1, "one iridium ingot");
+            int titanium = count(drops, ModItems.TITANIUM_INGOT.get());
+            helper.assertTrue(titanium >= 2 && titanium <= 4, "some titanium, not " + titanium);
+            int chips = count(drops, ModItems.BROKEN_CHIP.get());
+            helper.assertTrue(chips >= 3 && chips <= 5, "a handful of chips, not " + chips);
+            int circuits = count(drops, ModItems.BURNT_CIRCUIT.get());
+            helper.assertTrue(circuits >= 1 && circuits <= 2, "a circuit or two, not " + circuits);
+            helper.assertValueEqual(count(drops, ModItems.DAMAGED_CORE.get()), 1, "one damaged core");
+            helper.assertValueEqual(count(drops, ModItems.NEURAL_CORE.get()), 1, "its neural core");
+            helper.assertValueEqual(count(drops, Items.EMERALD), 0, "no emeralds");
+        });
+    }
+
+    private static int count(List<ItemEntity> drops, Item item) {
+        return drops.stream().filter(drop -> drop.getItem().is(item)).mapToInt(drop -> drop.getItem().getCount()).sum();
     }
 
     @GameTest(template = "empty")

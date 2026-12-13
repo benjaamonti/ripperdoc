@@ -195,35 +195,43 @@ crafted from a book and redstone dust.
 - **Ripperdocs.** A ripperdoc wanders in now and then near a player (every 20 minutes
   there's a chance, which rises each time one doesn't show) and stays about two days.
   Trade with them for neuropozyne, chrome plating, components, new implants and pet
-  implants, or trade them titanium for chrome plating. They don't take emeralds: they
-  want metal and something off a kill, more of both the more serious the part (see the
-  table below). Hold an implant and use it on the ripperdoc to get a quote: what it costs,
-  the humanity you'd have left and what comes out of you. Pay and it goes in on the spot, no surgery table needed, though you'll be dizzy and
-  slow for a while. They won't put in broken parts or anything the surgery table would
-  refuse. A spawn egg is in the creative tab.
+  implants. They don't take emeralds or metal, only **scrap**: **Broken Chips**, **Burnt
+  Circuits** and **Damaged Cores**, which nothing else uses.
+  Hold a small implant and use it on the ripperdoc to get a quote: their fee, the humanity
+  you'd have left and what comes out of you. Pay and it goes in on the spot, no surgery
+  chamber needed, though you'll be dizzy and slow for a while and street work costs half
+  again as much humanity (rounded up, at least 1 more; the implant says "Street work" and
+  keeps the extra cost until a Surgery Chamber puts it in again). They only do parts up
+  to 5 humanity, and never cyberlimbs, titanium or iridium work, broken parts or anything
+  the chamber would refuse. A spawn egg is in the creative tab.
+- **Scrapper.** Iron, shears, a grindstone and redstone. Put an implant in (by hand or with
+  a hopper) and a few seconds later it comes out as 2 or 3 pieces of scrap; hoppers can
+  take the scrap out. A broken implant gives one piece less. The Engineering Table still
+  takes implants apart into the components they're built from; the Scrapper is only for
+  paying ripperdocs.
 
-  | Tier | What goes in it | Install fee | New part |
-  |---|---|---|---|
-  | Basic | up to 2 humanity | 6 copper ingots, 4 bones | 9 copper ingots, 6 bones |
-  | Common | 3 to 5 humanity, copper limbs | 4 iron ingots, 3 spider eyes | 6 iron ingots, 5 spider eyes |
-  | Advanced | 6 to 9 humanity, iron limbs | 3 gold ingots, 4 gunpowder | 5 gold ingots, 6 gunpowder |
-  | Pro | 10 to 14 humanity | 1 diamond, 2 ender pearls | 2 diamonds, 3 ender pearls |
-  | Elite | 15 humanity or more, anything titanium | 3 titanium ingots, 2 blaze rods | 5 titanium ingots, 3 blaze rods |
-  | Iridium | anything iridium | 1 iridium ingot, 1 ghast tear | 2 iridium ingots, 2 ghast tears |
+  | Tier | What goes in it | Scrapper gives | Install fee | New part |
+  |---|---|---|---|---|
+  | Basic | up to 2 humanity | 2 chips | 2 chips | 3 chips |
+  | Common | 3 to 5 humanity, copper limbs | 3 chips | 4 chips | 6 chips |
+  | Advanced | 6 to 9 humanity, iron limbs | 2 chips, 1 circuit | chamber only | 5 chips, 2 circuits |
+  | Pro | 10 to 14 humanity | 1 chip, 2 circuits | chamber only | 5 circuits |
+  | Elite | 15 humanity or more, anything titanium | 1 chip, 1 circuit, 1 core | chamber only | 3 circuits, 2 cores |
+  | Iridium | anything iridium | 1 circuit, 2 cores | chamber only | 5 cores |
 
   The tier goes by the part's base humanity cost, so a scavenged or military-grade part
-  costs the same as a new one. `installPriceMultiplier` in the server config scales the
-  install fee (0 makes it free). Their other wares: 2 neuropozyne for 2 iron ingots and 2
-  spider eyes, 2 chrome plating for 4 copper ingots and 2 redstone, other components for
-  3 or 4 copper ingots and a drop that suits the part (string, rotten flesh, bones,
-  redstone, glowstone dust, gunpowder, a spider eye or slime balls), and pet implants for
-  4 iron ingots and 4 bones.
+  costs the same as a new one. In the server config, `installPriceMultiplier` scales the
+  install fee (0 makes it free), `streetInstallMaxHumanity` sets the biggest part a
+  ripperdoc puts in (default 5), `streetInstallExtraHumanityPercent` the extra humanity
+  (default 50) and `scrapperTicks` how long the Scrapper takes (default 80). Their other
+  wares: 2 neuropozyne, 2 chrome plating or any other component for 2 chips, and pet
+  implants for 2 chips and a circuit.
 - **Clinics.** Some plains, meadows, forests, taigas, snowy plains, savannas and deserts
   hide a ripperdoc's clinic: an old medical bunker under the ground. On the surface there
   is only a hatch on a striped pad, with a lit mast next to it. A ladder goes down to an
   entry hall, and behind its iron door is the clinic itself, with a robotic surgery
   chamber, an engineering table, a parts box, a recovery bed and a chest of components,
-  neuropozyne and sometimes a scavenged implant. Its ripperdoc lives there for good and
+  neuropozyne, broken chips and sometimes a scavenged implant. Its ripperdoc lives there for good and
   restocks every day. The rest of the bunker is what's left of a rushed implant trial that
   went wrong: a records office, an old operating room, a lab of failed specimens, sealed
   quarantine cells and a ward, with logs on the lecterns that tell the story, chests of
@@ -237,8 +245,9 @@ crafted from a book and redstone dust.
   blocks away (in a bunker clinic it comes down into the entry hall), with a boss bar. It's chromed to the eyes: two titanium mantis blades,
   subdermal armor, reinforced tendons and wired reflexes. It lunges across gaps, and below
   half health it goes into a frenzy, faster and hitting harder. The ripperdoc keeps away
-  from it. When it dies it drops two **military-grade** implants, which cost a third less
-  humanity and wear half as fast, a few titanium ingots, and now and then its **Psycho Drive**: a brain
+  from it. When it dies it drops its neural core, two **military-grade** implants, which cost a
+  third less humanity and wear half as fast, 2 to 4 titanium ingots, an iridium ingot,
+  3 to 5 broken chips, 1 or 2 burnt circuits and a damaged core, and now and then its **Psycho Drive**: a brain
   implant that can't be built, where every kill heals two hearts and gives you Strength
   and Speed for a few seconds. A spawn egg is in the creative tab.
 - **Titanium.** The premium metal. Titanium ore generates in the Overworld from
@@ -293,8 +302,8 @@ crafted from a book and redstone dust.
   can hack other players, the netrunning range, cyberdeck RAM and RAM refill time, how fast implants wear,
   whether implanted mobs spawn and how often elite brutes and chromed wardens turn up, what happens
   to implants when a player dies (keep them, drop them, or drop them with some worn) and
-  whether new players get the field manual, and whether ripperdocs visit, how often and
-  what they charge to install, after how many sales at a clinic a cyberpsycho comes
+  whether new players get the field manual, and whether ripperdocs visit, how often,
+  what they charge to install, which implants they put in and how much more humanity that costs, after how many sales at a clinic a cyberpsycho comes
   (0 turns them off), and every number of the full borg conversion (or whether it's
   possible at all).
 

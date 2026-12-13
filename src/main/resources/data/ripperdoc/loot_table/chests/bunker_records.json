@@ -40,7 +40,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:emerald",
+          "name": "ripperdoc:broken_chip",
           "weight": 2,
           "functions": [
             {

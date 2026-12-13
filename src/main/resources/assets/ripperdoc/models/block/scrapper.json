@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "ripperdoc:block/scrapper_top",
+    "front": "ripperdoc:block/scrapper_front",
+    "side": "ripperdoc:block/scrapper_side"
+  }
+}

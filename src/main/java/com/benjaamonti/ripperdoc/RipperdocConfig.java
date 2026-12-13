@@ -82,6 +82,9 @@ public final class RipperdocConfig {
     public static final ModConfigSpec.IntValue RIPPERDOC_VISIT_CHANCE;
     public static final ModConfigSpec.DoubleValue RIPPERDOC_PRICE_MULTIPLIER;
     public static final ModConfigSpec.IntValue CYBERPSYCHO_AFTER_SALES;
+    public static final ModConfigSpec.IntValue STREET_INSTALL_MAX_HUMANITY;
+    public static final ModConfigSpec.IntValue STREET_INSTALL_EXTRA_HUMANITY;
+    public static final ModConfigSpec.IntValue SCRAPPER_TICKS;
     public static final ModConfigSpec.IntValue NETRUN_RANGE;
     public static final ModConfigSpec.IntValue CYBERDECK_RAM;
     public static final ModConfigSpec.IntValue RAM_REGEN_SECONDS;
@@ -237,6 +240,9 @@ public final class RipperdocConfig {
         SCANNER_TIME = builder
                 .comment("Ticks one scan takes. 24000 is one Minecraft day.")
                 .defineInRange("scannerTicks", 24000, 20, 1_000_000);
+        SCRAPPER_TICKS = builder
+                .comment("Ticks the Scrapper takes to break one implant into scrap. 20 is one second.")
+                .defineInRange("scrapperTicks", 80, 1, 24000);
         CHARGER_FE_PER_ENERGY = builder
                 .comment("Forge Energy the Cyberware Charger spends for each point of implant energy it gives.")
                 .defineInRange("chargerFePerEnergy", 1, 0, 1_000_000);
@@ -356,7 +362,7 @@ public final class RipperdocConfig {
                 .define("giveOnFirstJoin", true);
         builder.pop();
 
-        builder.comment("The wandering ripperdoc, who sells parts and installs implants for metal and mob drops.").push("ripperdoc");
+        builder.comment("The wandering ripperdoc, who sells parts and installs small implants for scrap from the Scrapper.").push("ripperdoc");
         RIPPERDOC_VISITS = builder
                 .comment("A ripperdoc visits players in the Overworld now and then, like the wandering trader.")
                 .define("visits", true);
@@ -367,11 +373,19 @@ public final class RipperdocConfig {
                 .comment("Percent chance of a visit each time. A missed chance makes the next one 25 more likely, up to 75.")
                 .defineInRange("visitChance", 25, 0, 100);
         RIPPERDOC_PRICE_MULTIPLIER = builder
-                .comment("Multiplies how many items the ripperdoc charges to install an implant. 0 makes installs free.")
+                .comment("Multiplies how much scrap the ripperdoc charges to install an implant. 0 makes installs free.")
                 .defineInRange("installPriceMultiplier", 1.0, 0.0, 10.0);
         CYBERPSYCHO_AFTER_SALES = builder
                 .comment("Every this many trades and installs at a clinic's ripperdoc, a cyberpsycho comes for their chrome. 0 turns it off.")
                 .defineInRange("cyberpsychoAfterSales", 8, 0, 1000);
+        STREET_INSTALL_MAX_HUMANITY = builder
+                .comment("The most humanity an implant may cost for a ripperdoc to put it in on the street. Anything bigger,",
+                        "and any cyberarm or cyberleg, needs a Surgery Chamber. 0 stops ripperdocs installing anything.")
+                .defineInRange("streetInstallMaxHumanity", 5, 0, 100);
+        STREET_INSTALL_EXTRA_HUMANITY = builder
+                .comment("Percent more humanity an implant costs when a ripperdoc puts it in instead of a Surgery Chamber.",
+                        "Rounded up, and always at least 1 more when above 0.")
+                .defineInRange("streetInstallExtraHumanityPercent", 50, 0, 500);
         builder.pop();
 
         SPEC = builder.build();

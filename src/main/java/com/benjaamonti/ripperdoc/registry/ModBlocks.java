@@ -49,6 +49,9 @@ public final class ModBlocks {
             () -> new ChargerBlock(machine()));
 
     /** Burns furnace fuel into Forge Energy for the charger, so no other mod is needed. */
+    public static final DeferredBlock<com.benjaamonti.ripperdoc.machine.ScrapperBlock> SCRAPPER = BLOCKS.register("scrapper",
+            () -> new com.benjaamonti.ripperdoc.machine.ScrapperBlock(machine()));
+
     public static final DeferredBlock<com.benjaamonti.ripperdoc.machine.CombustionGeneratorBlock> COMBUSTION_GENERATOR = BLOCKS.register("combustion_generator",
             () -> new com.benjaamonti.ripperdoc.machine.CombustionGeneratorBlock(machine()
                     .lightLevel(state -> state.getValue(com.benjaamonti.ripperdoc.machine.CombustionGeneratorBlock.LIT) ? 13 : 0)));
@@ -119,6 +122,7 @@ public final class ModBlocks {
             () -> new BlockItem(COMPONENT_BOX.get(), new Item.Properties().stacksTo(1)));
 
     public static final DeferredItem<BlockItem> CHARGER_ITEM = ModItems.ITEMS.registerSimpleBlockItem(CHARGER);
+    public static final DeferredItem<BlockItem> SCRAPPER_ITEM = ModItems.ITEMS.registerSimpleBlockItem(SCRAPPER);
     public static final DeferredItem<BlockItem> COMBUSTION_GENERATOR_ITEM = ModItems.ITEMS.registerSimpleBlockItem(COMBUSTION_GENERATOR);
     public static final DeferredItem<BlockItem> RADIO_KIT_ITEM = ModItems.ITEMS.registerSimpleBlockItem(RADIO_KIT);
     public static final DeferredItem<BlockItem> RADIO_BEACON_ITEM = ModItems.ITEMS.registerSimpleBlockItem(RADIO_BEACON);
