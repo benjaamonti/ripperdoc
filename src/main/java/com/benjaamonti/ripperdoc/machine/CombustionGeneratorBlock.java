@@ -20,14 +20,22 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+//? if >=26.3 {
+/*import net.minecraft.world.level.block.state.properties.EnumProperty;
+*///?} else {
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+//?}
 
 /**
  * Burns furnace fuel, lava included, into Forge Energy and hands it to the blocks around it, so a
  * Cyberware Charger works without any other mod. It faces whoever placed it and glows while it burns.
  */
 public class CombustionGeneratorBlock extends MachineBlock {
+    //? if >=26.3 {
+    /*public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
+    *///?} else {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+    //?}
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
 
     public CombustionGeneratorBlock(Properties properties) {
@@ -35,10 +43,12 @@ public class CombustionGeneratorBlock extends MachineBlock {
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false));
     }
 
+    //? if <26.3 {
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
         return simpleCodec(CombustionGeneratorBlock::new);
     }
+    //?}
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

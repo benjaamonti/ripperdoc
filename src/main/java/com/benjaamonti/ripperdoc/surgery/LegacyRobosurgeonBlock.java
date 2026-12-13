@@ -27,16 +27,20 @@ import net.neoforged.neoforge.items.ItemStackHandler;
  * is crafted from.
  */
 public class LegacyRobosurgeonBlock extends BaseEntityBlock {
+    //? if <26.3 {
     public static final MapCodec<LegacyRobosurgeonBlock> CODEC = simpleCodec(LegacyRobosurgeonBlock::new);
+    //?}
 
     public LegacyRobosurgeonBlock(Properties properties) {
         super(properties);
     }
 
+    //? if <26.3 {
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
         return CODEC;
     }
+    //?}
 
     @Override
     protected RenderShape getRenderShape(BlockState state) {
@@ -78,6 +82,19 @@ public class LegacyRobosurgeonBlock extends BaseEntityBlock {
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         }
 
+        //? if >=26.3 {
+        /*@Override
+        protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput output) {
+            super.saveAdditional(output);
+            staged.serialize(output.child("staged"));
+        }
+
+        @Override
+        protected void loadAdditional(net.minecraft.world.level.storage.ValueInput input) {
+            super.loadAdditional(input);
+            input.child("staged").ifPresent(staged::deserialize);
+        }
+        *///?} else {
         @Override
         protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
             super.saveAdditional(tag, registries);
@@ -89,5 +106,6 @@ public class LegacyRobosurgeonBlock extends BaseEntityBlock {
             super.loadAdditional(tag, registries);
             staged.deserializeNBT(registries, tag.getCompound("staged"));
         }
+        //?}
     }
 }

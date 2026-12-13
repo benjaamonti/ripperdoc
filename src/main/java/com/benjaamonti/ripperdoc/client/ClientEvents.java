@@ -52,17 +52,21 @@ public final class ClientEvents {
         event.registerEntityRenderer(ModEntities.CYBERPSYCHO.get(), CyberpsychoRenderer::new);
     }
 
-    //? if <26.3 {
     @SubscribeEvent
     public static void registerBlockEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.SURGERY_CHAMBER.get(), SurgeryChamberRenderer::new);
     }
 
     @SubscribeEvent
+    //? if >=26.3 {
+    /*public static void registerModels(ModelEvent.RegisterStandalone event) {
+    *///?} else {
     public static void registerModels(ModelEvent.RegisterAdditional event) {
+    //?}
         SurgeryChamberRenderer.registerModels(event);
     }
 
+    //? if <26.3 {
     @SubscribeEvent
     public static void itemColors(RegisterColorHandlersEvent.Item event) {
         event.register((stack, tint) -> tint == 0

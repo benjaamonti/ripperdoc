@@ -16,7 +16,12 @@ public final class MachineCapabilities {
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.CHARGER.get(), (charger, side) -> charger.energy());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.COMBUSTION_GENERATOR.get(),
                 (generator, side) -> generator.energy());
+        //? if >=26.3 {
+        /*event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.COMBUSTION_GENERATOR.get(),
+                (generator, side) -> generator.resources());
+        *///?} else {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.COMBUSTION_GENERATOR.get(),
                 (generator, side) -> generator.automation());
+        //?}
     }
 }

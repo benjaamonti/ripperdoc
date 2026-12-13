@@ -634,17 +634,30 @@ public class SurgeryChamberBlockEntity extends BlockEntity {
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
+    //? if >=26.3 {
+    /*@Override
+    public void handleUpdateTag(net.minecraft.world.level.storage.ValueInput tag) {
+        long since = tag.getLongOr("operating_since", -1);
+    *///?} else {
     @Override
     public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
         long since = tag.contains("operating_since") ? tag.getLong("operating_since") : -1;
+    //?}
         if (operatingSince >= 0 && since < 0 && level != null) stoppedAt = level.getGameTime();
         operatingSince = since;
     }
 
+    //? if >=26.3 {
+    /*@Override
+    public void onDataPacket(Connection connection, net.minecraft.world.level.storage.ValueInput input) {
+        handleUpdateTag(input);
+    }
+    *///?} else {
     @Override
     public void onDataPacket(Connection connection, ClientboundBlockEntityDataPacket packet, HolderLookup.Provider registries) {
         handleUpdateTag(packet.getTag(), registries);
     }
+    //?}
 
     // ---- Saving ----
 

@@ -8,7 +8,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
+//? if >=26.3 {
+/*import net.minecraft.world.InteractionResult;
+*///?} else {
 import net.minecraft.world.InteractionResultHolder;
+//?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -22,9 +26,17 @@ public class IridiumFuelCellItem extends Item {
     }
 
     @Override
+    //? if >=26.3 {
+    /*public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    *///?} else {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    //?}
         ItemStack stack = player.getItemInHand(hand);
+        //? if >=26.3 {
+        /*if (level.isClientSide() || !(player instanceof ServerPlayer server)) return InteractionResult.SUCCESS;
+        *///?} else {
         if (level.isClientSide() || !(player instanceof ServerPlayer server)) return InteractionResultHolder.success(stack);
+        //?}
         PowerSources.Refuel result = PowerSources.refuel(server);
         String key = switch (result) {
             case DONE -> "ripperdoc.reactor.refueled";
@@ -34,14 +46,25 @@ public class IridiumFuelCellItem extends Item {
         };
         if (result != PowerSources.Refuel.DONE) {
             player.displayClientMessage(Component.translatable(key).withStyle(ChatFormatting.GRAY), true);
+            //? if >=26.3 {
+            /*return InteractionResult.FAIL;
+            *///?} else {
             return InteractionResultHolder.fail(stack);
+            //?}
         }
         String fuel = PowerSources.shortEnergy(PowerSources.fuel(PowerSources.installedReactor(player)));
         player.displayClientMessage(Component.translatable(key, fuel).withStyle(ChatFormatting.GREEN), true);
         level.playSound(null, player.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.8f, 1.4f);
+        //? if >=26.3 {
+        /*// The cooldown group comes from the stack, so it goes on before the last cell is used up.
+        player.getCooldowns().addCooldown(stack, 10);
+        stack.consume(1, player);
+        return InteractionResult.CONSUME;
+        *///?} else {
         stack.consume(1, player);
         player.getCooldowns().addCooldown(this, 10);
         return InteractionResultHolder.consume(stack);
+        //?}
     }
 
     @Override

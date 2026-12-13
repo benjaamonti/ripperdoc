@@ -35,5 +35,13 @@ public class EnergyStorage extends SimpleEnergyHandler {
     public int getMaxEnergyStored() {
         return capacity;
     }
+
+    public boolean canReceive() {
+        return maxInsert > 0;
+    }
+
+    public boolean canExtract() {
+        return maxExtract > 0;
+    }
 }
 *///?}

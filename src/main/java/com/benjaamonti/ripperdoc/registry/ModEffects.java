@@ -37,8 +37,13 @@ public final class ModEffects {
         }
 
         @Override
+        //? if >=26.3 {
+        /*public boolean applyEffectTick(net.minecraft.server.level.ServerLevel level, LivingEntity entity, int amplifier) {
+            entity.hurt(ModDamageTypes.source(level, ModDamageTypes.IRIDIUM_POISONING), 1.0f);
+        *///?} else {
         public boolean applyEffectTick(LivingEntity entity, int amplifier) {
             if (!entity.level().isClientSide()) entity.hurt(ModDamageTypes.source(entity.level(), ModDamageTypes.IRIDIUM_POISONING), 1.0f);
+        //?}
             return true;
         }
 

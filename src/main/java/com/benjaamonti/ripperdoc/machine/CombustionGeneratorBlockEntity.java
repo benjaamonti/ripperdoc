@@ -17,8 +17,29 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.EnergyStorage;
+//? if <26.3 {
 import net.neoforged.neoforge.energy.IEnergyStorage;
+//?}
 import net.neoforged.neoforge.items.IItemHandler;
+//? if >=26.3 {
+/*import com.benjaamonti.ripperdoc.compat.items.ItemHandlerResources;
+import java.util.Optional;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.component.CookingFuel;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.loot.NeoForgeLootContextParams;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+*///?}
 
 /**
  * Burns one item of fuel at a time, as long as it burns in a furnace, and stores the Forge Energy it
@@ -52,6 +73,13 @@ public class CombustionGeneratorBlockEntity extends MachineBlockEntity {
         void setStored(int amount) {
             energy = Math.max(0, Math.min(capacity, amount));
         }
+        //? if >=26.3 {
+        /*// Cables pull through transactions, which don't go through extractEnergy.
+        @Override
+        protected void onEnergyChanged(int previousAmount) {
+            setChanged();
+        }
+        *///?}
     }
 
     private final Storage energy = new Storage();
@@ -82,6 +110,24 @@ public class CombustionGeneratorBlockEntity extends MachineBlockEntity {
         super(ModBlockEntities.COMBUSTION_GENERATOR.get(), pos, state, SIZE);
     }
 
+    //? if >=26.3 {
+    /*// Burn times are data now, worked out on the server for the item and the place it burns in.
+    public int burnTime(ItemStack stack) {
+        if (stack.isEmpty() || !(level instanceof ServerLevel server)) return 0;
+        LootContext context = new LootContext.Builder(new LootParams.Builder(server)
+                .withParameter(LootContextParams.BLOCK_STATE, getBlockState())
+                .withParameter(LootContextParams.BLOCK_ENTITY, this)
+                .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(worldPosition))
+                .withParameter(LootContextParams.CONTAINER, slot -> null)
+                .withOptionalParameter(NeoForgeLootContextParams.QUERIED_STACK, stack)
+                .create(LootContextParamSets.CONTAINER_PROCESS)).create(Optional.empty());
+        return ResolvableInt.getFromItem(stack, DataComponents.COOKING_FUEL, CookingFuel::burnTime, context, 0);
+    }
+
+    public static boolean isFuel(ItemStack stack) {
+        return stack.has(DataComponents.COOKING_FUEL);
+    }
+    *///?} else {
     public static int burnTime(ItemStack stack) {
         return stack.isEmpty() ? 0 : stack.getBurnTime(RecipeType.SMELTING);
     }
@@ -89,6 +135,7 @@ public class CombustionGeneratorBlockEntity extends MachineBlockEntity {
     public static boolean isFuel(ItemStack stack) {
         return burnTime(stack) > 0;
     }
+    //?}
 
     @Override
     public boolean isItemValid(int slot, ItemStack stack) {
@@ -129,11 +176,27 @@ public class CombustionGeneratorBlockEntity extends MachineBlockEntity {
         }
     };
 
-    public IItemHandler automation() {
+    //? if >=26.3 {
+    /*public IItemHandler automation() {
         return automation;
     }
 
+    private final ItemHandlerResources resources = new ItemHandlerResources(automation, items);
+
+    public ItemHandlerResources resources() {
+        return resources;
+    }
+    *///?} else {
+    public IItemHandler automation() {
+        return automation;
+    }
+    //?}
+
+    //? if >=26.3 {
+    /*public EnergyStorage energy() {
+    *///?} else {
     public IEnergyStorage energy() {
+    //?}
         return energy;
     }
 
@@ -172,7 +235,12 @@ public class CombustionGeneratorBlockEntity extends MachineBlockEntity {
         ItemStack fuel = items.getStackInSlot(FUEL);
         int time = burnTime(fuel);
         if (time <= 0) return;
+        //? if >=26.3 {
+        /*ItemStackTemplate left = fuel.getCraftingRemainder();
+        ItemStack remainder = left == null ? ItemStack.EMPTY : left.create();
+        *///?} else {
         ItemStack remainder = fuel.getCraftingRemainingItem();
+        //?}
         if (!remainder.isEmpty() && fuel.getCount() == 1) {
             items.setStackInSlot(FUEL, remainder);
         } else if (!remainder.isEmpty()) {
@@ -192,9 +260,19 @@ public class CombustionGeneratorBlockEntity extends MachineBlockEntity {
         int budget = Math.min(MAX_OUTPUT, energy.getEnergyStored());
         for (Direction side : Direction.values()) {
             if (budget <= 0) break;
+            //? if >=26.3 {
+            /*EnergyHandler target = level.getCapability(Capabilities.Energy.BLOCK, worldPosition.relative(side), side.getOpposite());
+            if (target == null) continue;
+            int given;
+            try (Transaction transaction = Transaction.openRoot()) {
+                given = target.insert(budget, transaction);
+                transaction.commit();
+            }
+            *///?} else {
             IEnergyStorage target = level.getCapability(Capabilities.EnergyStorage.BLOCK, worldPosition.relative(side), side.getOpposite());
             if (target == null || !target.canReceive()) continue;
             int given = target.receiveEnergy(budget, false);
+            //?}
             if (given > 0) {
                 energy.setStored(energy.getEnergyStored() - given);
                 budget -= given;
@@ -203,6 +281,23 @@ public class CombustionGeneratorBlockEntity extends MachineBlockEntity {
         }
     }
 
+    //? if >=26.3 {
+    /*@Override
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putInt("energy", energy.getEnergyStored());
+        output.putInt("burnLeft", burnLeft);
+        output.putInt("burnTotal", burnTotal);
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        energy.setStored(input.getIntOr("energy", 0));
+        burnLeft = input.getIntOr("burnLeft", 0);
+        burnTotal = input.getIntOr("burnTotal", 0);
+    }
+    *///?} else {
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
@@ -218,6 +313,7 @@ public class CombustionGeneratorBlockEntity extends MachineBlockEntity {
         burnLeft = tag.getInt("burnLeft");
         burnTotal = tag.getInt("burnTotal");
     }
+    //?}
 
     @Override
     public Component getDisplayName() {
