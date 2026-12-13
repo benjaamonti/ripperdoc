@@ -45,6 +45,12 @@ public class CyberZombie extends Zombie implements com.benjaamonti.ripperdoc.net
         super(type, level);
     }
 
+    /** A containment squad is armored for the daylight: it doesn't catch fire in the sun. */
+    @Override
+    protected boolean isSunBurnTick() {
+        return !getTags().contains(com.benjaamonti.ripperdoc.borg.Trial.SQUAD_TAG) && super.isSunBurnTick();
+    }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
