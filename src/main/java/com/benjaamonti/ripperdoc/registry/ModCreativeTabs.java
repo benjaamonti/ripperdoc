@@ -23,9 +23,11 @@ public final class ModCreativeTabs {
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.ripperdoc"))
                     .withTabsBefore(CreativeModeTabs.COMBAT)
-                    .icon(() -> ModItems.TITANIUM_INGOT.get().getDefaultInstance())
+                    .icon(() -> ModItems.TAB_ICON.get().getDefaultInstance())
                     .displayItems((params, output) -> {
-                        ModItems.ITEMS.getEntries().forEach(item -> output.accept(item.get()));
+                        ModItems.ITEMS.getEntries().stream()
+                                .filter(item -> item != ModItems.TAB_ICON)
+                                .forEach(item -> output.accept(item.get()));
                         Components.blueprintable().forEach(item -> output.accept(BlueprintItem.of(item)));
                     })
                     .build());

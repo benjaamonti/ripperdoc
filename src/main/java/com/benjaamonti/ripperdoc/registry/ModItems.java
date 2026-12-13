@@ -88,6 +88,8 @@ public final class ModItems {
 
     public static final DeferredItem<Item> RAW_TITANIUM = ITEMS.registerSimpleItem("raw_titanium", new Item.Properties());
     public static final DeferredItem<Item> TITANIUM_INGOT = ITEMS.registerSimpleItem("titanium_ingot", new Item.Properties());
+    /** Only the icon of the Ripperdoc creative tab: it has no recipe and is left out of the tab itself. */
+    public static final DeferredItem<Item> TAB_ICON = ITEMS.registerSimpleItem("tab_icon", new Item.Properties());
 
     // ---- Fabrication ----
 
