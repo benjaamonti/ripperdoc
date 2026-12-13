@@ -71,8 +71,9 @@ any other content mod.
   often than in stone. It needs an iron pickaxe and drops raw titanium (more with
   Fortune) that smelts into titanium ingots; ingots and raw titanium pack into blocks.
   Everything is tagged under `c:` (`c:ores/titanium`, `c:ingots/titanium`...), so other
-  mods' titanium works in the furnace recipes and a datapack can turn the ore off by
-  removing `ripperdoc:titanium_ore` from `data/ripperdoc/neoforge/biome_modifier/`.
+  mods' titanium works in the furnace recipes. A datapack can turn the ore off by
+  replacing `data/ripperdoc/neoforge/biome_modifier/titanium_ore.json` with
+  `{"type": "neoforge:none"}`.
 - **Recipes.** What each implant is built from, and taken apart into, lives in
   `data/ripperdoc/recipe/engineering/` as `ripperdoc:engineering` recipes, so a
   datapack can change or add them. With [JEI](https://www.curseforge.com/minecraft/mc-mods/jei)
