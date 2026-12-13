@@ -69,4 +69,23 @@ class EnergyMathTest {
         EnergyMath.Result result = EnergyMath.tick(List.of(battery(10), consumer(5)), 1000, 0);
         assertEquals(5, result.stored());
     }
+
+    @Test
+    void bodyPartsAreFedBeforeOtherImplants() {
+        // Brain implants come before the heart in install order, but the heart must not starve.
+        ImplantStats threatMatrix = new ImplantStats(0, 8, 0, 0);
+        ImplantStats broadcaster = new ImplantStats(0, 2, 0, 0);
+        ImplantStats cyberheart = new ImplantStats(0, 2, 0, 0, ImplantStats.VITAL);
+        EnergyMath.Result result = EnergyMath.tick(List.of(battery(100), threatMatrix, broadcaster, cyberheart), 10, 0);
+        assertArrayEquals(new boolean[] {true, true, false, true}, result.powered());
+        assertEquals(0, result.stored());
+    }
+
+    @Test
+    void vitalPartsComeBeforeOtherBodyParts() {
+        ImplantStats cybereyes = new ImplantStats(0, 1, 0, 0, ImplantStats.ESSENTIAL);
+        ImplantStats cyberheart = new ImplantStats(0, 2, 0, 0, ImplantStats.VITAL);
+        EnergyMath.Result result = EnergyMath.tick(List.of(battery(100), cybereyes, cyberheart), 2, 0);
+        assertArrayEquals(new boolean[] {true, false, true}, result.powered());
+    }
 }

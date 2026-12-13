@@ -40,4 +40,10 @@ public final class ImplantState {
     /** Game time when each kind of arm cannon ammo can fire again. */
     public final Map<String, Long> cannonReady = new HashMap<>();
 
+    /** Which brain implants the player had when they last died, before the death rules took any out. */
+    public boolean diedWithCorticalStack;
+    public boolean diedWithTransmitter;
+
+    /** Game time until which a body that just came back keeps running without power. */
+    public long emergencyPowerUntil = Long.MIN_VALUE;
 }

@@ -290,6 +290,64 @@ public final class CyberwareGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void heartIsPoweredBeforeBrainImplants(GameTestHelper helper) {
+        withPlayer(helper, player -> {
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            CyberwareManager.install(player, stack(ModItems.INTERNAL_BATTERY.get()));
+            CyberwareManager.install(player, stack(ModItems.THREAT_MATRIX.get()));
+            CyberwareManager.install(player, stack(ModItems.CRANIAL_BROADCASTER.get()));
+            CyberwareManager.install(player, stack(ModItems.CYBERHEART.get()), true);
+            // Enough for the heart and the threat matrix, not for everything.
+            CyberwareManager.data(player).setStoredEnergy(10);
+            CyberwareManager.tickSecond(player);
+
+            CyberwareData data = CyberwareManager.data(player);
+            helper.assertTrue(player.isAlive(), "the heart gets power before the brain implants");
+            helper.assertTrue(data.hasWorkingEssential(Essential.HEART), "heart powered");
+            helper.assertValueEqual(data.countActive(ModItems.CRANIAL_BROADCASTER.get()), 0, "broadcaster left without power");
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void respawnGivesEmergencyPower(GameTestHelper helper) {
+        withPlayer(helper, player -> {
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            CyberwareManager.install(player, stack(ModItems.CYBERHEART.get()), true);
+            CyberwareManager.startEmergencyPower(player);
+            CyberwareManager.tickSecond(player);
+            helper.assertTrue(player.isAlive(), "an unpowered heart doesn't kill right after respawning");
+
+            com.benjaamonti.ripperdoc.implant.Implants.state(player).emergencyPowerUntil = helper.getLevel().getGameTime();
+            CyberwareManager.tickSecond(player);
+            helper.assertTrue(player.isDeadOrDying(), "once the emergency power runs out, it does");
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void corticalStackDoesNotDuplicateExperience(GameTestHelper helper) {
+        RipperdocConfig.DeathMode before = RipperdocConfig.DEATH_MODE.get();
+        RipperdocConfig.DEATH_MODE.set(RipperdocConfig.DeathMode.DROP);
+        try {
+            withPlayer(helper, player -> {
+                CyberwareManager.install(player, stack(ModItems.CORTICAL_STACK.get()));
+                player.giveExperienceLevels(5);
+                player.die(player.damageSources().generic());
+
+                var area = player.getBoundingBox().inflate(4);
+                var orbs = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, area);
+                var capsules = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area,
+                        item -> item.getItem().is(ModItems.EXPERIENCE_CAPSULE.get()));
+                helper.assertValueEqual(capsules.size(), 1, "the stack drops a capsule");
+                helper.assertValueEqual(orbs.size(), 0, "no loose experience on top of the capsule");
+                helper.assertValueEqual(CyberwareManager.data(player).countInstalled(ModItems.CORTICAL_STACK.get()), 0,
+                        "the stack itself dropped");
+            });
+        } finally {
+            RipperdocConfig.DEATH_MODE.set(before);
+        }
+    }
+
+    @GameTest(template = "empty")
     public static void defibrillatorSavesOnce(GameTestHelper helper) {
         withPlayer(helper, player -> {
             player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);

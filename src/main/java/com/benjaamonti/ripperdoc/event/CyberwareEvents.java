@@ -34,7 +34,11 @@ public final class CyberwareEvents {
 
     @SubscribeEvent
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) CyberwareManager.refresh(player);
+        if (event.getEntity() instanceof ServerPlayer player) {
+            CyberwareManager.refresh(player);
+            // Leaving the End also counts as a respawn, but it isn't a death.
+            if (!event.isEndConquered()) CyberwareManager.startEmergencyPower(player);
+        }
     }
 
     @SubscribeEvent

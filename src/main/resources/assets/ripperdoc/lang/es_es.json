@@ -694,5 +694,6 @@
   "ripperdoc.cyberpsycho.arrives": "Un ciberpsicópata vino por el cromo de la clínica",
   "ripperdoc.quality.military_grade": "Grado militar: cuesta menos humanidad y se gasta la mitad",
   "ripperdoc.quality.military_grade.name": "%s de grado militar",
-  "ripperdoc.configuration.cyberpsychoAfterSales": "Ciberpsicópata cada tantas ventas"
+  "ripperdoc.configuration.cyberpsychoAfterSales": "Ciberpsicópata cada tantas ventas",
+  "ripperdoc.emergency_power": "Energía de emergencia: tu cuerpo aguanta %s segundos. Consigue energía antes de que se acabe."
 }

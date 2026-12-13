@@ -35,32 +35,39 @@ public final class BrainEffects {
 
     // ---- Keeping experience through death ----
 
-    @SubscribeEvent
-    public static void onExperienceDrop(LivingExperienceDropEvent event) {
-        if (event.getEntity() instanceof Player player
-                && (Implants.isInstalled(player, ModItems.CORTICAL_STACK) || Implants.isInstalled(player, ModItems.CONSCIOUSNESS_TRANSMITTER))) {
-            event.setDroppedExperience(0);
-        }
-    }
-
-    /** The cortical stack drops a capsule holding every experience point. */
+    /**
+     * Remembers which brain implants the player died with. The death rules may take the implants out
+     * right after this, before the experience drops and the player respawns.
+     */
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void onDeath(LivingDeathEvent event) {
         if (event.isCanceled() || !(event.getEntity() instanceof ServerPlayer player)) return;
-        if (!Implants.isInstalled(player, ModItems.CORTICAL_STACK) || keepsInventory(player)) return;
-        if (player.totalExperience <= 0) return;
+        ImplantState state = Implants.state(player);
+        state.diedWithCorticalStack = Implants.isInstalled(player, ModItems.CORTICAL_STACK);
+        state.diedWithTransmitter = Implants.isInstalled(player, ModItems.CONSCIOUSNESS_TRANSMITTER);
 
+        // The cortical stack drops a capsule holding every experience point.
+        if (!state.diedWithCorticalStack || keepsInventory(player) || player.totalExperience <= 0) return;
         ItemStack capsule = ExperienceCapsuleItem.withExperience(new ItemStack(ModItems.EXPERIENCE_CAPSULE.get()), player.totalExperience);
         ItemEntity entity = new ItemEntity(player.level(), player.getX(), player.getY() + 0.5, player.getZ(), capsule);
         entity.setDefaultPickUpDelay();
         player.level().addFreshEntity(entity);
     }
 
+    /** With either implant, the experience isn't spilled as orbs. */
+    @SubscribeEvent
+    public static void onExperienceDrop(LivingExperienceDropEvent event) {
+        if (event.getEntity() instanceof Player player) {
+            ImplantState state = Implants.state(player);
+            if (state.diedWithCorticalStack || state.diedWithTransmitter) event.setDroppedExperience(0);
+        }
+    }
+
     /** The consciousness transmitter brings back part of the experience on respawn. */
     @SubscribeEvent
     public static void onClone(PlayerEvent.Clone event) {
         Player original = event.getOriginal();
-        if (!event.isWasDeath() || !Implants.isInstalled(original, ModItems.CONSCIOUSNESS_TRANSMITTER) || keepsInventory(original)) return;
+        if (!event.isWasDeath() || !Implants.state(original).diedWithTransmitter || keepsInventory(original)) return;
         int restored = (int) (0.9 * Math.min(100, original.experienceLevel * 7));
         event.getEntity().giveExperiencePoints(restored);
     }

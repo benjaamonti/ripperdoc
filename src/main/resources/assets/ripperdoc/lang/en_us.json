@@ -694,5 +694,6 @@
   "ripperdoc.cyberpsycho.arrives": "A cyberpsycho has come for the clinic's chrome",
   "ripperdoc.quality.military_grade": "Military-grade: costs less humanity and wears half as fast",
   "ripperdoc.quality.military_grade.name": "Military-grade %s",
-  "ripperdoc.configuration.cyberpsychoAfterSales": "Cyberpsycho after this many sales"
+  "ripperdoc.configuration.cyberpsychoAfterSales": "Cyberpsycho after this many sales",
+  "ripperdoc.emergency_power": "Emergency power: your body keeps running for %s seconds. Find energy before it runs out."
 }

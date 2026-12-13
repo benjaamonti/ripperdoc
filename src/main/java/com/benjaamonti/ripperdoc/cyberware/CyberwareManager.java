@@ -2,6 +2,7 @@ package com.benjaamonti.ripperdoc.cyberware;
 
 import com.benjaamonti.ripperdoc.Ripperdoc;
 import com.benjaamonti.ripperdoc.RipperdocConfig;
+import com.benjaamonti.ripperdoc.implant.Implants;
 import com.benjaamonti.ripperdoc.registry.ModAttachments;
 import com.benjaamonti.ripperdoc.registry.ModDataComponents;
 import com.benjaamonti.ripperdoc.registry.ModDamageTypes;
@@ -14,6 +15,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -41,6 +43,9 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class CyberwareManager {
     private CyberwareManager() {}
+
+    /** Seconds of {@link #startEmergencyPower emergency power} after respawning. */
+    public static final int EMERGENCY_POWER_SECONDS = 60;
 
     public enum InstallResult {
         SUCCESS,
@@ -424,7 +429,8 @@ public final class CyberwareManager {
             return;
         }
 
-        if (!data.hasWorkingEssential(Essential.HEART)) {
+        boolean emergencyPower = onEmergencyPower(player);
+        if (!data.hasWorkingEssential(Essential.HEART) && !emergencyPower) {
             // A cyberheart without power stops pumping, and that's the end of it.
             kill(player, ModDamageTypes.HEARTLESS);
             return;
@@ -436,9 +442,27 @@ public final class CyberwareManager {
         if (!data.hasWorkingEssential(Essential.EYES)) {
             player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0, true, false));
         }
-        if (!data.hasWorkingEssential(Essential.LUNGS) && !player.canBreatheUnderwater()) {
+        if (!data.hasWorkingEssential(Essential.LUNGS) && !emergencyPower && !player.canBreatheUnderwater()) {
             player.hurt(player.damageSources().drown(), 2.0f);
         }
+    }
+
+    /**
+     * Gives a body that just came back a minute of emergency power: an unpowered heart or lungs
+     * don't hurt it yet. Without it, a player who died with an empty battery and nothing to charge it
+     * (a solarskin at night) would respawn and die again every second.
+     */
+    public static void startEmergencyPower(ServerPlayer player) {
+        Implants.state(player).emergencyPowerUntil = player.level().getGameTime() + EMERGENCY_POWER_SECONDS * 20L;
+        CyberwareData data = ensureInitialized(player);
+        if (!data.hasWorkingEssential(Essential.HEART) || !data.hasWorkingEssential(Essential.LUNGS)) {
+            player.displayClientMessage(Component.translatable("ripperdoc.emergency_power", EMERGENCY_POWER_SECONDS)
+                    .withStyle(ChatFormatting.RED), false);
+        }
+    }
+
+    public static boolean onEmergencyPower(ServerPlayer player) {
+        return player.level().getGameTime() < Implants.state(player).emergencyPowerUntil;
     }
 
     private static void kill(ServerPlayer player, ResourceKey<DamageType> type) {
@@ -453,9 +477,6 @@ public final class CyberwareManager {
         Essential arm = mainHand == rightHanded ? Essential.RIGHT_ARM : Essential.LEFT_ARM;
         return data.hasWorkingEssential(arm);
     }
-
-    // ---- Cyberpsychosis ----
-
 
     // ---- Helpers ----
 

@@ -124,10 +124,6 @@ public class ImplantItem extends Item {
         return mounted;
     }
 
-    public ImplantStats stats(ItemStack stack) {
-        return new ImplantStats(humanityCost(stack), energyUse, energyProduction, energyCapacity);
-    }
-
     /**
      * Stats right now. Implants switched off use no energy and make none,
      * and generators with a producer make whatever it says.
@@ -136,7 +132,13 @@ public class ImplantItem extends Item {
         int humanity = humanityCost(stack, copy);
         if (!isEnabled(stack)) return new ImplantStats(humanity, 0, 0, energyCapacity);
         int production = producer == null ? energyProduction : Math.max(0, producer.produce(player, stack));
-        return new ImplantStats(humanity, energyUse, production, energyCapacity);
+        return new ImplantStats(humanity, energyUse, production, energyCapacity, powerPriority());
+    }
+
+    /** How soon this implant gets energy when there isn't enough for everything. */
+    public int powerPriority() {
+        if (essential == Essential.HEART) return ImplantStats.VITAL;
+        return essential != null ? ImplantStats.ESSENTIAL : ImplantStats.NORMAL;
     }
 
     public void tickSecond(ServerPlayer player, ItemStack stack, boolean powered) {
