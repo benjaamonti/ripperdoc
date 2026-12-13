@@ -52,5 +52,13 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<Integer>> ARM_CANNON_SELECTED = COMPONENTS.registerComponentType(
             "arm_cannon_selected", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    /** RAM left in a cyberdeck. Missing means full. */
+    public static final Supplier<DataComponentType<Integer>> RAM = COMPONENTS.registerComponentType(
+            "ram", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** Seconds an installed implant stays shut down by a quickhack. Missing means it works. */
+    public static final Supplier<DataComponentType<Integer>> JAMMED = COMPONENTS.registerComponentType(
+            "jammed", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
     private ModDataComponents() {}
 }

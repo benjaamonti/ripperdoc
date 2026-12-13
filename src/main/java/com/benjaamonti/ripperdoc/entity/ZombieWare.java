@@ -25,7 +25,8 @@ public final class ZombieWare {
         w(UNCOMMON, "cybereyes", "low_light_vision", "liquid_refraction_calibrator", "hudjack", "targeting_overlay", "distance_enhancer");
         w(VERY_COMMON, "hudlens");
         w(RARE, "cortical_stack");
-        w(UNCOMMON, "ender_jammer", "consciousness_transmitter", "threat_matrix", "cranial_broadcaster");
+        w(UNCOMMON, "ender_jammer", "consciousness_transmitter", "threat_matrix", "cranial_broadcaster", "firewall");
+        w(RARE, "military_ice");
         w(COMMON, "neural_contextualizer", "cyberheart", "internal_defibrillator", "hyperoxygenation_boost", "metabolic_generator");
         w(RARE, "ultradense_capacitor");
         w(UNCOMMON, "platelet_dispatcher", "stem_cell_synthesizer", "compressed_oxygen", "liver_filter", "adrenaline_pump");

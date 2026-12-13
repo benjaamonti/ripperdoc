@@ -151,7 +151,13 @@ public class ImplantItem extends Item {
 
     /** False if the player switched the implant off. Implants that can't be switched off are always on. */
     public static boolean isEnabled(ItemStack stack) {
-        return !Boolean.FALSE.equals(stack.get(ModDataComponents.ENABLED.get())) && !Wear.isBroken(stack);
+        return !Boolean.FALSE.equals(stack.get(ModDataComponents.ENABLED.get())) && !Wear.isBroken(stack)
+                && !isJammed(stack);
+    }
+
+    /** True while a quickhack keeps the implant shut down. */
+    public static boolean isJammed(ItemStack stack) {
+        return stack.getOrDefault(ModDataComponents.JAMMED.get(), 0) > 0;
     }
 
     public static void setEnabled(ItemStack stack, boolean enabled) {

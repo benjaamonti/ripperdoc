@@ -41,7 +41,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
  * give it their stat bonuses, and it may drop one of them, scavenged, when it dies. Brutes are
  * bigger and tougher and carry more.
  */
-public class CyberZombie extends Zombie {
+public class CyberZombie extends Zombie implements com.benjaamonti.ripperdoc.netrun.Chromed {
     private static final EntityDataAccessor<Boolean> BRUTE = SynchedEntityData.defineId(CyberZombie.class, EntityDataSerializers.BOOLEAN);
 
     private List<ItemStack> implants = new ArrayList<>();
@@ -68,6 +68,7 @@ public class CyberZombie extends Zombie {
         setBaby(false);
     }
 
+    @Override
     public List<ItemStack> implants() {
         return implants;
     }

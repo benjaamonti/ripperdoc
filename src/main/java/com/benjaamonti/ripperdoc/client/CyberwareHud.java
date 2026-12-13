@@ -3,6 +3,7 @@ package com.benjaamonti.ripperdoc.client;
 import com.benjaamonti.ripperdoc.cannon.ArmCannon;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareData;
 import com.benjaamonti.ripperdoc.implant.Implants;
+import com.benjaamonti.ripperdoc.netrun.Netrunning;
 import com.benjaamonti.ripperdoc.registry.ModAttachments;
 import com.benjaamonti.ripperdoc.registry.ModItems;
 import net.minecraft.client.DeltaTracker;
@@ -27,6 +28,7 @@ public final class CyberwareHud {
     private static final int LOW_ENERGY_COLOR = 0xFFE04040;
     private static final int BAR_BACKGROUND = 0xA0101418;
     private static final int CANNON_COLOR = 0xFFE0A040;
+    private static final int RAM_COLOR = 0xFF60E0A0;
 
     private CyberwareHud() {}
 
@@ -39,6 +41,7 @@ public final class CyberwareHud {
         if (!data.isInitialized() || data.hasNoCyberware()) return;
 
         Font font = mc.font;
+        NetrunClient.renderHud(graphics, font);
         int x = 6;
         int y = graphics.guiHeight() - 34;
 
@@ -56,6 +59,12 @@ public final class CyberwareHud {
                     ? Component.translatable("ripperdoc.hud.arm_cannon.empty")
                     : Component.translatable("ripperdoc.hud.arm_cannon", ammo.getHoverName(), ammo.getCount());
             graphics.drawString(font, line, x, ny, CANNON_COLOR, true);
+            ny -= 10;
+        }
+        ItemStack deck = Netrunning.deck(player);
+        if (!deck.isEmpty()) {
+            graphics.drawString(font, Component.translatable("ripperdoc.hud.ram", Netrunning.ram(deck), Netrunning.maxRam()),
+                    x, ny, RAM_COLOR, true);
             ny -= 10;
         }
 

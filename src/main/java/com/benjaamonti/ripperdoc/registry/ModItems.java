@@ -39,6 +39,9 @@ public final class ModItems {
     private static final ResourceLocation CYBERHEART_ID = Ripperdoc.id("cyberheart");
     private static final ResourceLocation CORTICAL_STACK_ID = Ripperdoc.id("cortical_stack");
     private static final ResourceLocation CONSCIOUSNESS_TRANSMITTER_ID = Ripperdoc.id("consciousness_transmitter");
+    private static final ResourceLocation FIREWALL_ID = Ripperdoc.id("firewall");
+    private static final ResourceLocation MILITARY_ICE_ID = Ripperdoc.id("military_ice");
+    private static final ResourceLocation BLACK_ICE_ID = Ripperdoc.id("black_ice");
     private static final ResourceLocation INTERNAL_BATTERY_ID = Ripperdoc.id("internal_battery");
     private static final ResourceLocation ULTRADENSE_CAPACITOR_ID = Ripperdoc.id("ultradense_capacitor");
     private static final ResourceLocation BONELACING_ID = Ripperdoc.id("bonelacing");
@@ -176,6 +179,31 @@ public final class ModItems {
     public static final DeferredItem<ImplantItem> CRANIAL_BROADCASTER = implant("cranial_broadcaster", BodySlot.BRAIN, b -> b
             .humanity(2)
             .energyUse(2));
+
+    // Netrunning: the cyberdeck casts quickhacks, ICE defends against them. One ICE at a time.
+
+    public static final DeferredItem<ImplantItem> CYBERDECK = implant("cyberdeck", BodySlot.BRAIN, b -> b
+            .humanity(6)
+            .energyUse(2)
+            .onSecond(com.benjaamonti.ripperdoc.netrun.Netrunning::regenerateRam));
+
+    public static final DeferredItem<ImplantItem> FIREWALL = implant("firewall", BodySlot.BRAIN, b -> b
+            .humanity(2)
+            .energyUse(1)
+            .incompatibleWith(MILITARY_ICE_ID)
+            .incompatibleWith(BLACK_ICE_ID));
+
+    public static final DeferredItem<ImplantItem> MILITARY_ICE = implant("military_ice", BodySlot.BRAIN, b -> b
+            .humanity(4)
+            .energyUse(2)
+            .incompatibleWith(FIREWALL_ID)
+            .incompatibleWith(BLACK_ICE_ID));
+
+    public static final DeferredItem<ImplantItem> BLACK_ICE = implant("black_ice", BodySlot.BRAIN, b -> b
+            .humanity(7)
+            .energyUse(3)
+            .incompatibleWith(FIREWALL_ID)
+            .incompatibleWith(MILITARY_ICE_ID));
 
     // ---- Heart ----
 
