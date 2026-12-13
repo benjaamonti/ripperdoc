@@ -66,6 +66,17 @@ any other content mod.
   Black ICE burns the hacker. A player being hacked sees the upload coming and can
   press **H** to trace it: with a cyberdeck or ICE the hacker is marked, and with a
   cyberdeck the upload is cut off.
+- **Cyberlimb tiers.** Cyberarms and cyberlegs come in copper (cheap, no bonuses,
+  the most humanity), iron (the standard limb) and titanium (premium: the strongest
+  arms and fastest legs, an armor point each and the lowest humanity cost, finished
+  in gold). Every hand and foot upgrade fits any tier.
+- **Bone frames.** The **Linear Frame** is a powered exoskeleton laced through the
+  bones: more health, knockback resistance and digging speed, but slower, and dead
+  weight without power. The **Flexible Titanium Skeleton** folds up: sneak against a
+  gap one block high to crawl into it, and you stand back up once there's room; it
+  also takes a third of the fall damage. Either one can carry a **Titanium Skull**,
+  which stops you hurting yourself flying into walls and halves damage from falling
+  blocks. The frame and the flexible skeleton can't be installed together.
 - **Titanium.** The premium metal. Titanium ore generates in the Overworld from
   y 32 down to bedrock, most of it around y -16, so you'll find it in deepslate more
   often than in stone. It needs an iron pickaxe and drops raw titanium (more with
@@ -135,7 +146,8 @@ Ripperdoc exists thanks to the mods that came before it:
     InventedReality, Filarin, mrNeon777 (Russian), OrzMirror (Chinese)
 
   The arm cannon's ammunition, speeds and reload times are adapted from its arm cannon,
-  and the breach puzzle's code-matrix generator from its breach protocol.
+  the breach puzzle's code-matrix generator from its breach protocol, and the plated
+  cyberlimbs, the Linear Frame and the Titanium Skull from its implants of the same name.
 - **[Yori3o's Grappling Hooks](https://github.com/yori3o/Yori3osGrapplingHooks)** by **yori3o**.
   The monowire's swinging, reeling and jump-off are adapted from its hook physics.
 

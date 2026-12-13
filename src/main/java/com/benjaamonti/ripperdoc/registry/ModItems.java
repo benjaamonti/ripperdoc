@@ -4,6 +4,7 @@ import com.benjaamonti.ripperdoc.Ripperdoc;
 import com.benjaamonti.ripperdoc.cyberware.BodySlot;
 import com.benjaamonti.ripperdoc.cyberware.Essential;
 import com.benjaamonti.ripperdoc.cyberware.ImplantItem;
+import com.benjaamonti.ripperdoc.cyberware.LimbTier;
 import com.benjaamonti.ripperdoc.fabrication.BlueprintItem;
 import com.benjaamonti.ripperdoc.fabrication.Components;
 import com.benjaamonti.ripperdoc.implant.ImplantTickers;
@@ -47,10 +48,10 @@ public final class ModItems {
     private static final ResourceLocation BONELACING_ID = Ripperdoc.id("bonelacing");
     private static final ResourceLocation CITRATE_ENHANCEMENT_ID = Ripperdoc.id("citrate_enhancement");
     private static final ResourceLocation MARROW_BATTERY_ID = Ripperdoc.id("marrow_battery");
-    private static final ResourceLocation CYBERARM_LEFT_ID = Ripperdoc.id("cyberarm_left");
-    private static final ResourceLocation CYBERARM_RIGHT_ID = Ripperdoc.id("cyberarm_right");
-    private static final ResourceLocation CYBERLEG_LEFT_ID = Ripperdoc.id("cyberleg_left");
-    private static final ResourceLocation CYBERLEG_RIGHT_ID = Ripperdoc.id("cyberleg_right");
+    private static final ResourceLocation[] CYBERARM_IDS = limbIds("cyberarm");
+    private static final ResourceLocation[] CYBERLEG_IDS = limbIds("cyberleg");
+    private static final ResourceLocation LINEAR_FRAME_ID = Ripperdoc.id("linear_frame");
+    private static final ResourceLocation FLEXIBLE_SKELETON_ID = Ripperdoc.id("flexible_titanium_skeleton");
     private static final ResourceLocation FINE_MANIPULATORS_ID = Ripperdoc.id("fine_manipulators");
     private static final ResourceLocation RETRACTABLE_CLAWS_ID = Ripperdoc.id("retractable_claws");
     private static final ResourceLocation REINFORCED_FIST_ID = Ripperdoc.id("reinforced_fist");
@@ -324,7 +325,8 @@ public final class ModItems {
     public static final DeferredItem<ImplantItem> CITRATE_ENHANCEMENT = implant("citrate_enhancement", BodySlot.BONE, b -> b
             .humanity(5)
             .incompatibleWith(BONELACING_ID)
-            .incompatibleWith(MARROW_BATTERY_ID));
+            .incompatibleWith(MARROW_BATTERY_ID)
+            .incompatibleWith(FLEXIBLE_SKELETON_ID));
 
     public static final DeferredItem<ImplantItem> MARROW_BATTERY = implant("marrow_battery", BodySlot.BONE, b -> b
             .humanityTotals(2, 3, 4, 5)
@@ -332,56 +334,93 @@ public final class ModItems {
             .incompatibleWith(BONELACING_ID)
             .incompatibleWith(CITRATE_ENHANCEMENT_ID));
 
+    /**
+     * A powered exoskeleton laced along the bones: more health, steady footing and a stronger grip,
+     * but heavy. Without power it drags you down. Adapted from Cybernetics' linear frame.
+     */
+    public static final DeferredItem<ImplantItem> LINEAR_FRAME = implant("linear_frame", BodySlot.BONE, b -> b
+            .humanity(15)
+            .energyUse(10)
+            .attribute(Attributes.MAX_HEALTH, 8.0, Operation.ADD_VALUE)
+            .attribute(Attributes.KNOCKBACK_RESISTANCE, 0.6, Operation.ADD_VALUE)
+            .attribute(Attributes.BLOCK_BREAK_SPEED, 0.5, Operation.ADD_MULTIPLIED_BASE)
+            .attribute(Attributes.MOVEMENT_SPEED, -0.15, Operation.ADD_MULTIPLIED_BASE)
+            .onSecond(ImplantTickers::linearFrame)
+            .incompatibleWith(FLEXIBLE_SKELETON_ID));
+
+    /**
+     * A jointed titanium skeleton that folds to squeeze through gaps one block high (sneak into one to
+     * crawl) and flexes like citrate-treated bone, taking a third of the fall damage.
+     */
+    public static final DeferredItem<ImplantItem> FLEXIBLE_TITANIUM_SKELETON = implant("flexible_titanium_skeleton", BodySlot.BONE, b -> b
+            .humanity(12)
+            .incompatibleWith(LINEAR_FRAME_ID)
+            .incompatibleWith(CITRATE_ENHANCEMENT_ID));
+
+    /** A titanium skull: crashing into walls with an elytra does nothing, falling blocks hurt half as much. */
+    public static final DeferredItem<ImplantItem> TITANIUM_SKULL = implant("titanium_skull", BodySlot.BONE, b -> b
+            .humanity(10)
+            .attribute(Attributes.ARMOR, 2.0, Operation.ADD_VALUE)
+            .requiresAnyOf(LINEAR_FRAME_ID, FLEXIBLE_SKELETON_ID));
+
     // ---- Arms and hands ----
 
-    public static final DeferredItem<ImplantItem> CYBERARM_LEFT = cyberlimb("cyberarm_left", BodySlot.ARM, Essential.LEFT_ARM);
-    public static final DeferredItem<ImplantItem> CYBERARM_RIGHT = cyberlimb("cyberarm_right", BodySlot.ARM, Essential.RIGHT_ARM);
+    public static final DeferredItem<ImplantItem> CYBERARM_LEFT = cyberlimb("cyberarm_left", BodySlot.ARM, Essential.LEFT_ARM, LimbTier.IRON);
+    public static final DeferredItem<ImplantItem> CYBERARM_RIGHT = cyberlimb("cyberarm_right", BodySlot.ARM, Essential.RIGHT_ARM, LimbTier.IRON);
+    public static final DeferredItem<ImplantItem> COPPER_CYBERARM_LEFT = cyberlimb("copper_cyberarm_left", BodySlot.ARM, Essential.LEFT_ARM, LimbTier.COPPER);
+    public static final DeferredItem<ImplantItem> COPPER_CYBERARM_RIGHT = cyberlimb("copper_cyberarm_right", BodySlot.ARM, Essential.RIGHT_ARM, LimbTier.COPPER);
+    public static final DeferredItem<ImplantItem> TITANIUM_CYBERARM_LEFT = cyberlimb("titanium_cyberarm_left", BodySlot.ARM, Essential.LEFT_ARM, LimbTier.TITANIUM);
+    public static final DeferredItem<ImplantItem> TITANIUM_CYBERARM_RIGHT = cyberlimb("titanium_cyberarm_right", BodySlot.ARM, Essential.RIGHT_ARM, LimbTier.TITANIUM);
 
     public static final DeferredItem<ImplantItem> QUICKDRAW_FLYWHEELS = implant("quickdraw_flywheels", BodySlot.ARM, b -> b
             .humanity(3)
-            .requiresAnyOf(CYBERARM_LEFT_ID, CYBERARM_RIGHT_ID));
+            .requiresAnyOf(CYBERARM_IDS));
 
     public static final DeferredItem<ImplantItem> FINE_MANIPULATORS = implant("fine_manipulators", BodySlot.HAND, b -> b
             .humanity(2)
-            .requiresAnyOf(CYBERARM_LEFT_ID, CYBERARM_RIGHT_ID)
+            .requiresAnyOf(CYBERARM_IDS)
             .incompatibleWith(RETRACTABLE_CLAWS_ID)
             .incompatibleWith(REINFORCED_FIST_ID));
 
     public static final DeferredItem<ImplantItem> RETRACTABLE_CLAWS = implant("retractable_claws", BodySlot.HAND, b -> b
             .humanity(2)
             .toggleable()
-            .requiresAnyOf(CYBERARM_LEFT_ID, CYBERARM_RIGHT_ID)
+            .requiresAnyOf(CYBERARM_IDS)
             .incompatibleWith(FINE_MANIPULATORS_ID)
             .incompatibleWith(REINFORCED_FIST_ID));
 
     /** A monofilament line fired from the wrist: swing, reel in and jump off. */
     public static final DeferredItem<ImplantItem> MONOWIRE = implant("monowire", BodySlot.HAND, b -> b
             .humanity(4)
-            .requiresAnyOf(CYBERARM_LEFT_ID, CYBERARM_RIGHT_ID));
+            .requiresAnyOf(CYBERARM_IDS));
 
     /** A cannon built into a cyberarm that fires nuggets, arrows, charges, rockets and TNT from its magazine. */
     public static final DeferredItem<ImplantItem> ARM_CANNON = implant("arm_cannon", BodySlot.ARM, b -> b
             .humanity(7)
-            .requiresAnyOf(CYBERARM_LEFT_ID, CYBERARM_RIGHT_ID));
+            .requiresAnyOf(CYBERARM_IDS));
 
     public static final DeferredItem<ImplantItem> REINFORCED_FIST = implant("reinforced_fist", BodySlot.HAND, b -> b
             .humanity(1)
-            .requiresAnyOf(CYBERARM_LEFT_ID, CYBERARM_RIGHT_ID)
+            .requiresAnyOf(CYBERARM_IDS)
             .incompatibleWith(FINE_MANIPULATORS_ID)
             .incompatibleWith(RETRACTABLE_CLAWS_ID));
 
     // ---- Legs and feet ----
 
-    public static final DeferredItem<ImplantItem> CYBERLEG_LEFT = cyberlimb("cyberleg_left", BodySlot.LEG, Essential.LEFT_LEG);
-    public static final DeferredItem<ImplantItem> CYBERLEG_RIGHT = cyberlimb("cyberleg_right", BodySlot.LEG, Essential.RIGHT_LEG);
+    public static final DeferredItem<ImplantItem> CYBERLEG_LEFT = cyberlimb("cyberleg_left", BodySlot.LEG, Essential.LEFT_LEG, LimbTier.IRON);
+    public static final DeferredItem<ImplantItem> CYBERLEG_RIGHT = cyberlimb("cyberleg_right", BodySlot.LEG, Essential.RIGHT_LEG, LimbTier.IRON);
+    public static final DeferredItem<ImplantItem> COPPER_CYBERLEG_LEFT = cyberlimb("copper_cyberleg_left", BodySlot.LEG, Essential.LEFT_LEG, LimbTier.COPPER);
+    public static final DeferredItem<ImplantItem> COPPER_CYBERLEG_RIGHT = cyberlimb("copper_cyberleg_right", BodySlot.LEG, Essential.RIGHT_LEG, LimbTier.COPPER);
+    public static final DeferredItem<ImplantItem> TITANIUM_CYBERLEG_LEFT = cyberlimb("titanium_cyberleg_left", BodySlot.LEG, Essential.LEFT_LEG, LimbTier.TITANIUM);
+    public static final DeferredItem<ImplantItem> TITANIUM_CYBERLEG_RIGHT = cyberlimb("titanium_cyberleg_right", BodySlot.LEG, Essential.RIGHT_LEG, LimbTier.TITANIUM);
 
     public static final DeferredItem<ImplantItem> LINEAR_ACTUATORS = implant("linear_actuators", BodySlot.LEG, b -> b
             .humanity(3)
-            .requiresAnyOf(CYBERLEG_LEFT_ID, CYBERLEG_RIGHT_ID));
+            .requiresAnyOf(CYBERLEG_IDS));
 
     public static final DeferredItem<ImplantItem> FALL_BRACERS = implant("fall_bracers", BodySlot.LEG, b -> b
             .humanity(2)
-            .requiresAnyOf(CYBERLEG_LEFT_ID, CYBERLEG_RIGHT_ID));
+            .requiresAnyOf(CYBERLEG_IDS));
 
     public static final DeferredItem<ImplantItem> IMPLANTED_SPURS = implant("implanted_spurs", BodySlot.FOOT, b -> b
             .humanity(1));
@@ -389,7 +428,7 @@ public final class ModItems {
     public static final DeferredItem<ImplantItem> AQUATIC_PROPULSION = implant("aquatic_propulsion", BodySlot.FOOT, b -> b
             .humanity(2)
             .energyUse(1)
-            .requiresAnyOf(CYBERLEG_LEFT_ID, CYBERLEG_RIGHT_ID));
+            .requiresAnyOf(CYBERLEG_IDS));
 
     /** Walk straight up full blocks. */
     public static final DeferredItem<ImplantItem> DEPLOYABLE_WHEELS = implant("deployable_wheels", BodySlot.FOOT, b -> b
@@ -404,11 +443,30 @@ public final class ModItems {
         return ITEMS.register(name, () -> setup.apply(ImplantItem.builder(slot)).build(implantProperties()));
     }
 
-    private static DeferredItem<ImplantItem> cyberlimb(String name, BodySlot slot, Essential side) {
-        return implant(name, slot, b -> b
-                .essential(side)
-                .humanity(25)
-                .energyUse(10));
+    /**
+     * A cyberarm or cyberleg. Copper ones are cheap and crude, iron ones the standard, titanium ones
+     * stronger, faster and kinder to the body.
+     */
+    private static DeferredItem<ImplantItem> cyberlimb(String name, BodySlot slot, Essential side, LimbTier tier) {
+        return implant(name, slot, b -> {
+            b.essential(side).humanity(tier.humanity()).energyUse(tier.energyUse());
+            if (slot == BodySlot.ARM) {
+                if (tier.attackDamage() > 0) b.attribute(Attributes.ATTACK_DAMAGE, tier.attackDamage(), Operation.ADD_VALUE);
+                if (tier.miningSpeed() > 0) b.attribute(Attributes.BLOCK_BREAK_SPEED, tier.miningSpeed(), Operation.ADD_MULTIPLIED_BASE);
+            } else {
+                if (tier.speed() > 0) b.attribute(Attributes.MOVEMENT_SPEED, tier.speed(), Operation.ADD_MULTIPLIED_BASE);
+                if (tier.jump() > 0) b.attribute(Attributes.JUMP_STRENGTH, tier.jump(), Operation.ADD_VALUE);
+            }
+            if (tier.armor() > 0) b.attribute(Attributes.ARMOR, tier.armor(), Operation.ADD_VALUE);
+            return b;
+        });
+    }
+
+    private static ResourceLocation[] limbIds(String limb) {
+        return new ResourceLocation[] {
+                Ripperdoc.id(limb + "_left"), Ripperdoc.id(limb + "_right"),
+                Ripperdoc.id("copper_" + limb + "_left"), Ripperdoc.id("copper_" + limb + "_right"),
+                Ripperdoc.id("titanium_" + limb + "_left"), Ripperdoc.id("titanium_" + limb + "_right")};
     }
 
     private static Item.Properties implantProperties() {

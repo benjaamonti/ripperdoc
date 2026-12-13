@@ -1,0 +1,28 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:flexible_titanium_skeleton"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:titanium_ingot",
+      "count": 8
+    },
+    {
+      "id": "ripperdoc:titanium_mesh",
+      "count": 2
+    },
+    {
+      "id": "ripperdoc:fullerene_microstructures",
+      "count": 2
+    },
+    {
+      "id": "ripperdoc:synthetic_nerves",
+      "count": 1
+    },
+    {
+      "id": "minecraft:gold_ingot",
+      "count": 2
+    }
+  ]
+}

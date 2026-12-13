@@ -1,9 +1,6 @@
 package com.benjaamonti.ripperdoc.client;
 
 import com.benjaamonti.ripperdoc.Ripperdoc;
-import com.benjaamonti.ripperdoc.cyberware.CyberwareData;
-import com.benjaamonti.ripperdoc.cyberware.CyberwareManager;
-import com.benjaamonti.ripperdoc.registry.ModItems;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.EnumMap;
 import java.util.Map;
@@ -22,6 +19,11 @@ import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.resources.ResourceLocation;
+import com.benjaamonti.ripperdoc.cyberware.Essential;
+import com.benjaamonti.ripperdoc.cyberware.ImplantItem;
+import com.benjaamonti.ripperdoc.cyberware.LimbTier;
+import com.benjaamonti.ripperdoc.implant.Implants;
+import javax.annotation.Nullable;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
@@ -35,6 +37,8 @@ import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 @EventBusSubscriber(modid = Ripperdoc.MOD_ID, value = Dist.CLIENT)
 public final class CyberlimbRendering {
     public static final ResourceLocation TEXTURE = Ripperdoc.id("textures/entity/cyberlimbs.png");
+    public static final ResourceLocation COPPER_TEXTURE = Ripperdoc.id("textures/entity/cyberlimbs_copper.png");
+    public static final ResourceLocation TITANIUM_TEXTURE = Ripperdoc.id("textures/entity/cyberlimbs_titanium.png");
     public static final ModelLayerLocation WIDE = new ModelLayerLocation(Ripperdoc.id("cyberlimbs"), "main");
     public static final ModelLayerLocation SLIM = new ModelLayerLocation(Ripperdoc.id("cyberlimbs_slim"), "main");
 
@@ -42,18 +46,31 @@ public final class CyberlimbRendering {
 
     private CyberlimbRendering() {}
 
-    /** Which limbs are metal. */
-    public record Limbs(boolean leftArm, boolean rightArm, boolean leftLeg, boolean rightLeg) {
+    /** Which limbs are metal, and how each one is built (null for flesh). */
+    public record Limbs(@Nullable LimbTier leftArm, @Nullable LimbTier rightArm,
+                        @Nullable LimbTier leftLeg, @Nullable LimbTier rightLeg) {
         public boolean any() {
-            return leftArm || rightArm || leftLeg || rightLeg;
+            return leftArm != null || rightArm != null || leftLeg != null || rightLeg != null;
         }
 
         public static Limbs of(Player player) {
-            CyberwareData data = CyberwareManager.data(player);
-            if (!data.isInitialized()) return new Limbs(false, false, false, false);
-            return new Limbs(data.countInstalled(ModItems.CYBERARM_LEFT.get()) > 0, data.countInstalled(ModItems.CYBERARM_RIGHT.get()) > 0,
-                    data.countInstalled(ModItems.CYBERLEG_LEFT.get()) > 0, data.countInstalled(ModItems.CYBERLEG_RIGHT.get()) > 0);
+            return new Limbs(tier(player, Essential.LEFT_ARM), tier(player, Essential.RIGHT_ARM),
+                    tier(player, Essential.LEFT_LEG), tier(player, Essential.RIGHT_LEG));
         }
+
+        @Nullable
+        private static LimbTier tier(Player player, Essential limb) {
+            ImplantItem implant = Implants.cyberlimb(player, limb, false);
+            return implant == null ? null : LimbTier.of(implant);
+        }
+    }
+
+    public static ResourceLocation texture(LimbTier tier) {
+        return switch (tier) {
+            case COPPER -> COPPER_TEXTURE;
+            case IRON -> TEXTURE;
+            case TITANIUM -> TITANIUM_TEXTURE;
+        };
     }
 
     @EventBusSubscriber(modid = Ripperdoc.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
@@ -86,10 +103,10 @@ public final class CyberlimbRendering {
         Limbs limbs = Limbs.of(event.getEntity());
         if (!limbs.any()) return;
         PlayerModel<AbstractClientPlayer> model = event.getRenderer().getModel();
-        if (limbs.leftArm()) model.leftArm.visible = model.leftSleeve.visible = false;
-        if (limbs.rightArm()) model.rightArm.visible = model.rightSleeve.visible = false;
-        if (limbs.leftLeg()) model.leftLeg.visible = model.leftPants.visible = false;
-        if (limbs.rightLeg()) model.rightLeg.visible = model.rightPants.visible = false;
+        if (limbs.leftArm() != null) model.leftArm.visible = model.leftSleeve.visible = false;
+        if (limbs.rightArm() != null) model.rightArm.visible = model.rightSleeve.visible = false;
+        if (limbs.leftLeg() != null) model.leftLeg.visible = model.leftPants.visible = false;
+        if (limbs.rightLeg() != null) model.rightLeg.visible = model.rightPants.visible = false;
     }
 
     /** The arm seen in first person. */
@@ -98,7 +115,8 @@ public final class CyberlimbRendering {
         AbstractClientPlayer player = event.getPlayer();
         Limbs limbs = Limbs.of(player);
         boolean left = event.getArm() == HumanoidArm.LEFT;
-        if (!(left ? limbs.leftArm() : limbs.rightArm())) return;
+        LimbTier tier = left ? limbs.leftArm() : limbs.rightArm();
+        if (tier == null) return;
         PlayerModel<AbstractClientPlayer> model = MODELS.get(player.getSkin().model());
         if (model == null) return;
         event.setCanceled(true);
@@ -111,7 +129,7 @@ public final class CyberlimbRendering {
         ModelPart arm = left ? model.leftArm : model.rightArm;
         arm.visible = true;
         arm.xRot = 0f;
-        arm.render(event.getPoseStack(), event.getMultiBufferSource().getBuffer(RenderType.entitySolid(TEXTURE)),
+        arm.render(event.getPoseStack(), event.getMultiBufferSource().getBuffer(RenderType.entitySolid(texture(tier))),
                 event.getPackedLight(), OverlayTexture.NO_OVERLAY);
     }
 
@@ -131,13 +149,17 @@ public final class CyberlimbRendering {
             Limbs limbs = Limbs.of(player);
             if (!limbs.any()) return;
             getParentModel().copyPropertiesTo(model);
-            model.setAllVisible(false);
-            model.leftArm.visible = limbs.leftArm();
-            model.rightArm.visible = limbs.rightArm();
-            model.leftLeg.visible = limbs.leftLeg();
-            model.rightLeg.visible = limbs.rightLeg();
-            model.renderToBuffer(poseStack, buffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), light,
-                    LivingEntityRenderer.getOverlayCoords(player, 0f));
+            int overlay = LivingEntityRenderer.getOverlayCoords(player, 0f);
+            // One pass per build, so each limb gets its own finish.
+            for (LimbTier tier : LimbTier.values()) {
+                model.setAllVisible(false);
+                model.leftArm.visible = limbs.leftArm() == tier;
+                model.rightArm.visible = limbs.rightArm() == tier;
+                model.leftLeg.visible = limbs.leftLeg() == tier;
+                model.rightLeg.visible = limbs.rightLeg() == tier;
+                if (!model.leftArm.visible && !model.rightArm.visible && !model.leftLeg.visible && !model.rightLeg.visible) continue;
+                model.renderToBuffer(poseStack, buffer.getBuffer(RenderType.entityCutoutNoCull(texture(tier))), light, overlay);
+            }
         }
     }
 }
