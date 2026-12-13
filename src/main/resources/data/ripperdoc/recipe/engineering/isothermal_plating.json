@@ -1,0 +1,24 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:isothermal_plating"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:titanium_ingot",
+      "count": 4
+    },
+    {
+      "id": "ripperdoc:chrome_plating",
+      "count": 2
+    },
+    {
+      "id": "minecraft:magma_cream",
+      "count": 2
+    },
+    {
+      "id": "minecraft:blaze_rod",
+      "count": 1
+    }
+  ]
+}

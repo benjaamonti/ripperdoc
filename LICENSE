@@ -40,7 +40,10 @@ Cybernetics - https://github.com/Perigrine33/Create-Cybernetics
   Biomonitor) and the arm weapons (Drill Fist, Firestarter, Pneumatic Wrist,
   Ripper Claw, Arc Cannon, Heavy Knuckles and Mantis Blades), the Metal Detector,
   Ocelot Paws and the brain upgrades (Ramdeck, Neural Processor, Kerenzikov,
-  Berserk, Eye of Defender and IDEM) are adapted from it.
+  Berserk, Eye of Defender and IDEM) and the skin and muscle upgrades (Arterial
+  Turbine, Synthetic Chromatophores, Interchangeable Faceplate, Isothermal
+  Plating, Subdermal Armor, Synthetic Setules, Metal Plating, EMP Threading,
+  Reinforced Tendons and Ballistic Gel) are adapted from it.
   The monovision and multioptics face textures in textures/entity/optics are
   taken from it, with the glow recoloured. The arm weapon and ocelot paw models
   in client/LimbAttachments.java (by Artistic VoidK), their textures in

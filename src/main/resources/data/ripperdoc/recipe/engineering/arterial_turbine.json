@@ -1,0 +1,24 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:arterial_turbine"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:actuator",
+      "count": 1
+    },
+    {
+      "id": "ripperdoc:microelectric_cells",
+      "count": 2
+    },
+    {
+      "id": "ripperdoc:synthetic_nerves",
+      "count": 1
+    },
+    {
+      "id": "minecraft:copper_ingot",
+      "count": 4
+    }
+  ]
+}

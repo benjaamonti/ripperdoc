@@ -1,0 +1,24 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:ballistic_gel"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:fullerene_microstructures",
+      "count": 1
+    },
+    {
+      "id": "ripperdoc:synthetic_nerves",
+      "count": 1
+    },
+    {
+      "id": "minecraft:slime_ball",
+      "count": 4
+    },
+    {
+      "id": "minecraft:iron_ingot",
+      "count": 2
+    }
+  ]
+}
