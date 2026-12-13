@@ -3,13 +3,11 @@ package com.benjaamonti.ripperdoc.entity;
 import com.benjaamonti.ripperdoc.Ripperdoc;
 import com.benjaamonti.ripperdoc.RipperdocConfig;
 import com.benjaamonti.ripperdoc.cyberware.ImplantItem;
-import com.benjaamonti.ripperdoc.implant.ArmUpgrades;
 import com.benjaamonti.ripperdoc.registry.ModItems;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -22,7 +20,6 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -32,8 +29,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 
@@ -160,20 +155,7 @@ public class CyberZombie extends Zombie implements com.benjaamonti.ripperdoc.net
             spawnAtLocation(katana);
         }
 
-        int looting = 0;
-        if (source.getEntity() instanceof LivingEntity killer) {
-            looting = EnchantmentHelper.getEnchantmentLevel(
-                    level.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.LOOTING), killer);
-        }
-        double chance = Math.min(100.0, RipperdocConfig.CYBERZOMBIE_DROP_CHANCE.get() + looting * 5.0
-                + ArmUpgrades.salvageBonus(source.getEntity()));
-        List<ItemStack> droppable = implants.stream()
-                .filter(stack -> stack.getItem() instanceof ImplantItem implant && !implant.isNatural())
-                .toList();
-        if (!droppable.isEmpty() && random.nextDouble() * 100.0 < chance) {
-            ItemStack drop = droppable.get(random.nextInt(droppable.size())).copyWithCount(1);
-            spawnAtLocation(ImplantItem.scavenged(drop));
-        }
+        ChromedMobs.dropScavenged(this, implants, source, random);
     }
 
     @Override

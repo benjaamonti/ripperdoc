@@ -3,6 +3,7 @@ package com.benjaamonti.ripperdoc.entity;
 import com.benjaamonti.ripperdoc.Ripperdoc;
 import com.benjaamonti.ripperdoc.RipperdocConfig;
 import com.benjaamonti.ripperdoc.cyberware.ImplantItem;
+import com.benjaamonti.ripperdoc.cyberware.Wear;
 import com.benjaamonti.ripperdoc.implant.ArmUpgrades;
 import java.util.ArrayList;
 import java.util.List;
@@ -83,13 +84,25 @@ public final class ChromedMobs {
                 + ArmUpgrades.salvageBonus(source.getEntity()));
     }
 
-    /** Maybe drops one of the implants, scavenged. */
+    /** Maybe drops one of the implants, scavenged and worn. */
     public static void dropScavenged(LivingEntity mob, List<ItemStack> implants, DamageSource source, RandomSource random) {
         List<ItemStack> droppable = implants.stream()
                 .filter(stack -> stack.getItem() instanceof ImplantItem implant && !implant.isNatural())
                 .toList();
         if (!droppable.isEmpty() && random.nextDouble() * 100.0 < dropChance(mob, source)) {
-            mob.spawnAtLocation(ImplantItem.scavenged(droppable.get(random.nextInt(droppable.size())).copyWithCount(1)));
+            mob.spawnAtLocation(salvage(droppable.get(random.nextInt(droppable.size())).copyWithCount(1), random));
         }
+    }
+
+    /**
+     * An implant pulled out of a dead mob: scavenged and, unless the server turned it off, worn
+     * between 40% and fully, with a third of them broken outright.
+     */
+    public static ItemStack salvage(ItemStack stack, RandomSource random) {
+        ImplantItem.scavenged(stack);
+        if (RipperdocConfig.WORN_DROPS.getAsBoolean() && Wear.canWear(stack)) {
+            Wear.set(stack, random.nextInt(3) == 0 ? Wear.MAX : Wear.MAX * 2 / 5 + random.nextInt(Wear.MAX * 3 / 5));
+        }
+        return stack;
     }
 }

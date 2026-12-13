@@ -15,7 +15,7 @@ server can turn that off). Use it to read about everything below in game; a new 
 crafted from a book and redstone dust.
 
 1. **Find chrome.** Cyberzombies spawn at night like regular zombies and carry
-   scavenged implants. Brutes are bigger and carry more. Some wear mirrorshades,
+   scavenged implants, which come off them worn and sometimes broken until repaired. Brutes are bigger and carry more. Some wear mirrorshades,
    a biker jacket or a trench coat, or swing a katana.
 2. **Take it apart.** Put an implant in the **Engineering Table** and press
    Dismantle to get its components, with a chance of a blueprint if there's paper
@@ -152,7 +152,8 @@ crafted from a book and redstone dust.
   Warden**, a boss whose sensors find you within 16 blocks however quiet or hidden you
   are. It always drops its **Sonar Implant**, which nothing else carries: while you
   sneak, it outlines every living thing within 32 blocks. All of them can be hacked, and
-  each may drop one of its implants, scavenged.
+  each may drop one of its implants, scavenged and worn (a third of them broken until
+  repaired with chrome plating; the server can turn the wear off).
 - **Titanium.** The premium metal. Titanium ore generates in the Overworld from
   y 32 down to bedrock, most of it around y -16, so you'll find it in deepslate more
   often than in stone. It needs an iron pickaxe and drops raw titanium (more with

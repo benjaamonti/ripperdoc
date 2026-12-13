@@ -41,6 +41,7 @@ public final class RipperdocConfig {
 
     public static final ModConfigSpec.BooleanValue CYBERZOMBIES;
     public static final ModConfigSpec.DoubleValue CYBERZOMBIE_DROP_CHANCE;
+    public static final ModConfigSpec.BooleanValue WORN_DROPS;
     public static final ModConfigSpec.DoubleValue BRUTE_CHANCE;
     public static final ModConfigSpec.BooleanValue ZOMBIE_CLOTHES;
     public static final ModConfigSpec.BooleanValue CYBERZOMBIE_KATANAS;
@@ -215,8 +216,12 @@ public final class RipperdocConfig {
                 .comment("Lets Cyberzombies spawn, naturally and near radio beacons.")
                 .define("cyberzombies", true);
         CYBERZOMBIE_DROP_CHANCE = builder
-                .comment("Percent chance a Cyberzombie drops one of its implants, scavenged. Looting adds 5 per level.")
+                .comment("Percent chance an implanted mob drops one of its implants, scavenged. Looting adds 5 per level.")
                 .defineInRange("implantDropChance", 50.0, 0.0, 100.0);
+        WORN_DROPS = builder
+                .comment("Implants taken off implanted mobs come worn, some of them broken until repaired with",
+                        "chrome plating. Parts that never wear (cyberarms, cybereyes and the like) drop intact.")
+                .define("wornDrops", true);
         BRUTE_CHANCE = builder
                 .comment("Percent chance a naturally spawned Cyberzombie is a brute: bigger, tougher and with more implants.")
                 .defineInRange("bruteChance", 5.0, 0.0, 100.0);

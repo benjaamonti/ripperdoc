@@ -200,6 +200,32 @@ public final class CyberwareGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void mobDropsComeWorn(GameTestHelper helper) {
+        boolean worn = RipperdocConfig.WORN_DROPS.get();
+        try {
+            RipperdocConfig.WORN_DROPS.set(true);
+            var random = net.minecraft.util.RandomSource.create(42);
+            int broken = 0;
+            for (int i = 0; i < 60; i++) {
+                ItemStack drop = com.benjaamonti.ripperdoc.entity.ChromedMobs.salvage(stack(ModItems.METABOLIC_GENERATOR.get()), random);
+                helper.assertTrue(ImplantItem.isScavenged(drop), "drops are scavenged");
+                helper.assertTrue(Wear.get(drop) >= Wear.MAX * 2 / 5, "drops are at least 40% worn: " + Wear.get(drop));
+                if (Wear.isBroken(drop)) broken++;
+            }
+            helper.assertTrue(broken > 5 && broken < 40, "about a third come broken: " + broken);
+            ItemStack arm = com.benjaamonti.ripperdoc.entity.ChromedMobs.salvage(stack(ModItems.CYBERARM_RIGHT.get()), random);
+            helper.assertValueEqual(Wear.get(arm), 0, "a cyberarm never wears, so it drops intact");
+
+            RipperdocConfig.WORN_DROPS.set(false);
+            ItemStack clean = com.benjaamonti.ripperdoc.entity.ChromedMobs.salvage(stack(ModItems.METABOLIC_GENERATOR.get()), random);
+            helper.assertValueEqual(Wear.get(clean), 0, "no wear when the server turned it off");
+            helper.succeed();
+        } finally {
+            RipperdocConfig.WORN_DROPS.set(worn);
+        }
+    }
+
+    @GameTest(template = "empty")
     public static void missingBrainKills(GameTestHelper helper) {
         withPlayer(helper, player -> {
             player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
