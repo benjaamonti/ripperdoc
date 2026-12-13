@@ -10,6 +10,7 @@ import com.benjaamonti.ripperdoc.fabrication.Components;
 import com.benjaamonti.ripperdoc.implant.ImplantTickers;
 import com.benjaamonti.ripperdoc.item.ExperienceCapsuleItem;
 import com.benjaamonti.ripperdoc.item.KatanaItem;
+import com.benjaamonti.ripperdoc.item.MemoryEngramItem;
 import com.benjaamonti.ripperdoc.item.NeuropozyneItem;
 import java.util.EnumMap;
 import java.util.Map;
@@ -91,6 +92,10 @@ public final class ModItems {
     /** Holds off cyberware rejection for a while. */
     public static final DeferredItem<NeuropozyneItem> NEUROPOZYNE = ITEMS.register("neuropozyne",
             () -> new NeuropozyneItem(new Item.Properties().stacksTo(16)));
+
+    /** Raises maximum humanity for good. Only found in rare chests and on bosses. */
+    public static final DeferredItem<MemoryEngramItem> MEMORY_ENGRAM = ITEMS.register("memory_engram",
+            () -> new MemoryEngramItem(new Item.Properties().stacksTo(16).rarity(Rarity.EPIC)));
 
     /** Experience saved by a cortical stack when its owner died. */
     public static final DeferredItem<ExperienceCapsuleItem> EXPERIENCE_CAPSULE = ITEMS.register("experience_capsule",
@@ -548,34 +553,34 @@ public final class ModItems {
 
     public static final DeferredItem<ImplantItem> QUICKDRAW_FLYWHEELS = implant("quickdraw_flywheels", BodySlot.ARM, b -> b
             .humanity(3)
-            .requiresAnyOf(CYBERARM_IDS));
+            .mountedIn(CYBERARM_IDS));
 
     public static final DeferredItem<ImplantItem> FINE_MANIPULATORS = implant("fine_manipulators", BodySlot.HAND, b -> b
             .humanity(2)
-            .requiresAnyOf(CYBERARM_IDS)
+            .mountedIn(CYBERARM_IDS)
             .incompatibleWith(RETRACTABLE_CLAWS_ID)
             .incompatibleWith(REINFORCED_FIST_ID));
 
     public static final DeferredItem<ImplantItem> RETRACTABLE_CLAWS = implant("retractable_claws", BodySlot.HAND, b -> b
             .humanity(2)
             .toggleable()
-            .requiresAnyOf(CYBERARM_IDS)
+            .mountedIn(CYBERARM_IDS)
             .incompatibleWith(FINE_MANIPULATORS_ID)
             .incompatibleWith(REINFORCED_FIST_ID));
 
     /** A monofilament line fired from the wrist: swing, reel in and jump off. */
     public static final DeferredItem<ImplantItem> MONOWIRE = implant("monowire", BodySlot.HAND, b -> b
             .humanity(4)
-            .requiresAnyOf(CYBERARM_IDS));
+            .mountedIn(CYBERARM_IDS));
 
     /** A cannon built into a cyberarm that fires nuggets, arrows, charges, rockets and TNT from its magazine. */
     public static final DeferredItem<ImplantItem> ARM_CANNON = implant("arm_cannon", BodySlot.ARM, b -> b
             .humanity(7)
-            .requiresAnyOf(CYBERARM_IDS));
+            .mountedIn(CYBERARM_IDS));
 
     public static final DeferredItem<ImplantItem> REINFORCED_FIST = implant("reinforced_fist", BodySlot.HAND, b -> b
             .humanity(1)
-            .requiresAnyOf(CYBERARM_IDS)
+            .mountedIn(CYBERARM_IDS)
             .incompatibleWith(FINE_MANIPULATORS_ID)
             .incompatibleWith(RETRACTABLE_CLAWS_ID));
 
@@ -589,7 +594,7 @@ public final class ModItems {
     public static final DeferredItem<ImplantItem> FIRESTARTER = implant("firestarter", BodySlot.HAND, b -> b
             .humanity(2)
             .toggleable()
-            .requiresAnyOf(CYBERARM_IDS));
+            .mountedIn(CYBERARM_IDS));
 
     /** More reach and knockback. */
     public static final DeferredItem<ImplantItem> PNEUMATIC_WRIST = implant("pneumatic_wrist", BodySlot.ARM, b -> b
@@ -599,7 +604,7 @@ public final class ModItems {
             .attribute(Attributes.BLOCK_INTERACTION_RANGE, 2.0, Operation.ADD_VALUE)
             .attribute(Attributes.ENTITY_INTERACTION_RANGE, 2.0, Operation.ADD_VALUE)
             .attribute(Attributes.ATTACK_KNOCKBACK, 1.0, Operation.ADD_VALUE)
-            .requiresAnyOf(CYBERARM_IDS));
+            .mountedIn(CYBERARM_IDS));
 
     /** A surgeon's claw: hits harder and salvages more implants from cyberzombies. */
     public static final DeferredItem<ImplantItem> RIPPER_CLAW = implant("ripper_claw", BodySlot.HAND, b -> handTool(b, "ripper_claw")
@@ -611,7 +616,7 @@ public final class ModItems {
             .humanity(12)
             .energyUse(1)
             .toggleable()
-            .requiresAnyOf(CYBERARM_IDS)
+            .mountedIn(CYBERARM_IDS)
             .incompatibleWith(ARM_CANNON_ID));
 
     /** Heavy fists: slow, hard blows, and a ground slam that grows with the fall. */
@@ -634,11 +639,11 @@ public final class ModItems {
 
     public static final DeferredItem<ImplantItem> LINEAR_ACTUATORS = implant("linear_actuators", BodySlot.LEG, b -> b
             .humanity(3)
-            .requiresAnyOf(CYBERLEG_IDS));
+            .mountedIn(CYBERLEG_IDS));
 
     public static final DeferredItem<ImplantItem> FALL_BRACERS = implant("fall_bracers", BodySlot.LEG, b -> b
             .humanity(2)
-            .requiresAnyOf(CYBERLEG_IDS));
+            .mountedIn(CYBERLEG_IDS));
 
     public static final DeferredItem<ImplantItem> IMPLANTED_SPURS = implant("implanted_spurs", BodySlot.FOOT, b -> b
             .humanity(1));
@@ -646,7 +651,7 @@ public final class ModItems {
     public static final DeferredItem<ImplantItem> AQUATIC_PROPULSION = implant("aquatic_propulsion", BodySlot.FOOT, b -> b
             .humanity(2)
             .energyUse(1)
-            .requiresAnyOf(CYBERLEG_IDS));
+            .mountedIn(CYBERLEG_IDS));
 
     /** Walk straight up full blocks. */
     public static final DeferredItem<ImplantItem> DEPLOYABLE_WHEELS = implant("deployable_wheels", BodySlot.FOOT, b -> b
@@ -659,11 +664,11 @@ public final class ModItems {
             .humanity(2)
             .energyUse(2)
             .toggleable()
-            .requiresAnyOf(CYBERLEG_IDS));
+            .mountedIn(CYBERLEG_IDS));
 
     public static final DeferredItem<ImplantItem> OCELOT_PAWS = implant("ocelot_paws", BodySlot.FOOT, b -> b
             .humanity(2)
-            .requiresAnyOf(CYBERLEG_IDS));
+            .mountedIn(CYBERLEG_IDS));
 
     // ---- Helpers ----
 
@@ -677,7 +682,7 @@ public final class ModItems {
 
     /** Needs a cyberarm and rules out the other tools that take over the main hand. */
     private static ImplantItem.Builder handTool(ImplantItem.Builder builder, String self) {
-        builder.requiresAnyOf(CYBERARM_IDS);
+        builder.mountedIn(CYBERARM_IDS);
         for (ResourceLocation id : HAND_TOOL_IDS) {
             if (!id.getPath().equals(self)) builder.incompatibleWith(id);
         }

@@ -36,9 +36,16 @@ any other content mod.
   ultradense capacitor) and some need it to work. Implants without power stop giving
   their bonuses. A **Cyberware Charger** fed with FE tops you up while you stand on it.
 - **Humanity.** Every implant costs humanity, and scavenged implants cost more.
-  Below 25 the player starts suffering cyberpsychosis (nausea), below 15 it gets
-  worse (weakness, hunger) and below 0 the body starts rejecting the chrome. The
-  immunosuppressant implant and neuropozyne hold rejection back for a while.
+  Upgrades mounted in a cyberarm or cyberleg cost no extra humanity, since the limb
+  already paid for them. A rare **Memory Engram**, found in ancient city, end city,
+  bastion, mansion and stronghold library chests or on a chromed warden, raises your
+  maximum humanity for good, up to a cap the server sets.
+- **Cyberpsychosis.** Only implants bring it on. Below 25 humanity your mind starts
+  playing tricks: the screen glitches and you hear things that aren't there. Below 15
+  chromed figures stand behind you and vanish when you look, and nausea, weakness and
+  hunger set in. Below 0 the body starts rejecting the chrome. The immunosuppressant
+  implant and neuropozyne hold it back for a while. Servers can turn it off, keep only
+  the hallucinations, or let the last stage end in a fatal breakdown.
 - **Wear.** Implants wear out with use and stop working once fully worn. Repair them
   at an anvil with chrome plating (each one fixes a quarter). Natural parts and the
   parts that replace them (cyberarms, cyberlegs, cybereyes, the cyberheart...) never
@@ -147,7 +154,9 @@ any other content mod.
   Beacon on top of a tower of Radio Tower Components, reaches further and draws
   Cyberzombies to the area more often.
 - **Server config.** `serverconfig/ripperdoc-server.toml` in each world sets max
-  humanity, the cyberpsychosis thresholds (or turns it off), the base energy capacity,
+  humanity, the cap engrams can raise it to and how much each one adds, what mounted
+  upgrades cost, the cyberpsychosis mode (off, hallucinations only or full), its
+  thresholds and whether the last stage kills, the base energy capacity,
   implants that are disabled on the server, the monowire's range, energy per shot and
   damage, the arm cannon's energy per shot and nugget damage and range, whether players
   can hack other players, the netrunning range, cyberdeck RAM and RAM refill time, how fast implants wear,
@@ -184,6 +193,7 @@ drawn on the player, in first person too.
 | `/ripperdoc clear <players>` | Removes every implant |
 | `/ripperdoc reset <players>` | Gets a stuck player out of trouble: natural body back, implants to the inventory, effects cleared, full health |
 | `/ripperdoc energy <players> <amount>` | Sets stored energy |
+| `/ripperdoc humanity <players> <bonus>` | Sets the maximum humanity gained from engrams |
 
 All of them except `info` on yourself need operator permissions.
 

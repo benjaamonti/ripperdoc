@@ -47,7 +47,9 @@ public final class CyberwareHud {
 
         int level = data.psychosisLevel();
         int humanityColor = level > 0 ? PSYCHOSIS_COLORS[Math.min(level, 3) - 1] : HUMANITY_COLOR;
-        graphics.drawString(font, Component.translatable("ripperdoc.hud.humanity", data.humanity(), data.maxHumanity()),
+        // A glitching mind can't read its own numbers.
+        int shownHumanity = Hallucinations.glitching() ? player.getRandom().nextInt(1000) - 500 : data.humanity();
+        graphics.drawString(font, Component.translatable("ripperdoc.hud.humanity", shownHumanity, data.maxHumanity()),
                 x, y, humanityColor, true);
         drawBar(graphics, x, y + 10, data.humanity(), data.maxHumanity(), humanityColor);
 

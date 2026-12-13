@@ -508,5 +508,13 @@
   "entity.ripperdoc.emp_creeper": "Creeper EMP",
   "entity.ripperdoc.elite_piglin_brute": "Piglin bruto de élite",
   "entity.ripperdoc.chromed_warden": "Warden cromado",
-  "ripperdoc.emp.hit": "¡EMP! Tus implantes se apagaron"
+  "ripperdoc.emp.hit": "¡EMP! Tus implantes se apagaron",
+  "item.ripperdoc.memory_engram": "Engrama de memoria",
+  "item.ripperdoc.memory_engram.desc": "Un recuerdo grabado de lo que es ser humano. Usalo para subir tu humanidad máxima para siempre.",
+  "ripperdoc.tooltip.mounted": "Montado en una ciberextremidad: no cuesta humanidad extra",
+  "ripperdoc.engram.used": "+%s de humanidad máxima (ahora %s)",
+  "ripperdoc.engram.full": "Tu mente no puede guardar más humanidad",
+  "ripperdoc.psychosis.breakdown": "Tu mente se está quebrando: quedan %s segundos",
+  "ripperdoc.command.humanity_set": "Humanidad extra en %s para %s jugador(es)",
+  "death.attack.ripperdoc.cyberpsychosis": "%1$s se perdió en la ciberpsicosis"
 }

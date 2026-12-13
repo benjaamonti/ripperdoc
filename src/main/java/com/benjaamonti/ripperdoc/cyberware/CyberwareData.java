@@ -21,13 +21,16 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Everything a player has installed, plus the state of their power grid and humanity.
  * <p>
- * Installed implants, stored energy and whether the body was set up are saved with the player.
+ * Installed implants, stored energy, humanity gained from engrams, cyberpsychosis breakdown time
+ * and whether the body was set up are saved with the player.
  * The rest is recomputed on the server every second and only sent to clients.
  */
 public final class CyberwareData {
     private final EnumMap<BodySlot, List<ItemStack>> installed = new EnumMap<>(BodySlot.class);
     private int storedEnergy;
     private boolean initialized;
+    private int bonusHumanity;
+    private int breakdownSeconds;
 
     // Recomputed by the server, synced to clients.
     private int energyCapacity;
@@ -51,6 +54,13 @@ public final class CyberwareData {
         installed.forEach((slot, stacks) -> this.installed.put(slot, new ArrayList<>(stacks)));
         this.storedEnergy = storedEnergy;
         this.initialized = initialized;
+    }
+
+    private CyberwareData(Map<BodySlot, List<ItemStack>> installed, int storedEnergy, boolean initialized,
+            int bonusHumanity, int breakdownSeconds) {
+        this(installed, storedEnergy, initialized);
+        this.bonusHumanity = bonusHumanity;
+        this.breakdownSeconds = breakdownSeconds;
     }
 
     // ---- Installed implants ----
@@ -85,6 +95,7 @@ public final class CyberwareData {
             copy.installed.put(slot, list);
         });
         copy.maxHumanity = maxHumanity;
+        copy.bonusHumanity = bonusHumanity;
         return copy;
     }
 
@@ -233,6 +244,24 @@ public final class CyberwareData {
         return psychosisLevel;
     }
 
+    /** Maximum humanity gained for good from memory engrams. Server only. */
+    public int bonusHumanity() {
+        return bonusHumanity;
+    }
+
+    public void setBonusHumanity(int bonusHumanity) {
+        this.bonusHumanity = Math.max(0, bonusHumanity);
+    }
+
+    /** Seconds spent at the last stage of cyberpsychosis, towards a breakdown. Server only. */
+    public int breakdownSeconds() {
+        return breakdownSeconds;
+    }
+
+    public void setBreakdownSeconds(int breakdownSeconds) {
+        this.breakdownSeconds = Math.max(0, breakdownSeconds);
+    }
+
     /** Stores freshly computed values. Returns true if anything a client can see changed. */
     boolean updateStatus(int capacity, int production, int demand, int humanity, int maxHumanity, int psychosisLevel) {
         boolean changed = capacity != this.energyCapacity || production != this.energyProduction
@@ -268,7 +297,9 @@ public final class CyberwareData {
     public static final Codec<CyberwareData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             INSTALLED_CODEC.optionalFieldOf("installed", Map.of()).forGetter(data -> data.installed),
             Codec.INT.optionalFieldOf("energy", 0).forGetter(data -> data.storedEnergy),
-            Codec.BOOL.optionalFieldOf("initialized", false).forGetter(data -> data.initialized)
+            Codec.BOOL.optionalFieldOf("initialized", false).forGetter(data -> data.initialized),
+            Codec.INT.optionalFieldOf("bonus_humanity", 0).forGetter(data -> data.bonusHumanity),
+            Codec.INT.optionalFieldOf("breakdown", 0).forGetter(data -> data.breakdownSeconds)
     ).apply(instance, CyberwareData::new));
 
     private static final StreamCodec<RegistryFriendlyByteBuf, Map<BodySlot, List<ItemStack>>> INSTALLED_STREAM_CODEC =

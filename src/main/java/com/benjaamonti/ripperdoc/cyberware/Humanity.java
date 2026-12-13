@@ -9,6 +9,19 @@ import java.util.List;
 public final class Humanity {
     private Humanity() {}
 
+    /**
+     * Maximum humanity: the server's base plus what engrams added, never past the cap
+     * (unless the base itself is higher).
+     */
+    public static int max(int base, int cap, int bonus) {
+        return Math.max(base, Math.min(base + bonus, cap));
+    }
+
+    /** How much of an engram's humanity still fits under the cap. */
+    public static int engramRoom(int base, int cap, int bonus) {
+        return Math.max(0, cap - max(base, cap, bonus));
+    }
+
     public static int compute(int maxHumanity, List<ImplantStats> implants) {
         int humanity = maxHumanity;
         for (ImplantStats stats : implants) {

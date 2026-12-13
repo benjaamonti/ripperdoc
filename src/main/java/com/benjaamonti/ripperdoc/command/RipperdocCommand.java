@@ -80,6 +80,12 @@ public final class RipperdocCommand {
                         .requires(s -> s.hasPermission(2))
                         .then(Commands.argument("targets", EntityArgument.players())
                                 .executes(c -> reset(c.getSource(), EntityArgument.getPlayers(c, "targets")))))
+                .then(Commands.literal("humanity")
+                        .requires(s -> s.hasPermission(2))
+                        .then(Commands.argument("targets", EntityArgument.players())
+                                .then(Commands.argument("bonus", IntegerArgumentType.integer(0))
+                                        .executes(c -> setBonusHumanity(c.getSource(), EntityArgument.getPlayers(c, "targets"),
+                                                IntegerArgumentType.getInteger(c, "bonus"))))))
                 .then(Commands.literal("energy")
                         .requires(s -> s.hasPermission(2))
                         .then(Commands.argument("targets", EntityArgument.players())
@@ -202,6 +208,16 @@ public final class RipperdocCommand {
             CyberwareManager.refresh(player);
         }
         source.sendSuccess(() -> Component.translatable("ripperdoc.command.reset", targets.size()), true);
+        return targets.size();
+    }
+
+    /** Sets the maximum humanity a player gained from engrams. The cap still applies. */
+    private static int setBonusHumanity(CommandSourceStack source, Collection<ServerPlayer> targets, int bonus) {
+        for (ServerPlayer player : targets) {
+            CyberwareManager.data(player).setBonusHumanity(bonus);
+            CyberwareManager.refresh(player);
+        }
+        source.sendSuccess(() -> Component.translatable("ripperdoc.command.humanity_set", bonus, targets.size()), true);
         return targets.size();
     }
 
