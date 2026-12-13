@@ -22,7 +22,8 @@ public final class ZombieWare {
     public static final int BRUTE_EXTRA = 2;
 
     static {
-        w(UNCOMMON, "cybereyes", "low_light_vision", "liquid_refraction_calibrator", "hudjack", "targeting_overlay", "distance_enhancer");
+        w(UNCOMMON, "cybereyes", "low_light_vision", "liquid_refraction_calibrator", "hudjack", "targeting_overlay", "distance_enhancer",
+                "navigation_chip", "trajectory_calculator", "biomonitor");
         w(VERY_COMMON, "hudlens");
         w(RARE, "cortical_stack");
         w(UNCOMMON, "ender_jammer", "consciousness_transmitter", "threat_matrix", "cranial_broadcaster", "firewall");
