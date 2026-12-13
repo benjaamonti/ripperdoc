@@ -180,7 +180,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:emerald",
+          "name": "minecraft:iron_ingot",
           "weight": 2,
           "functions": [
             {

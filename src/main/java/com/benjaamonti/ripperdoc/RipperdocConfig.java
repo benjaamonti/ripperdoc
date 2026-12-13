@@ -356,7 +356,7 @@ public final class RipperdocConfig {
                 .define("giveOnFirstJoin", true);
         builder.pop();
 
-        builder.comment("The wandering ripperdoc, who sells parts and installs implants for emeralds.").push("ripperdoc");
+        builder.comment("The wandering ripperdoc, who sells parts and installs implants for metal and mob drops.").push("ripperdoc");
         RIPPERDOC_VISITS = builder
                 .comment("A ripperdoc visits players in the Overworld now and then, like the wandering trader.")
                 .define("visits", true);
@@ -367,7 +367,7 @@ public final class RipperdocConfig {
                 .comment("Percent chance of a visit each time. A missed chance makes the next one 25 more likely, up to 75.")
                 .defineInRange("visitChance", 25, 0, 100);
         RIPPERDOC_PRICE_MULTIPLIER = builder
-                .comment("Multiplies what the ripperdoc charges to install an implant.")
+                .comment("Multiplies how many items the ripperdoc charges to install an implant. 0 makes installs free.")
                 .defineInRange("installPriceMultiplier", 1.0, 0.0, 10.0);
         CYBERPSYCHO_AFTER_SALES = builder
                 .comment("Every this many trades and installs at a clinic's ripperdoc, a cyberpsycho comes for their chrome. 0 turns it off.")

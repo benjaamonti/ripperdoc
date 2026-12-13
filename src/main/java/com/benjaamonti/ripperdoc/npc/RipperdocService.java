@@ -1,7 +1,6 @@
 package com.benjaamonti.ripperdoc.npc;
 
 import com.benjaamonti.ripperdoc.Ripperdoc;
-import com.benjaamonti.ripperdoc.RipperdocConfig;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareData;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareManager;
 import com.benjaamonti.ripperdoc.cyberware.ImplantItem;
@@ -18,12 +17,10 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -32,7 +29,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /**
  * A ripperdoc's install service. Talking to one with an implant in hand gets a quote: the price
- * in emeralds, the humanity it costs and what comes out to make room. Paying puts it in on the
+ * in metal and mob drops, the humanity it costs and what comes out to make room. Paying puts it in on the
  * spot, no machines needed, and leaves the patient woozy for a few seconds.
  */
 @EventBusSubscriber(modid = Ripperdoc.MOD_ID)
@@ -47,23 +44,24 @@ public final class RipperdocService {
     }
 
     /** What an install would take and leave. {@code refusal} is set when the ripperdoc won't do it. */
-    public record Estimate(Result result, @Nullable Component refusal, int price, int humanityNow, int humanityAfter,
+    public record Estimate(Result result, @Nullable Component refusal, List<ItemStack> price, int humanityNow, int humanityAfter,
                            int maxHumanity, List<ItemStack> returned, @Nullable SurgeryPlan.Outcome outcome) {}
 
     /** The quote shown to the player. */
-    public record Quote(int npcId, boolean mainHand, ItemStack implant, int price, int humanityNow, int humanityAfter,
+    public record Quote(int npcId, boolean mainHand, ItemStack implant, List<ItemStack> price, int humanityNow, int humanityAfter,
                         int maxHumanity, List<ItemStack> returned) implements CustomPacketPayload {
         public static final Type<Quote> TYPE = new Type<>(Ripperdoc.id("ripperdoc_quote"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Quote> CODEC = StreamCodec.of((buf, quote) -> {
             buf.writeVarInt(quote.npcId());
             buf.writeBoolean(quote.mainHand());
             ItemStack.STREAM_CODEC.encode(buf, quote.implant());
-            buf.writeVarInt(quote.price());
+            ItemStack.OPTIONAL_LIST_STREAM_CODEC.encode(buf, quote.price());
             buf.writeInt(quote.humanityNow());
             buf.writeInt(quote.humanityAfter());
             buf.writeVarInt(quote.maxHumanity());
             ItemStack.OPTIONAL_LIST_STREAM_CODEC.encode(buf, quote.returned());
-        }, buf -> new Quote(buf.readVarInt(), buf.readBoolean(), ItemStack.STREAM_CODEC.decode(buf), buf.readVarInt(),
+        }, buf -> new Quote(buf.readVarInt(), buf.readBoolean(), ItemStack.STREAM_CODEC.decode(buf),
+                ItemStack.OPTIONAL_LIST_STREAM_CODEC.decode(buf),
                 buf.readInt(), buf.readInt(), buf.readVarInt(), ItemStack.OPTIONAL_LIST_STREAM_CODEC.decode(buf)));
 
         @Override
@@ -84,17 +82,9 @@ public final class RipperdocService {
         }
     }
 
-    /** What a ripperdoc charges to put an implant in. */
-    public static int price(ItemStack stack) {
-        if (!(stack.getItem() instanceof ImplantItem implant)) return 0;
-        int base = Mth.clamp(3 + implant.humanityCost(stack) * 2, 3, 40);
-        double multiplier = RipperdocConfig.RIPPERDOC_PRICE_MULTIPLIER.get();
-        if (multiplier <= 0) return 0;
-        return Mth.clamp((int) Math.round(base * multiplier), 1, 64);
-    }
-
-    public static int emeralds(ServerPlayer player) {
-        return player.getInventory().countItem(Items.EMERALD);
+    /** What a ripperdoc charges to put an implant in: metal and mob drops. Empty means free. */
+    public static List<ItemStack> price(ItemStack stack) {
+        return RipperdocPrices.installFee(stack);
     }
 
     public static Estimate estimate(ServerPlayer player, RipperdocNpc npc, ItemStack held) {
@@ -117,13 +107,13 @@ public final class RipperdocService {
             return refuse(Result.UNSAFE, Component.translatable(
                     outcome.fatal() ? "ripperdoc.surgery.would_kill" : "ripperdoc.surgery.would_strand"), now, max);
         }
-        int price = price(held);
-        Result result = emeralds(player) >= price ? Result.OK : Result.CANT_AFFORD;
+        List<ItemStack> price = price(held);
+        Result result = RipperdocPrices.canPay(player, price) ? Result.OK : Result.CANT_AFFORD;
         return new Estimate(result, null, price, now, outcome.humanity(), max, outcome.returned(), outcome);
     }
 
     private static Estimate refuse(Result result, Component why, int now, int max) {
-        return new Estimate(result, why, 0, now, now, max, List.of(), null);
+        return new Estimate(result, why, List.of(), now, now, max, List.of(), null);
     }
 
     /** Sends the player a quote for the implant in their hand, or tells them why not. */
@@ -140,7 +130,7 @@ public final class RipperdocService {
                 estimate.maxHumanity(), estimate.returned()));
     }
 
-    /** Takes the emeralds and puts the implant in. Checks everything again, since time has passed. */
+    /** Takes the payment and puts the implant in. Checks everything again, since time has passed. */
     public static Result install(ServerPlayer player, RipperdocNpc npc, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
         Estimate estimate = estimate(player, npc, held);
@@ -148,20 +138,13 @@ public final class RipperdocService {
             if (estimate.refusal() != null) {
                 player.displayClientMessage(Component.translatable("ripperdoc.npc.refuses", estimate.refusal()), true);
             } else if (estimate.result() == Result.CANT_AFFORD) {
-                player.displayClientMessage(Component.translatable("ripperdoc.npc.cant_afford", estimate.price()), true);
+                player.displayClientMessage(Component.translatable("ripperdoc.npc.cant_afford",
+                        RipperdocPrices.describe(estimate.price())), true);
             }
             return estimate.result();
         }
-        int price = estimate.price();
-        if (price > 0) {
-            //? if >=26.3 {
-            /*player.getInventory().clearOrCountMatchingItems(stack -> stack.is(Items.EMERALD), false, price,
-                    player.inventoryMenu.getCraftSlots());
-            *///?} else {
-            player.getInventory().clearOrCountMatchingItems(stack -> stack.is(Items.EMERALD), price,
-                    player.inventoryMenu.getCraftSlots());
-            //?}
-        }
+        List<ItemStack> price = estimate.price();
+        RipperdocPrices.pay(player, price);
         Component name = held.getHoverName();
         held.shrink(1);
         CyberwareManager.applySurgery(player, estimate.outcome().body(), estimate.returned());
@@ -172,13 +155,14 @@ public final class RipperdocService {
         player.level().playSound(null, npc.getX(), npc.getY(), npc.getZ(), ModSounds.SURGERY_CUT.get(), SoundSource.NEUTRAL, 0.8f, 1.0f);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.SURGERY_DONE.get(),
                 SoundSource.PLAYERS, 1.0f, 1.0f);
-        player.displayClientMessage(Component.translatable("ripperdoc.npc.installed", name, price), true);
+        player.displayClientMessage(Component.translatable("ripperdoc.npc.installed", name,
+                RipperdocPrices.describe(price)), true);
         return Result.OK;
     }
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("1").optional();
+        PayloadRegistrar registrar = event.registrar("2").optional();
         registrar.playToClient(Quote.TYPE, Quote.CODEC, (payload, context) -> ClientHandlers.quote(payload));
         registrar.playToServer(Accept.TYPE, Accept.CODEC, (payload, context) -> {
             if (!(context.player() instanceof ServerPlayer player)) return;

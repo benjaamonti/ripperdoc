@@ -195,11 +195,29 @@ crafted from a book and redstone dust.
 - **Ripperdocs.** A ripperdoc wanders in now and then near a player (every 20 minutes
   there's a chance, which rises each time one doesn't show) and stays about two days.
   Trade with them for neuropozyne, chrome plating, components, new implants and pet
-  implants, or sell them titanium. Hold an implant and use it on the ripperdoc to get a
-  quote: what it costs in emeralds, the humanity you'd have left and what comes out of
-  you. Pay and it goes in on the spot, no surgery table needed, though you'll be dizzy and
+  implants, or trade them titanium for chrome plating. They don't take emeralds: they
+  want metal and something off a kill, more of both the more serious the part (see the
+  table below). Hold an implant and use it on the ripperdoc to get a quote: what it costs,
+  the humanity you'd have left and what comes out of you. Pay and it goes in on the spot, no surgery table needed, though you'll be dizzy and
   slow for a while. They won't put in broken parts or anything the surgery table would
   refuse. A spawn egg is in the creative tab.
+
+  | Tier | What goes in it | Install fee | New part |
+  |---|---|---|---|
+  | Basic | up to 2 humanity | 6 copper ingots, 4 bones | 9 copper ingots, 6 bones |
+  | Common | 3 to 5 humanity, copper limbs | 4 iron ingots, 3 spider eyes | 6 iron ingots, 5 spider eyes |
+  | Advanced | 6 to 9 humanity, iron limbs | 3 gold ingots, 4 gunpowder | 5 gold ingots, 6 gunpowder |
+  | Pro | 10 to 14 humanity | 1 diamond, 2 ender pearls | 2 diamonds, 3 ender pearls |
+  | Elite | 15 humanity or more, anything titanium | 3 titanium ingots, 2 blaze rods | 5 titanium ingots, 3 blaze rods |
+  | Iridium | anything iridium | 1 iridium ingot, 1 ghast tear | 2 iridium ingots, 2 ghast tears |
+
+  The tier goes by the part's base humanity cost, so a scavenged or military-grade part
+  costs the same as a new one. `installPriceMultiplier` in the server config scales the
+  install fee (0 makes it free). Their other wares: 2 neuropozyne for 2 iron ingots and 2
+  spider eyes, 2 chrome plating for 4 copper ingots and 2 redstone, other components for
+  3 or 4 copper ingots and a drop that suits the part (string, rotten flesh, bones,
+  redstone, glowstone dust, gunpowder, a spider eye or slime balls), and pet implants for
+  4 iron ingots and 4 bones.
 - **Clinics.** Some plains, meadows, forests, taigas, snowy plains, savannas and deserts
   have a ripperdoc's clinic: one concrete room behind an iron door, with a robotic
   surgery chamber, an engineering table, a parts box, a recovery bed and a chest
@@ -213,7 +231,7 @@ crafted from a book and redstone dust.
   subdermal armor, reinforced tendons and wired reflexes. It lunges across gaps, and below
   half health it goes into a frenzy, faster and hitting harder. The ripperdoc keeps away
   from it. When it dies it drops two **military-grade** implants, which cost a third less
-  humanity and wear half as fast, emeralds, and now and then its **Psycho Drive**: a brain
+  humanity and wear half as fast, a few titanium ingots, and now and then its **Psycho Drive**: a brain
   implant that can't be built, where every kill heals two hearts and gives you Strength
   and Speed for a few seconds. A spawn egg is in the creative tab.
 - **Titanium.** The premium metal. Titanium ore generates in the Overworld from
