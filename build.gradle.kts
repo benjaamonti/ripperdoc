@@ -423,6 +423,8 @@ if (mc >= "26.3") {
         duplicatesStrategy = DuplicatesStrategy.INCLUDE
         eachFile { if (!file.startsWith(converted) && File(converted, path).exists()) exclude() }
         exclude("data/*/worldgen/configured_feature/**")
+        // Every file in loot_modifiers is a modifier now, so the old list of them would fail to load.
+        exclude("data/neoforge/loot_modifiers/global_loot_modifiers.json")
     }
 }
 

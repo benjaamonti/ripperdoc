@@ -1,7 +1,7 @@
 {
   "type": "ripperdoc:clinic",
   "biomes": "#ripperdoc:has_structure/clinic",
-  "step": "surface_structures",
-  "terrain_adaptation": "beard_thin",
+  "step": "underground_structures",
+  "terrain_adaptation": "none",
   "spawn_overrides": {}
 }

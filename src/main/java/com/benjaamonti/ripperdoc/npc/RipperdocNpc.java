@@ -42,7 +42,7 @@ import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.Level;
 
 /**
- * A street doctor who sells parts and puts implants in for metal and mob drops. Talk to them for their wares;
+ * A street doctor who sells parts and puts small implants in for scrap. Talk to them for their wares;
  * talk to them with an implant in hand for a quote on installing it. A visiting ripperdoc moves on
  * after a while; a resident one stays put.
  */
@@ -61,6 +61,9 @@ public class RipperdocNpc extends AbstractVillager {
 
     @Nullable
     private BlockPos home;
+    /** Where a cyberpsycho comes in, for a ripperdoc whose clinic has a way in of its own. */
+    @Nullable
+    private BlockPos psychoArrival;
     private int restockIn;
     private int psychoIn;
 
@@ -192,12 +195,24 @@ public class RipperdocNpc extends AbstractVillager {
         return home;
     }
 
+    /** Has a cyberpsycho come in at {@code pos}, such as a bunker's entry hall, instead of somewhere around home. */
+    public void setPsychoArrival(@Nullable BlockPos pos) {
+        psychoArrival = pos == null ? null : pos.immutable();
+    }
+
+    @Nullable
+    public BlockPos psychoArrival() {
+        return psychoArrival;
+    }
+
     private void sendForCyberpsycho() {
         if (!(level() instanceof ServerLevel server)) return;
         BlockPos near = home != null ? home : blockPosition();
         // One at a time: if one is already around, it's the one that was coming.
         if (!server.getEntitiesOfClass(Cyberpsycho.class, getBoundingBox().inflate(64)).isEmpty()) return;
-        if (Cyberpsycho.arrive(server, near, random) == null) psychoIn = PSYCHO_RETRY;
+        Cyberpsycho psycho = psychoArrival != null ? Cyberpsycho.arriveAt(server, psychoArrival, near, random) : null;
+        if (psycho == null) psycho = Cyberpsycho.arrive(server, near, random);
+        if (psycho == null) psychoIn = PSYCHO_RETRY;
     }
 
     /** Puts every trade back to unused. */
@@ -220,6 +235,7 @@ public class RipperdocNpc extends AbstractVillager {
         tag.putBoolean("Resident", resident);
         tag.putInt("Sales", sales);
         if (home != null) tag.putLong("Home", home.asLong());
+        if (psychoArrival != null) tag.putLong("PsychoArrival", psychoArrival.asLong());
         tag.putInt("Restock", restockIn);
         tag.putInt("PsychoIn", psychoIn);
     }
@@ -241,10 +257,15 @@ public class RipperdocNpc extends AbstractVillager {
             restrictTo(home, HOME_RADIUS);
         }
         //?}
+        //? if >=26.3 {
+        /*psychoArrival = tag.read("PsychoArrival", com.mojang.serialization.Codec.LONG).map(BlockPos::of).orElse(null);
+        *///?} else {
+        psychoArrival = tag.contains("PsychoArrival") ? BlockPos.of(tag.getLong("PsychoArrival")) : null;
+        //?}
         restockIn = tag.getInt("Restock");
         psychoIn = tag.getInt("PsychoIn");
-        // Doctors saved while they still dealt in emeralds get a fresh table in the new prices.
-        if (offers != null && RipperdocTrades.usesEmeralds(offers)) offers = null;
+        // Doctors saved while they still dealt in emeralds or metal get a fresh table in scrap.
+        if (offers != null && RipperdocTrades.outdated(offers)) offers = null;
         setAge(Math.max(0, getAge()));
     }
 

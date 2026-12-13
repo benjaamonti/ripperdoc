@@ -28,9 +28,10 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /**
- * A ripperdoc's install service. Talking to one with an implant in hand gets a quote: the price
- * in metal and mob drops, the humanity it costs and what comes out to make room. Paying puts it in on the
- * spot, no machines needed, and leaves the patient woozy for a few seconds.
+ * A ripperdoc's install service. Talking to one with a small implant in hand gets a quote: the fee
+ * in scrap, the humanity it costs and what comes out to make room. Paying puts it in on the spot, no
+ * machines needed, and leaves the patient woozy for a few seconds. Street work like that costs more
+ * humanity than a Surgery Chamber would, and bigger parts need the chamber.
  */
 @EventBusSubscriber(modid = Ripperdoc.MOD_ID)
 public final class RipperdocService {
@@ -40,16 +41,19 @@ public final class RipperdocService {
     private RipperdocService() {}
 
     public enum Result {
-        OK, GONE, BROKEN, CANT_INSTALL, UNSAFE, CANT_AFFORD
+        OK, GONE, BROKEN, CANT_INSTALL, TOO_BIG, UNSAFE, CANT_AFFORD
     }
 
-    /** What an install would take and leave. {@code refusal} is set when the ripperdoc won't do it. */
+    /**
+     * What an install would take and leave. {@code refusal} is set when the ripperdoc won't do it;
+     * {@code streetExtra} is the humanity lost on top of what a Surgery Chamber would take.
+     */
     public record Estimate(Result result, @Nullable Component refusal, List<ItemStack> price, int humanityNow, int humanityAfter,
-                           int maxHumanity, List<ItemStack> returned, @Nullable SurgeryPlan.Outcome outcome) {}
+                           int maxHumanity, int streetExtra, List<ItemStack> returned, @Nullable SurgeryPlan.Outcome outcome) {}
 
     /** The quote shown to the player. */
     public record Quote(int npcId, boolean mainHand, ItemStack implant, List<ItemStack> price, int humanityNow, int humanityAfter,
-                        int maxHumanity, List<ItemStack> returned) implements CustomPacketPayload {
+                        int maxHumanity, int streetExtra, List<ItemStack> returned) implements CustomPacketPayload {
         public static final Type<Quote> TYPE = new Type<>(Ripperdoc.id("ripperdoc_quote"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Quote> CODEC = StreamCodec.of((buf, quote) -> {
             buf.writeVarInt(quote.npcId());
@@ -59,10 +63,11 @@ public final class RipperdocService {
             buf.writeInt(quote.humanityNow());
             buf.writeInt(quote.humanityAfter());
             buf.writeVarInt(quote.maxHumanity());
+            buf.writeVarInt(quote.streetExtra());
             ItemStack.OPTIONAL_LIST_STREAM_CODEC.encode(buf, quote.returned());
         }, buf -> new Quote(buf.readVarInt(), buf.readBoolean(), ItemStack.STREAM_CODEC.decode(buf),
                 ItemStack.OPTIONAL_LIST_STREAM_CODEC.decode(buf),
-                buf.readInt(), buf.readInt(), buf.readVarInt(), ItemStack.OPTIONAL_LIST_STREAM_CODEC.decode(buf)));
+                buf.readInt(), buf.readInt(), buf.readVarInt(), buf.readVarInt(), ItemStack.OPTIONAL_LIST_STREAM_CODEC.decode(buf)));
 
         @Override
         public Type<Quote> type() {
@@ -82,7 +87,7 @@ public final class RipperdocService {
         }
     }
 
-    /** What a ripperdoc charges to put an implant in: metal and mob drops. Empty means free. */
+    /** What a ripperdoc charges to put an implant in, in scrap. Empty means free. */
     public static List<ItemStack> price(ItemStack stack) {
         return RipperdocPrices.installFee(stack);
     }
@@ -98,8 +103,11 @@ public final class RipperdocService {
             return refuse(Result.CANT_INSTALL, Component.translatable("ripperdoc.npc.not_an_implant"), now, max);
         }
         if (Wear.isBroken(held)) return refuse(Result.BROKEN, Component.translatable("ripperdoc.npc.broken"), now, max);
+        if (!RipperdocPrices.streetInstallable(implant)) {
+            return refuse(Result.TOO_BIG, Component.translatable("ripperdoc.npc.too_big"), now, max);
+        }
 
-        SurgeryPlan.Outcome outcome = SurgeryPlan.simulate(data, List.of(), List.of(held.copyWithCount(1)), max);
+        SurgeryPlan.Outcome outcome = SurgeryPlan.simulate(data, List.of(), List.of(held.copyWithCount(1)), max, true);
         if (!outcome.failures().isEmpty()) {
             return refuse(Result.CANT_INSTALL, outcome.failures().get(0).reason().message(), now, max);
         }
@@ -109,11 +117,13 @@ public final class RipperdocService {
         }
         List<ItemStack> price = price(held);
         Result result = RipperdocPrices.canPay(player, price) ? Result.OK : Result.CANT_AFFORD;
-        return new Estimate(result, null, price, now, outcome.humanity(), max, outcome.returned(), outcome);
+        int inChamber = SurgeryPlan.simulate(data, List.of(), List.of(held.copyWithCount(1)), max).humanity();
+        int extra = Math.max(0, inChamber - outcome.humanity());
+        return new Estimate(result, null, price, now, outcome.humanity(), max, extra, outcome.returned(), outcome);
     }
 
     private static Estimate refuse(Result result, Component why, int now, int max) {
-        return new Estimate(result, why, List.of(), now, now, max, List.of(), null);
+        return new Estimate(result, why, List.of(), now, now, max, 0, List.of(), null);
     }
 
     /** Sends the player a quote for the implant in their hand, or tells them why not. */
@@ -127,7 +137,7 @@ public final class RipperdocService {
         }
         PacketDistributor.sendToPlayer(player, new Quote(npc.getId(), hand == InteractionHand.MAIN_HAND,
                 held.copyWithCount(1), estimate.price(), estimate.humanityNow(), estimate.humanityAfter(),
-                estimate.maxHumanity(), estimate.returned()));
+                estimate.maxHumanity(), estimate.streetExtra(), estimate.returned()));
     }
 
     /** Takes the payment and puts the implant in. Checks everything again, since time has passed. */
@@ -162,7 +172,7 @@ public final class RipperdocService {
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("2").optional();
+        PayloadRegistrar registrar = event.registrar("3").optional();
         registrar.playToClient(Quote.TYPE, Quote.CODEC, (payload, context) -> ClientHandlers.quote(payload));
         registrar.playToServer(Accept.TYPE, Accept.CODEC, (payload, context) -> {
             if (!(context.player() instanceof ServerPlayer player)) return;

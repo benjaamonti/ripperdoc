@@ -17,14 +17,19 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.FunctionGameTestInstance;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestServer;
 import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.world.level.ChunkPos;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
 // Finds every class marked with GameTestHolder and registers each of its GameTest methods as a test
@@ -70,6 +75,7 @@ public final class GameTestRegistration {
 
     private static Consumer<GameTestHelper> run(Method method) {
         return helper -> {
+            loadAround(helper);
             try {
                 method.invoke(null, helper);
             } catch (InvocationTargetException e) {
@@ -80,6 +86,40 @@ public final class GameTestRegistration {
                 throw new IllegalStateException(e);
             }
         };
+    }
+
+    // In 1.21.1 tests are laid out next to the world spawn, whose chunks stay loaded, so whatever a test
+    // puts a few blocks outside its area still ticks, and mock players, who stand at the spawn, see what
+    // drops around them. Here only the tests' own chunks are loaded. So the chunks around each test are
+    // kept loaded while its batch runs (the runner lets go of forced chunks when a batch ends), and the
+    // spawn's for the whole run, from before the first test.
+    private static final TicketType SPAWN = new TicketType(0L, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION);
+
+    @SubscribeEvent
+    public static void registerSpawnTicket(RegisterEvent event) {
+        event.register(Registries.TICKET_TYPE, registry -> registry.register(Ripperdoc.id("test_spawn"), SPAWN));
+    }
+
+    private static ChunkPos loadedSpawn;
+
+    // The test server picks the spawn when it lays the tests out, a few ticks before the first one runs.
+    @SubscribeEvent
+    public static void loadSpawn(ServerTickEvent.Post event) {
+        if (!(event.getServer() instanceof GameTestServer)) return;
+        ServerLevel level = event.getServer().overworld();
+        ChunkPos spawn = ChunkPos.containing(level.getRespawnData().pos());
+        if (spawn.equals(loadedSpawn)) return;
+        level.getChunkSource().addTicketWithRadius(SPAWN, spawn, 4);
+        loadedSpawn = spawn;
+    }
+
+    private static void loadAround(GameTestHelper helper) {
+        net.minecraft.world.phys.AABB area = helper.getBounds().inflate(24, 0, 24);
+        for (int x = (int) Math.floor(area.minX) >> 4; x <= (int) Math.floor(area.maxX) >> 4; x++) {
+            for (int z = (int) Math.floor(area.minZ) >> 4; z <= (int) Math.floor(area.maxZ) >> 4; z++) {
+                helper.getLevel().setChunkForced(x, z, true);
+            }
+        }
     }
 
     @SubscribeEvent

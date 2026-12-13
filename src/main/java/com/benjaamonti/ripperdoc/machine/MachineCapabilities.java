@@ -19,9 +19,13 @@ public final class MachineCapabilities {
         //? if >=26.3 {
         /*event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.COMBUSTION_GENERATOR.get(),
                 (generator, side) -> generator.resources());
+        event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.SCRAPPER.get(),
+                (scrapper, side) -> scrapper.resources());
         *///?} else {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.COMBUSTION_GENERATOR.get(),
                 (generator, side) -> generator.automation());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.SCRAPPER.get(),
+                (scrapper, side) -> scrapper.automation());
         //?}
     }
 }

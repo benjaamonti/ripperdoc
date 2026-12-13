@@ -117,6 +117,15 @@ public final class ModItems {
     /** Fuel for the internal reactor: one cell keeps it running for an hour. */
     public static final DeferredItem<com.benjaamonti.ripperdoc.item.IridiumFuelCellItem> IRIDIUM_FUEL_CELL = item("iridium_fuel_cell",
             com.benjaamonti.ripperdoc.item.IridiumFuelCellItem::new, p -> p.stacksTo(16).fireResistant().rarity(Rarity.UNCOMMON));
+    /** Scrap from the Scrapper, the only thing ripperdocs take as payment. The commonest kind. */
+    public static final DeferredItem<com.benjaamonti.ripperdoc.item.ScrapItem> BROKEN_CHIP = item("broken_chip",
+            com.benjaamonti.ripperdoc.item.ScrapItem::new, p -> p);
+    /** Scrap from mid-range implants. */
+    public static final DeferredItem<com.benjaamonti.ripperdoc.item.ScrapItem> BURNT_CIRCUIT = item("burnt_circuit",
+            com.benjaamonti.ripperdoc.item.ScrapItem::new, p -> p);
+    /** Scrap from the best implants, titanium and iridium work: what the expensive parts cost. */
+    public static final DeferredItem<com.benjaamonti.ripperdoc.item.ScrapItem> DAMAGED_CORE = item("damaged_core",
+            com.benjaamonti.ripperdoc.item.ScrapItem::new, p -> p.rarity(Rarity.UNCOMMON));
     /** A cyberpsycho's neural core. Staged in a Surgery Chamber, it starts the conversion to full borg. */
     public static final DeferredItem<com.benjaamonti.ripperdoc.borg.NeuralCoreItem> NEURAL_CORE = item("neural_core",
             com.benjaamonti.ripperdoc.borg.NeuralCoreItem::new, p -> p.stacksTo(1).rarity(Rarity.EPIC).fireResistant());

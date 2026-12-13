@@ -127,6 +127,11 @@ public class ImplantItem extends Item {
         if (mounted && base > 0) {
             base = Math.round(base * RipperdocConfig.get(RipperdocConfig.MOUNTED_UPGRADE_HUMANITY) / 100f);
         }
+        // Street work, put in by a ripperdoc without a Surgery Chamber, takes more out of you.
+        if (isStreetInstalled(stack) && base > 0) {
+            int percent = RipperdocConfig.get(RipperdocConfig.STREET_INSTALL_EXTRA_HUMANITY);
+            if (percent > 0) base += Math.max(1, (int) Math.ceil(base * percent / 100.0));
+        }
         return base;
     }
 
@@ -238,6 +243,25 @@ public class ImplantItem extends Item {
         return Boolean.TRUE.equals(stack.get(ModDataComponents.MILITARY_GRADE.get()));
     }
 
+    public static boolean isStreetInstalled(ItemStack stack) {
+        return Boolean.TRUE.equals(stack.get(ModDataComponents.STREET_INSTALLED.get()));
+    }
+
+    /** A copy marked as put in by a ripperdoc rather than a Surgery Chamber. */
+    public static ItemStack streetInstalled(ItemStack stack) {
+        ItemStack copy = stack.copy();
+        copy.set(ModDataComponents.STREET_INSTALLED.get(), true);
+        return copy;
+    }
+
+    /** A copy without the street-work mark, for a part going in through a Surgery Chamber. */
+    public static ItemStack chamberInstalled(ItemStack stack) {
+        if (!isStreetInstalled(stack)) return stack;
+        ItemStack copy = stack.copy();
+        copy.remove(ModDataComponents.STREET_INSTALLED.get());
+        return copy;
+    }
+
     public static ItemStack militaryGrade(ItemStack stack) {
         stack.set(ModDataComponents.MILITARY_GRADE.get(), true);
         return stack;
@@ -282,6 +306,9 @@ public class ImplantItem extends Item {
         }
         if (isMilitaryGrade(stack)) {
             tooltip.add(Component.translatable("ripperdoc.quality.military_grade").withStyle(ChatFormatting.GOLD));
+        }
+        if (isStreetInstalled(stack)) {
+            tooltip.add(Component.translatable("ripperdoc.quality.street_installed").withStyle(ChatFormatting.DARK_RED));
         }
         if (Wear.isIridium(stack) && !isNatural() && essential() == null) {
             tooltip.add(Component.translatable("ripperdoc.wear.iridium").withStyle(ChatFormatting.AQUA));

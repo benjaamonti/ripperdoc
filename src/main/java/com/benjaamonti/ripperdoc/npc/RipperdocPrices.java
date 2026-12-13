@@ -4,6 +4,7 @@ import com.benjaamonti.ripperdoc.RipperdocConfig;
 import com.benjaamonti.ripperdoc.cyberware.Essential;
 import com.benjaamonti.ripperdoc.cyberware.ImplantItem;
 import com.benjaamonti.ripperdoc.cyberware.LimbTier;
+import com.benjaamonti.ripperdoc.cyberware.Wear;
 import com.benjaamonti.ripperdoc.registry.ModItems;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,58 +17,78 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 
 /**
- * What a ripperdoc takes instead of money: metal for the work and something taken off a kill.
- * The more serious the part, the harder both are to come by.
+ * What a ripperdoc takes instead of money: scrap, which only the Scrapper makes, by breaking implants
+ * down. The more serious the part, the rarer the scrap it costs.
  */
 public final class RipperdocPrices {
     private RipperdocPrices() {}
 
     /** How serious a part is, from street work to the last upgrade there is. */
     public enum Tier {
-        /** Small add-ons: copper and bones. */
-        BASIC(() -> Items.COPPER_INGOT, 6, () -> Items.BONE, 4),
-        /** Everyday chrome: iron and spider eyes. */
-        COMMON(() -> Items.IRON_INGOT, 4, () -> Items.SPIDER_EYE, 3),
-        /** Serious work: gold and gunpowder. */
-        ADVANCED(() -> Items.GOLD_INGOT, 3, () -> Items.GUNPOWDER, 4),
-        /** Top-shelf parts: a diamond and ender pearls. */
-        PRO(() -> Items.DIAMOND, 1, () -> Items.ENDER_PEARL, 2),
-        /** Titanium work and the heaviest implants: titanium and blaze rods. */
-        ELITE(ModItems.TITANIUM_INGOT, 3, () -> Items.BLAZE_ROD, 2),
-        /** Iridium work: an iridium ingot and a ghast tear. */
-        IRIDIUM(ModItems.IRIDIUM_INGOT, 1, () -> Items.GHAST_TEAR, 1);
+        /** Small add-ons. */
+        BASIC(2, 0, 0, 2, 0, 0),
+        /** Everyday chrome. */
+        COMMON(4, 0, 0, 3, 0, 0),
+        /** Serious work. */
+        ADVANCED(3, 1, 0, 2, 1, 0),
+        /** Top-shelf parts. */
+        PRO(0, 3, 0, 1, 2, 0),
+        /** Titanium work and the heaviest implants. */
+        ELITE(0, 2, 1, 1, 1, 1),
+        /** Iridium work. */
+        IRIDIUM(0, 0, 3, 0, 1, 2);
 
-        private final Supplier<? extends Item> metal;
-        private final int metalCount;
-        private final Supplier<? extends Item> trophy;
-        private final int trophyCount;
+        private final int[] fee;
+        private final int[] scrap;
 
-        Tier(Supplier<? extends Item> metal, int metalCount, Supplier<? extends Item> trophy, int trophyCount) {
-            this.metal = metal;
-            this.metalCount = metalCount;
-            this.trophy = trophy;
-            this.trophyCount = trophyCount;
+        Tier(int chips, int circuits, int cores, int chipsOut, int circuitsOut, int coresOut) {
+            this.fee = new int[] {chips, circuits, cores};
+            this.scrap = new int[] {chipsOut, circuitsOut, coresOut};
         }
 
         /** What putting in a part of this tier costs, before the server's multiplier. */
         public List<ItemStack> fee() {
-            return List.of(new ItemStack(metal.get(), metalCount), new ItemStack(trophy.get(), trophyCount));
+            return stacks(fee, 1.0);
         }
 
         /** What buying a new part of this tier costs: half again the fee, since the part comes with it. */
         public List<ItemStack> salePrice() {
-            return List.of(new ItemStack(metal.get(), Mth.ceil(metalCount * 1.5)),
-                    new ItemStack(trophy.get(), Mth.ceil(trophyCount * 1.5)));
+            return stacks(fee, 1.5);
+        }
+
+        /** What the Scrapper breaks a part of this tier into. */
+        public List<ItemStack> scrap() {
+            return stacks(scrap, 1.0);
         }
 
         private Tier atLeast(Tier other) {
             return ordinal() >= other.ordinal() ? this : other;
         }
+    }
+
+    /** The three kinds of scrap, from the most common to the rarest. */
+    @SuppressWarnings("unchecked")
+    private static final Supplier<? extends Item>[] SCRAP = new Supplier[] {
+            ModItems.BROKEN_CHIP, ModItems.BURNT_CIRCUIT, ModItems.DAMAGED_CORE};
+
+    private static List<ItemStack> stacks(int[] counts, double factor) {
+        List<ItemStack> list = new ArrayList<>();
+        for (int i = 0; i < counts.length; i++) {
+            if (counts[i] > 0) list.add(new ItemStack(SCRAP[i].get(), Mth.ceil(counts[i] * factor)));
+        }
+        return list;
+    }
+
+    /** True for the scrap the Scrapper makes: what ripperdocs take as payment. */
+    public static boolean isScrap(ItemStack stack) {
+        for (Supplier<? extends Item> scrap : SCRAP) {
+            if (stack.is(scrap.get())) return true;
+        }
+        return false;
     }
 
     /** How serious an implant is: its humanity cost, raised to the metal it's made of. */
@@ -84,14 +105,44 @@ public final class RipperdocPrices {
                 case IRIDIUM -> Tier.IRIDIUM;
             };
         }
-        // Base cost, so a scavenged or military-grade part costs the same as a new one.
-        int humanity = Math.abs(implant.humanityCost(new ItemStack(item)));
+        int humanity = baseHumanity(implant);
         Tier tier = humanity <= 2 ? Tier.BASIC
                 : humanity <= 5 ? Tier.COMMON
                 : humanity <= 9 ? Tier.ADVANCED
                 : humanity <= 14 ? Tier.PRO
                 : Tier.ELITE;
         return path.contains("titanium") ? tier.atLeast(Tier.ELITE) : tier;
+    }
+
+    /** Humanity a new copy costs, so a scavenged or military-grade part costs the same as a new one. */
+    private static int baseHumanity(ImplantItem implant) {
+        return Math.abs(implant.humanityCost(new ItemStack(implant)));
+    }
+
+    /**
+     * Whether a ripperdoc will put this in on the street: small parts only. Cyberlimbs, titanium and
+     * iridium work, and anything costing more humanity than the server allows need a Surgery Chamber.
+     */
+    public static boolean streetInstallable(Item item) {
+        if (!(item instanceof ImplantItem implant) || implant.isNatural() || isLimb(implant)) return false;
+        String path = BuiltInRegistries.ITEM.getKey(item).getPath();
+        if (path.contains("titanium") || path.contains("iridium")) return false;
+        return baseHumanity(implant) <= RipperdocConfig.get(RipperdocConfig.STREET_INSTALL_MAX_HUMANITY);
+    }
+
+    /** What the Scrapper breaks this implant into. A broken part gives one piece less, never none. */
+    public static List<ItemStack> scrapFor(ItemStack implant) {
+        List<ItemStack> scrap = tier(implant.getItem()).scrap();
+        if (Wear.isBroken(implant)) {
+            // Lose one of the commonest pieces, as long as something is left.
+            int total = scrap.stream().mapToInt(ItemStack::getCount).sum();
+            if (total > 1) {
+                ItemStack first = scrap.get(0);
+                first.shrink(1);
+                if (first.isEmpty()) scrap.remove(0);
+            }
+        }
+        return scrap;
     }
 
     private static boolean isLimb(ImplantItem implant) {
@@ -149,7 +200,7 @@ public final class RipperdocPrices {
         }
     }
 
-    /** "6 Copper Ingot and 4 Bone", or "nothing". */
+    /** "3 × Broken Chip and 1 × Burnt Circuit", or "nothing". */
     public static Component describe(List<ItemStack> price) {
         if (price.isEmpty()) return Component.translatable("ripperdoc.npc.price.free");
         MutableComponent text = Component.empty();

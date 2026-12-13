@@ -205,8 +205,18 @@ public class Cyberpsycho extends Monster implements Chromed {
         spawnAtLocation(new ItemStack(ModItems.NEURAL_CORE.get()));
         for (ItemStack stack : militaryDrops(random)) spawnAtLocation(stack);
         if (random.nextFloat() < PSYCHO_DRIVE_CHANCE) spawnAtLocation(new ItemStack(ModItems.PSYCHO_DRIVE.get()));
-        // The titanium it tore out of the clinic, which any ripperdoc takes as payment.
-        spawnAtLocation(new ItemStack(ModItems.TITANIUM_INGOT.get(), 3 + random.nextInt(3)));
+        // Metal it tore out of the clinic, and the scrap of everything it ripped out of people:
+        // what a ripperdoc takes as payment.
+        spawnAtLocation(new ItemStack(ModItems.TITANIUM_INGOT.get(), 2 + random.nextInt(3)));
+        spawnAtLocation(new ItemStack(ModItems.IRIDIUM_INGOT.get()));
+        for (ItemStack scrap : scrapDrops(random)) spawnAtLocation(scrap);
+    }
+
+    /** 3 to 5 broken chips, 1 or 2 burnt circuits and a damaged core. */
+    public static List<ItemStack> scrapDrops(RandomSource random) {
+        return List.of(new ItemStack(ModItems.BROKEN_CHIP.get(), 3 + random.nextInt(3)),
+                new ItemStack(ModItems.BURNT_CIRCUIT.get(), 1 + random.nextInt(2)),
+                new ItemStack(ModItems.DAMAGED_CORE.get()));
     }
 
     /** Implants that can be built, picked at random, distinct, all military-grade and new. */
@@ -233,19 +243,40 @@ public class Cyberpsycho extends Monster implements Chromed {
             int r = 10 + random.nextInt(11);
             int x = near.getX() + (int) Math.round(Math.cos(angle) * r);
             int z = near.getZ() + (int) Math.round(Math.sin(angle) * r);
-            BlockPos pos = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
-            if (!SpawnPlacementTypes.ON_GROUND.isSpawnPositionOk(level, pos, ModEntities.CYBERPSYCHO.get())) continue;
-            if (!level.noCollision(ModEntities.CYBERPSYCHO.get().getSpawnAABB(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5))) continue;
-            Cyberpsycho psycho = ModEntities.CYBERPSYCHO.get().spawn(level, pos, MobSpawnType.EVENT);
-            if (psycho == null) continue;
-            for (ServerPlayer player : level.getPlayers(p -> p.distanceToSqr(Vec3.atCenterOf(near)) < 64 * 64)) {
-                player.sendSystemMessage(Component.translatable("ripperdoc.cyberpsycho.arrives")
-                        .withStyle(net.minecraft.ChatFormatting.RED));
-            }
-            level.playSound(null, pos, SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 2.0f, 0.8f);
-            return psycho;
+            Cyberpsycho psycho = spawnAt(level, new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z), near);
+            if (psycho != null) return psycho;
         }
         return null;
+    }
+
+    /**
+     * Brings a cyberpsycho in at a set spot, such as the entry hall of an underground clinic, or right
+     * next to it if something is in the way, and warns players around {@code near}. Returns null if
+     * there's no room there.
+     */
+    @Nullable
+    public static Cyberpsycho arriveAt(ServerLevel level, BlockPos spot, BlockPos near, RandomSource random) {
+        if (!level.isLoaded(spot)) return null;
+        for (int i = 0; i < 9; i++) {
+            BlockPos pos = i == 0 ? spot : spot.offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2);
+            Cyberpsycho psycho = spawnAt(level, pos, near);
+            if (psycho != null) return psycho;
+        }
+        return null;
+    }
+
+    @Nullable
+    private static Cyberpsycho spawnAt(ServerLevel level, BlockPos pos, BlockPos near) {
+        if (!SpawnPlacementTypes.ON_GROUND.isSpawnPositionOk(level, pos, ModEntities.CYBERPSYCHO.get())) return null;
+        if (!level.noCollision(ModEntities.CYBERPSYCHO.get().getSpawnAABB(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5))) return null;
+        Cyberpsycho psycho = ModEntities.CYBERPSYCHO.get().spawn(level, pos, MobSpawnType.EVENT);
+        if (psycho == null) return null;
+        for (ServerPlayer player : level.getPlayers(p -> p.distanceToSqr(Vec3.atCenterOf(near)) < 64 * 64)) {
+            player.sendSystemMessage(Component.translatable("ripperdoc.cyberpsycho.arrives")
+                    .withStyle(net.minecraft.ChatFormatting.RED));
+        }
+        level.playSound(null, pos, SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 2.0f, 0.8f);
+        return psycho;
     }
 
     @Override

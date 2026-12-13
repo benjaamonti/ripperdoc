@@ -34,6 +34,10 @@ public final class ModDataComponents {
             b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
     /** Coated in iridium at the iridium forge: the implant no longer wears. */
+    /** Put in by a ripperdoc rather than a Surgery Chamber, so it costs more humanity. */
+    public static final Supplier<DataComponentType<Boolean>> STREET_INSTALLED = COMPONENTS.registerComponentType("street_installed",
+            b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+
     public static final Supplier<DataComponentType<Boolean>> IRIDIUM_COATED = COMPONENTS.registerComponentType("iridium_coated",
             b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
 
