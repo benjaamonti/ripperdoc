@@ -24,28 +24,50 @@ import net.minecraft.world.level.Level;
  * <pre>{"type": "ripperdoc:engineering", "result": {"id": "ripperdoc:cybereyes"},
  *  "components": [{"id": "ripperdoc:chrome_plating", "count": 1}, ...]}</pre>
  */
+//? if >=26.3 {
+/*// Recipes load before items have their components, so they keep item templates and make stacks on demand.
+public record EngineeringRecipe(net.minecraft.world.item.ItemStackTemplate resultTemplate, List<net.minecraft.world.item.ItemStackTemplate> componentTemplates)
+        implements Recipe<RecipeInput> {
+    public static final MapCodec<EngineeringRecipe> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+            net.minecraft.world.item.ItemStackTemplate.CODEC.fieldOf("result").forGetter(EngineeringRecipe::resultTemplate),
+            net.minecraft.world.item.ItemStackTemplate.CODEC.listOf().fieldOf("components").forGetter(EngineeringRecipe::componentTemplates)
+    ).apply(i, EngineeringRecipe::new));
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, EngineeringRecipe> STREAM_CODEC = StreamCodec.composite(
+            net.minecraft.world.item.ItemStackTemplate.STREAM_CODEC, EngineeringRecipe::resultTemplate,
+            net.minecraft.world.item.ItemStackTemplate.STREAM_CODEC.apply(net.minecraft.network.codec.ByteBufCodecs.list()), EngineeringRecipe::componentTemplates,
+            EngineeringRecipe::new);
+
+    public EngineeringRecipe {
+        componentTemplates = List.copyOf(componentTemplates);
+    }
+
+    // A fresh stack of the item this recipe builds.
+    public ItemStack result() {
+        return resultTemplate.create();
+    }
+
+    // Fresh stacks of the parts it's built from.
+    public List<ItemStack> components() {
+        return componentTemplates.stream().map(net.minecraft.world.item.ItemStackTemplate::create).toList();
+    }
+
+*///?} else {
 public record EngineeringRecipe(ItemStack result, List<ItemStack> components) implements Recipe<RecipeInput> {
     public static final MapCodec<EngineeringRecipe> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-            //? if >=26.3 {
-            /*ItemStack.CODEC.fieldOf("result").forGetter(EngineeringRecipe::result),
-            *///?} else {
             ItemStack.STRICT_SINGLE_ITEM_CODEC.fieldOf("result").forGetter(EngineeringRecipe::result),
-            //?}
             ItemStack.CODEC.listOf().fieldOf("components").forGetter(EngineeringRecipe::components)
     ).apply(i, EngineeringRecipe::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, EngineeringRecipe> STREAM_CODEC = StreamCodec.composite(
             ItemStack.STREAM_CODEC, EngineeringRecipe::result,
-            //? if >=26.3 {
-            /*ItemStack.STREAM_CODEC.apply(net.minecraft.network.codec.ByteBufCodecs.list()), EngineeringRecipe::components,
-            *///?} else {
             ItemStack.LIST_STREAM_CODEC, EngineeringRecipe::components,
-            //?}
             EngineeringRecipe::new);
 
     public EngineeringRecipe {
         components = List.copyOf(components);
     }
+//?}
 
     /** Never matches a crafting grid: the Engineering Table looks these up by result. */
     @Override
@@ -56,7 +78,7 @@ public record EngineeringRecipe(ItemStack result, List<ItemStack> components) im
     //? if >=26.3 {
     /*@Override
     public ItemStack assemble(RecipeInput input) {
-        return result.copy();
+        return result();
     }
 
     @Override

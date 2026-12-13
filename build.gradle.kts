@@ -1,3 +1,7 @@
+import java.nio.ByteBuffer
+import java.util.zip.GZIPInputStream
+import java.util.zip.GZIPOutputStream
+
 plugins {
     `java-library`
     idea
@@ -68,6 +72,8 @@ stonecutter {
             replace("import net.minecraft.gametest.framework.GameTest;", "import com.benjaamonti.ripperdoc.gametest.compat.GameTest;")
             replace("net.neoforged.neoforge.gametest.GameTestHolder", "com.benjaamonti.ripperdoc.gametest.compat.GameTestHolder")
             replace("net.neoforged.neoforge.gametest.PrefixGameTestTemplate", "com.benjaamonti.ripperdoc.gametest.compat.PrefixGameTestTemplate")
+            // Mock players only take damage once their client has loaded.
+            replace("helper.makeMockServerPlayerInLevel()", "com.benjaamonti.ripperdoc.gametest.compat.MockPlayers.inLevel(helper)")
             replace("net.neoforged.neoforge.energy.EnergyStorage", "com.benjaamonti.ripperdoc.compat.energy.EnergyStorage")
             replace("Capabilities.EnergyStorage.BLOCK", "Capabilities.Energy.BLOCK")
             replace("DataComponentInput", "net.minecraft.core.component.DataComponentGetter")
@@ -278,7 +284,10 @@ sourceSets.main {
 //  - an items/<id>.json for every item model (the trench coat keeps its dye tint),
 //  - spawn eggs, which have no shared egg template any more, use the egg of the mob each one is built on,
 //  - assets/<mod>/equipment/<material>.json and its texture for the clothes,
-//  - crafting and cooking recipes with ingredients written as plain ids and #tags.
+//  - crafting and cooking recipes with ingredients written as plain ids and #tags,
+//  - mob spawns with one pack "count",
+//  - ore features under worldgen/feature,
+//  - loot tables and loot modifiers with the newer condition and function fields.
 if (mc >= "26.3") {
     val mod = modId
     val sourceRoot = rootProject.file("src/main/resources")
@@ -343,6 +352,68 @@ if (mc >= "26.3") {
                 recipe["ingredient"]?.let { recipe["ingredient"] = ingredient(it) }
                 write(file.relativeTo(sourceRoot).invariantSeparatorsPath, recipe)
             }
+            // Mob spawns give the pack size as one "count" instead of minCount and maxCount.
+            fun spawner(value: Any?): Any? = when (value) {
+                is List<*> -> value.map { spawner(it) }
+                is Map<*, *> -> {
+                    val min = value["minCount"] as Int
+                    val max = value["maxCount"] as Int
+                    value.filterKeys { it != "minCount" && it != "maxCount" } + ("count" to if (min == max) min
+                        else mapOf("type" to "minecraft:uniform", "min_inclusive" to min, "max_inclusive" to max))
+                }
+                else -> value
+            }
+            File(sourceRoot, "data/$mod/neoforge/biome_modifier").listFiles { f -> f.name.endsWith(".json") }!!.forEach { file ->
+                @Suppress("UNCHECKED_CAST")
+                val modifier = json.parse(file) as Map<String, Any?>
+                if (modifier["type"] != "neoforge:add_spawns") return@forEach
+                write(file.relativeTo(sourceRoot).invariantSeparatorsPath, modifier + ("spawners" to spawner(modifier["spawners"])))
+            }
+            // Configured features moved to worldgen/feature, with the config inline and block states as plain ids.
+            fun state(value: Any?): Any? = when (value) {
+                is Map<*, *> -> if (value.keys == setOf("Name")) value["Name"] else value.mapValues { state(it.value) }
+                is List<*> -> value.map { state(it) }
+                else -> value
+            }
+            File(sourceRoot, "data/$mod/worldgen/configured_feature").listFiles { f -> f.name.endsWith(".json") }!!.forEach { file ->
+                @Suppress("UNCHECKED_CAST")
+                val feature = json.parse(file) as Map<String, Any?>
+                @Suppress("UNCHECKED_CAST")
+                val config = state(feature["config"]) as Map<String, Any?>
+                write("data/$mod/worldgen/feature/${file.name}", mapOf("type" to feature["type"]) + config)
+            }
+            // Loot conditions and functions name their kind with "type", and each loot entry, pool or
+            // function takes one "condition" (several go in an all_of) and one "modifier" (a list is fine).
+            lateinit var loot: (Any?) -> Any?
+            fun typed(value: Any?, key: String): Any? = (value as? Map<*, *>)
+                ?.let { node -> loot(node.mapKeys { if (it.key == key) "type" else it.key }) } ?: loot(value)
+            loot = { value ->
+                when (value) {
+                    is List<*> -> value.map { loot(it) }
+                    is Map<*, *> -> buildMap {
+                        value.forEach { (key, child) ->
+                            when (key) {
+                                "conditions" -> {
+                                    val terms = (child as List<*>).map { typed(it, "condition") }
+                                    put("condition", terms.singleOrNull() ?: mapOf("type" to "minecraft:all_of", "terms" to terms))
+                                }
+                                "terms" -> put("terms", (child as List<*>).map { typed(it, "condition") })
+                                "term" -> put("term", typed(child, "condition"))
+                                "functions" -> {
+                                    val functions = (child as List<*>).map { typed(it, "function") }
+                                    put("modifier", functions.singleOrNull() ?: functions)
+                                }
+                                else -> put(key as String, loot(child))
+                            }
+                        }
+                    }
+                    else -> value
+                }
+            }
+            File(sourceRoot, "data").walkTopDown()
+                .filter { it.isFile && it.name.endsWith(".json") }
+                .filter { it.invariantSeparatorsPath.contains("/loot_table/") || it.invariantSeparatorsPath.contains("/loot_modifiers/") }
+                .forEach { file -> write(file.relativeTo(sourceRoot).invariantSeparatorsPath, loot(json.parse(file))) }
         }
     }
     sourceSets.main { resources.srcDir(convertResources) }
@@ -351,6 +422,7 @@ if (mc >= "26.3") {
         val converted = convertedRoot.get().asFile
         duplicatesStrategy = DuplicatesStrategy.INCLUDE
         eachFile { if (!file.startsWith(converted) && File(converted, path).exists()) exclude() }
+        exclude("data/*/worldgen/configured_feature/**")
     }
 }
 
@@ -358,6 +430,26 @@ if (mc >= "26.3") {
 val gametest: SourceSet by sourceSets.creating {
     compileClasspath += sourceSets.main.get().output
     runtimeClasspath += sourceSets.main.get().output
+}
+
+// On 1.21.1 a test's block positions count from the layer under its structure, and on 26.3 from the
+// structure's own first layer, under a barrier ceiling. The test structures are empty air, so making
+// them one block taller on 26.3 puts every position the tests use back where it was on 1.21.1.
+if (mc >= "26.3") {
+    tasks.named<ProcessResources>(gametest.processResourcesTaskName) {
+        doLast {
+            val sizeTag = byteArrayOf(9, 0, 4, 's'.code.toByte(), 'i'.code.toByte(), 'z'.code.toByte(), 'e'.code.toByte(), 3, 0, 0, 0, 3)
+            destinationDir.walkTopDown().filter { it.isFile && it.extension == "nbt" && it.parentFile.name == "structure" }.forEach { file ->
+                val bytes = GZIPInputStream(file.inputStream()).use { it.readBytes() }
+                val at = (0..bytes.size - sizeTag.size).firstOrNull { i -> sizeTag.indices.all { bytes[i + it] == sizeTag[it] } }
+                    ?: error("No size in ${file.name}")
+                val buffer = ByteBuffer.wrap(bytes)
+                val y = at + sizeTag.size + 4
+                buffer.putInt(y, buffer.getInt(y) + 1)
+                GZIPOutputStream(file.outputStream()).use { it.write(bytes) }
+            }
+        }
+    }
 }
 
 neoForge {

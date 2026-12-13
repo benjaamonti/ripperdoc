@@ -147,7 +147,12 @@ public final class CyberneticsGameTests {
             float plainLoss = plain.getMaxHealth() - plain.getHealth();
             float flexibleLoss = flexible.getMaxHealth() - flexible.getHealth();
             helper.assertValueEqual(plainLoss, 7.0f, "plain fall damage");
+            //? if >=26.3 {
+            /*// Minecraft 26.3 rounds fall damage down instead of up: 2.8 hearts of damage is 2.
+            helper.assertValueEqual(flexibleLoss, 2.0f, "fall damage with the flexible skeleton");
+            *///?} else {
             helper.assertValueEqual(flexibleLoss, 3.0f, "fall damage with the flexible skeleton");
+            //?}
 
             flexible.invulnerableTime = 0;
             flexible.setHealth(flexible.getMaxHealth());

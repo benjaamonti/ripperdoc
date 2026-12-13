@@ -124,6 +124,8 @@ public final class PowerSourceGameTests {
         withSurvivor(helper, player -> {
             player.removeAllEffects();
             player.setHealth(player.getMaxHealth());
+            // Hungry enough not to heal back, or a full stomach can undo the hit on the same tick.
+            player.getFoodData().setFoodLevel(17);
             player.addEffect(new MobEffectInstance(ModEffects.IRIDIUM_POISONING, 200, PowerSources.POISON_AMPLIFIER));
             for (int i = 0; i < 25; i++) {
                 player.invulnerableTime = 0;

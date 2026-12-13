@@ -35,6 +35,9 @@ final class TestPlayers {
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);
         helper.getLevel().getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
+        //? if >=26.3 {
+        /*com.benjaamonti.ripperdoc.gametest.compat.MockPlayers.ready(player);
+        *///?}
         player.setGameMode(GameType.SURVIVAL);
         for (int i = 0; i < 61; i++) player.tick();
         return player;
