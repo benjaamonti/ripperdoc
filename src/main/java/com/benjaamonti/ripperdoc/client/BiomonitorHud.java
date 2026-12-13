@@ -92,7 +92,8 @@ public final class BiomonitorHud {
     public static void render(GuiGraphics graphics, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         LivingEntity seen = target;
-        if (seen == null || mc.player == null || mc.options.hideGui || !seen.isAlive()) return;
+        if (seen == null || mc.player == null || mc.options.hideGui || !seen.isAlive()
+                || !HudLayout.shown(HudLayout.Element.BIOMONITOR)) return;
         Font font = mc.font;
 
         List<Line> lines = new ArrayList<>();
@@ -136,8 +137,9 @@ public final class BiomonitorHud {
         int width = 0;
         for (Line line : lines) width = Math.max(width, font.width(line.text()));
         int height = lines.size() * 10 + 10;
-        int x = graphics.guiWidth() / 2 + 16;
-        int y = Mth.clamp(graphics.guiHeight() / 2 - height / 2, 4, Math.max(4, graphics.guiHeight() - height - 40));
+        HudLayout.Spot spot = HudLayout.place(HudLayout.Element.BIOMONITOR, graphics.guiWidth(), graphics.guiHeight(), width + 10, height);
+        int x = spot.x();
+        int y = spot.y();
         graphics.fill(x, y, x + width + 10, y + height, PANEL);
         graphics.fill(x, y, x + 2, y + height, FRAME);
         graphics.fill(x, y, x + 12, y + 1, FRAME);

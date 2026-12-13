@@ -20,7 +20,7 @@ import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
-/** The cyberware menu key (R, like the original), the monowire (G), the arm cannon (V, B), netrunning (H), the Sandevistan (Z), plus optional keys for zoom, crafting and reeling. */
+/** The cyberware menu key (R, like the original), the monowire (G), the arm cannon (V, B), netrunning (H), the Sandevistan (Z), plus optional keys for zoom, crafting, reeling and the HUD editor. */
 @EventBusSubscriber(modid = Ripperdoc.MOD_ID, value = Dist.CLIENT)
 public final class KeyBinds {
     public static final String CATEGORY = "key.categories.ripperdoc";
@@ -49,6 +49,9 @@ public final class KeyBinds {
     public static final KeyMapping SANDEVISTAN = new KeyMapping("key.ripperdoc.sandevistan", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, CATEGORY);
 
+    public static final KeyMapping HUD_EDITOR = new KeyMapping("key.ripperdoc.hud_editor", KeyConflictContext.IN_GAME,
+            InputConstants.UNKNOWN, CATEGORY);
+
     private KeyBinds() {}
 
     @EventBusSubscriber(modid = Ripperdoc.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
@@ -67,6 +70,7 @@ public final class KeyBinds {
             event.register(ARM_CANNON_CYCLE);
             event.register(NETRUN);
             event.register(SANDEVISTAN);
+            event.register(HUD_EDITOR);
         }
     }
 
@@ -96,6 +100,9 @@ public final class KeyBinds {
                 Zoom.cycle(Screen.hasShiftDown());
                 player.displayClientMessage(Zoom.label(), true);
             }
+        }
+        while (HUD_EDITOR.consumeClick()) {
+            if (mc.screen == null) mc.setScreen(new HudEditorScreen(null));
         }
         while (SANDEVISTAN.consumeClick()) {
             if (Implants.isActive(player, ModItems.SANDEVISTAN)) {

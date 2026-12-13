@@ -6,6 +6,9 @@ import com.benjaamonti.ripperdoc.implant.Implants;
 import com.benjaamonti.ripperdoc.netrun.Netrunning;
 import com.benjaamonti.ripperdoc.registry.ModAttachments;
 import com.benjaamonti.ripperdoc.registry.ModItems;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -15,7 +18,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Humanity readout in the bottom-left corner. With a hudjack or hudlens it also shows stored
+ * Humanity readout, in the bottom-left corner unless moved. With a hudjack or hudlens it also shows stored
  * energy and short notifications, as the original's power display did.
  */
 public final class CyberwareHud {
@@ -42,48 +45,69 @@ public final class CyberwareHud {
 
         Font font = mc.font;
         NetrunClient.renderHud(graphics, font);
-        int x = 6;
-        int y = graphics.guiHeight() - 34;
+        if (!HudLayout.shown(HudLayout.Element.STATUS)) return;
+
+        // Top to bottom: notifications, arm cannon, RAM, humanity, energy.
+        List<Row> rows = new ArrayList<>();
+        boolean hud = hasHud(player);
+        if (hud) {
+            List<HudNotifications.Notification> notes = new ArrayList<>();
+            HudNotifications.shown().forEach(notes::add);
+            Collections.reverse(notes);
+            for (HudNotifications.Notification note : notes) rows.add(Row.text(note.text(), note.color()));
+        }
+        ItemStack cannon = ArmCannon.installed(player);
+        if (!cannon.isEmpty()) {
+            ItemStack ammo = ArmCannon.selectedAmmo(cannon);
+            rows.add(Row.text(ammo.isEmpty()
+                    ? Component.translatable("ripperdoc.hud.arm_cannon.empty")
+                    : Component.translatable("ripperdoc.hud.arm_cannon", ammo.getHoverName(), ammo.getCount()), CANNON_COLOR));
+        }
+        ItemStack deck = Netrunning.deck(player);
+        if (!deck.isEmpty()) {
+            rows.add(Row.text(Component.translatable("ripperdoc.hud.ram", Netrunning.ram(player), Netrunning.maxRam(player)), RAM_COLOR));
+        }
 
         int level = data.psychosisLevel();
         int humanityColor = level > 0 ? PSYCHOSIS_COLORS[Math.min(level, 3) - 1] : HUMANITY_COLOR;
         // A glitching mind can't read its own numbers.
         int shownHumanity = Hallucinations.glitching() ? player.getRandom().nextInt(1000) - 500 : data.humanity();
-        graphics.drawString(font, Component.translatable("ripperdoc.hud.humanity", shownHumanity, data.maxHumanity()),
-                x, y, humanityColor, true);
-        drawBar(graphics, x, y + 10, data.humanity(), data.maxHumanity(), humanityColor);
+        rows.add(Row.bar(Component.translatable("ripperdoc.hud.humanity", shownHumanity, data.maxHumanity()),
+                humanityColor, data.humanity(), data.maxHumanity(), rows.isEmpty() ? 0 : 2));
 
-        int ny = y - 12;
-        ItemStack cannon = ArmCannon.installed(player);
-        if (!cannon.isEmpty()) {
-            ItemStack ammo = ArmCannon.selectedAmmo(cannon);
-            Component line = ammo.isEmpty()
-                    ? Component.translatable("ripperdoc.hud.arm_cannon.empty")
-                    : Component.translatable("ripperdoc.hud.arm_cannon", ammo.getHoverName(), ammo.getCount());
-            graphics.drawString(font, line, x, ny, CANNON_COLOR, true);
-            ny -= 10;
-        }
-        ItemStack deck = Netrunning.deck(player);
-        if (!deck.isEmpty()) {
-            graphics.drawString(font, Component.translatable("ripperdoc.hud.ram", Netrunning.ram(player), Netrunning.maxRam(player)),
-                    x, ny, RAM_COLOR, true);
-            ny -= 10;
-        }
-
-        if (!hasHud(player)) return;
-
-        for (HudNotifications.Notification note : HudNotifications.shown()) {
-            graphics.drawString(font, note.text(), x, ny, note.color(), true);
-            ny -= 10;
-        }
-
-        if (data.energyCapacity() > 0 || data.energyDemand() > 0 || data.energyProduction() > 0) {
+        if (hud && (data.energyCapacity() > 0 || data.energyDemand() > 0 || data.energyProduction() > 0)) {
             boolean starving = data.energyDemand() > data.energyProduction() + data.storedEnergy();
-            int energyColor = starving ? LOW_ENERGY_COLOR : ENERGY_COLOR;
-            int ey = y + 16;
-            graphics.drawString(font, Component.translatable("ripperdoc.hud.energy", data.storedEnergy(), data.energyCapacity()),
-                    x, ey, energyColor, true);
-            drawBar(graphics, x, ey + 10, data.storedEnergy(), data.energyCapacity(), energyColor);
+            rows.add(Row.bar(Component.translatable("ripperdoc.hud.energy", data.storedEnergy(), data.energyCapacity()),
+                    starving ? LOW_ENERGY_COLOR : ENERGY_COLOR, data.storedEnergy(), data.energyCapacity(), 3));
+        }
+
+        int width = BAR_WIDTH;
+        int height = 0;
+        for (Row row : rows) {
+            width = Math.max(width, font.width(row.text()));
+            height += row.height();
+        }
+        HudLayout.Spot spot = HudLayout.place(HudLayout.Element.STATUS, graphics.guiWidth(), graphics.guiHeight(), width, height);
+        int y = spot.y();
+        for (Row row : rows) {
+            y += row.gap();
+            graphics.drawString(font, row.text(), spot.line(width, font.width(row.text())), y, row.color(), true);
+            if (row.max() >= 0) drawBar(graphics, spot.line(width, BAR_WIDTH), y + 10, row.value(), row.max(), row.color());
+            y += row.height() - row.gap();
+        }
+    }
+
+    private record Row(Component text, int color, int value, int max, int gap) {
+        static Row text(Component text, int color) {
+            return new Row(text, color, 0, -1, 0);
+        }
+
+        static Row bar(Component text, int color, int value, int max, int gap) {
+            return new Row(text, color, value, max, gap);
+        }
+
+        int height() {
+            return gap + (max >= 0 ? 13 : 10);
         }
     }
 

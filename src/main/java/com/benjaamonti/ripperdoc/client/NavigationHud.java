@@ -102,10 +102,17 @@ public final class NavigationHud {
     public static void render(GuiGraphics graphics, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
-        if (!shown || texture == null || player == null || mc.options.hideGui || mc.getDebugOverlay().showDebugScreen()) return;
+        if (!shown || texture == null || player == null || mc.options.hideGui || mc.getDebugOverlay().showDebugScreen()
+                || !HudLayout.shown(HudLayout.Element.NAVIGATION)) return;
 
-        int x = 6;
-        int y = 6;
+        BlockPos at = player.blockPosition();
+        Component position = Component.translatable("ripperdoc.navigation.position", at.getX(), at.getY(), at.getZ());
+        Component heading = Component.translatable("ripperdoc.navigation.heading",
+                Component.translatable("ripperdoc.navigation." + player.getDirection().getSerializedName()));
+        int width = Math.max(SIZE + 4, Math.max(mc.font.width(position), mc.font.width(heading)));
+        HudLayout.Spot spot = HudLayout.place(HudLayout.Element.NAVIGATION, graphics.guiWidth(), graphics.guiHeight(), width, SIZE + 26);
+        int x = spot.line(width, SIZE + 4) + 2;
+        int y = spot.y() + 2;
         graphics.fill(x - 2, y - 2, x + SIZE + 2, y + SIZE + 2, FRAME);
         graphics.fill(x - 1, y - 1, x + SIZE + 1, y + SIZE + 1, BACKGROUND);
         graphics.blit(TEXTURE_ID, x, y, 0, 0, SIZE, SIZE, SIZE, SIZE);
@@ -121,11 +128,7 @@ public final class NavigationHud {
         pose.popPose();
 
         graphics.drawString(mc.font, "N", x + SIZE / 2 - 2, y + 1, 0xFFFFFFFF, true);
-        BlockPos at = player.blockPosition();
-        graphics.drawString(mc.font, Component.translatable("ripperdoc.navigation.position", at.getX(), at.getY(), at.getZ()),
-                x, y + SIZE + 5, TEXT, true);
-        graphics.drawString(mc.font, Component.translatable("ripperdoc.navigation.heading",
-                        Component.translatable("ripperdoc.navigation." + player.getDirection().getSerializedName())),
-                x, y + SIZE + 15, TEXT, true);
+        graphics.drawString(mc.font, position, spot.line(width, mc.font.width(position)), y + SIZE + 5, TEXT, true);
+        graphics.drawString(mc.font, heading, spot.line(width, mc.font.width(heading)), y + SIZE + 15, TEXT, true);
     }
 }

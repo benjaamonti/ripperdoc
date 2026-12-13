@@ -185,6 +185,16 @@ any other content mod.
 | **B** | Selects the next loaded slot of the arm cannon |
 | **H** | With a cyberdeck, opens the quickhack menu for the target you point at; while someone hacks you, traces the intrusion |
 | **Z** | Switches the Sandevistan on, or off early |
+| Move HUD pieces (unbound) | Opens the HUD editor |
+
+All of these can be changed in Options, Controls, Key Binds, under Ripperdoc.
+
+The HUD pieces (humanity and energy, the biomonitor's readout and the navigation map)
+can be dragged anywhere on screen, or hidden with a right-click, in the HUD editor. Open
+it from Mods, Ripperdoc, Config, or with its key. Each piece is tied to the nearest corner,
+edge or the center when you drop it, so it stays in place on other window sizes and GUI
+scales. The same config screen edits the client settings and, in single player, the
+server settings.
 
 The client config (`config/ripperdoc-client.toml`) sets how many afterimages a
 Sandevistan user leaves (fewer are drawn when the frame rate drops, none below 20
