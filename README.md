@@ -103,6 +103,23 @@ any other content mod.
   `ripperdoc:metal_detectable` says what counts). **Ocelot Paws** silence your footsteps
   and landings once both legs are cyberlegs, so sculk sensors and wardens don't hear
   you walk.
+- **Brain upgrades.** The **Ramdeck** (up to three, next to a cyberdeck) adds 4 RAM
+  and faster RAM recovery, and the **Neural Processor** adds 2 RAM, a little attack
+  speed and 50% more experience from orbs. **Kerenzikov** sometimes sidesteps a hit;
+  **Berserk** sends you into a rage of Strength II and Speed II when you drop to a
+  quarter of your health. The two don't fit together. The **Eye of Defender** blinks
+  you away from projectiles and blows you could dodge, and **IDEM** pulls you out of
+  a fight that would leave you near death, into the Nether (or back to the Overworld)
+  for 15 seconds before bringing you home.
+- **Skin and muscle upgrades.** The **Arterial Turbine** makes energy from your blood
+  flow, more the harder you move. **Synthetic Chromatophores** turn you invisible while
+  on, the **Interchangeable Faceplate** shows whatever name you gave it (or "Unknown")
+  over your head and in the player list, and **Synthetic Setules** let you climb walls
+  like a spider: push to climb, sneak to hold on, let go to slide down. **Isothermal
+  Plating** keeps you from burning, **EMP Threading** halves lightning and short
+  circuits, **Subdermal Armor** and **Metal Plating** (a replacement skin) add armor and
+  toughness. **Reinforced Tendons** (over myomer muscles) take a tenth off most hits
+  and **Ballistic Gel** takes a third off explosions.
 - **Titanium.** The premium metal. Titanium ore generates in the Overworld from
   y 32 down to bedrock, most of it around y -16, so you'll find it in deepslate more
   often than in stone. It needs an iron pickaxe and drops raw titanium (more with
@@ -177,8 +194,10 @@ Ripperdoc exists thanks to the mods that came before it:
   Chip, the Trajectory Calculator, the Biomonitor and the arm weapons (Drill Fist,
   Firestarter, Pneumatic Wrist, Ripper Claw, Arc Cannon, Heavy Knuckles and Mantis
   Blades), the Metal Detector, Ocelot Paws and the brain upgrades (Ramdeck, Neural
-  Processor, Kerenzikov, Berserk, Eye of Defender and IDEM) from its implants of the
-  same name. The monovision and multioptics face
+  Processor, Kerenzikov, Berserk, Eye of Defender and IDEM) and the skin and muscle
+  upgrades (Arterial Turbine, Synthetic Chromatophores, Interchangeable Faceplate,
+  Isothermal Plating, Subdermal Armor, Synthetic Setules, Metal Plating, EMP Threading,
+  Reinforced Tendons and Ballistic Gel) from its implants of the same name. The monovision and multioptics face
   textures, the arm weapon and ocelot paw models and their textures, and the metal
   detector's beeping are its own.
 - **[Yori3o's Grappling Hooks](https://github.com/yori3o/Yori3osGrapplingHooks)** by **yori3o**.

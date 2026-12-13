@@ -39,7 +39,8 @@ public final class ZombieWare {
                 "flexible_titanium_skeleton", "titanium_skull", "drill_fist", "firestarter", "pneumatic_wrist", "ripper_claw",
                 "arc_cannon", "heavy_knuckles", "copper_mantis_blade", "iron_mantis_blade", "titanium_mantis_blade", "metal_detector",
                 "ocelot_paws", "neural_processor", "kerenzikov", "berserk", "eye_of_defender", "idem");
-        w(UNCOMMON, "ramdeck");
+        w(UNCOMMON, "ramdeck", "arterial_turbine", "subdermal_armor", "emp_threading", "reinforced_tendons", "ballistic_gel");
+        w(RARE, "synthetic_chromatophores", "interchangeable_faceplate", "isothermal_plating", "synthetic_setules", "metal_plating");
     }
 
     private static void w(int weight, String... ids) {

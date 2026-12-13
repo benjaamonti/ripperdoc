@@ -51,6 +51,7 @@ public final class ModItems {
     private static final ResourceLocation CYBERDECK_ID = Ripperdoc.id("cyberdeck");
     private static final ResourceLocation KERENZIKOV_ID = Ripperdoc.id("kerenzikov");
     private static final ResourceLocation BERSERK_ID = Ripperdoc.id("berserk");
+    private static final ResourceLocation MYOMER_MUSCLE_ID = Ripperdoc.id("myomer_muscle");
     private static final ResourceLocation INTERNAL_BATTERY_ID = Ripperdoc.id("internal_battery");
     private static final ResourceLocation ULTRADENSE_CAPACITOR_ID = Ripperdoc.id("ultradense_capacitor");
     private static final ResourceLocation BONELACING_ID = Ripperdoc.id("bonelacing");
@@ -392,6 +393,57 @@ public final class ModItems {
             .energyUse(10)
             .onSecond(ImplantTickers::immunosuppressant));
 
+    // Skin upgrades adapted from Cybernetics.
+
+    /** A turbine in the arteries: makes energy from blood flow, more the harder you're working. */
+    public static final DeferredItem<ImplantItem> ARTERIAL_TURBINE = implant("arterial_turbine", BodySlot.SKIN, b -> b
+            .humanity(3)
+            .maxInstalled(3)
+            .energyProduction(com.benjaamonti.ripperdoc.implant.SkinUpgrades.TURBINE_STRAIN)
+            .producer(com.benjaamonti.ripperdoc.implant.SkinUpgrades::turbine));
+
+    /** Camouflage skin: invisible while switched on, at a steep energy cost. */
+    public static final DeferredItem<ImplantItem> SYNTHETIC_CHROMATOPHORES = implant("synthetic_chromatophores", BodySlot.SKIN, b -> b
+            .humanity(8)
+            .energyUse(15)
+            .toggleable()
+            .onSecond(com.benjaamonti.ripperdoc.implant.SkinUpgrades::chromatophores));
+
+    /** Shows the name it was given at an anvil in place of yours. */
+    public static final DeferredItem<ImplantItem> INTERCHANGEABLE_FACEPLATE = implant("interchangeable_faceplate", BodySlot.SKIN, b -> b
+            .humanity(8)
+            .toggleable()
+            .onSecond(com.benjaamonti.ripperdoc.implant.SkinUpgrades::faceplate));
+
+    /** Heat-proof plating: fire and lava can't hurt you. */
+    public static final DeferredItem<ImplantItem> ISOTHERMAL_PLATING = implant("isothermal_plating", BodySlot.SKIN, b -> b
+            .humanity(10)
+            .energyUse(2)
+            .onSecond(com.benjaamonti.ripperdoc.implant.SkinUpgrades::isothermal));
+
+    public static final DeferredItem<ImplantItem> SUBDERMAL_ARMOR = implant("subdermal_armor", BodySlot.SKIN, b -> b
+            .humanity(6)
+            .maxInstalled(3)
+            .attribute(Attributes.ARMOR, 4.0, Operation.ADD_VALUE));
+
+    /** Microscopic hairs that grip any surface, so you can climb walls. */
+    public static final DeferredItem<ImplantItem> SYNTHETIC_SETULES = implant("synthetic_setules", BodySlot.SKIN, b -> b
+            .humanity(4)
+            .energyUse(1)
+            .toggleable());
+
+    /** Titanium plates in place of skin. */
+    public static final DeferredItem<ImplantItem> METAL_PLATING = implant("metal_plating", BodySlot.SKIN, b -> b
+            .essential(Essential.SKIN)
+            .humanity(4)
+            .attribute(Attributes.ARMOR_TOUGHNESS, 6.0, Operation.ADD_VALUE)
+            .onSecond(com.benjaamonti.ripperdoc.implant.SkinUpgrades::metalSparks));
+
+    /** Shielding woven under the skin against electric attacks. */
+    public static final DeferredItem<ImplantItem> EMP_THREADING = implant("emp_threading", BodySlot.SKIN, b -> b
+            .humanity(4)
+            .energyUse(1));
+
     // ---- Muscles ----
 
     public static final DeferredItem<ImplantItem> WIRED_REFLEXES = implant("wired_reflexes", BodySlot.MUSCLE, b -> b
@@ -408,6 +460,18 @@ public final class ModItems {
             .energyUse(3)
             .attribute(Attributes.MOVEMENT_SPEED, 0.3, Operation.ADD_MULTIPLIED_BASE)
             .attribute(Attributes.ATTACK_DAMAGE, 3.0, Operation.ADD_VALUE));
+
+    // Muscle upgrades adapted from Cybernetics.
+
+    /** Takes a tenth off most hits; a critical hit from a player still lands in full. */
+    public static final DeferredItem<ImplantItem> REINFORCED_TENDONS = implant("reinforced_tendons", BodySlot.MUSCLE, b -> b
+            .humanity(5)
+            .requiresAnyOf(MYOMER_MUSCLE_ID));
+
+    /** Gel padding around the organs: tougher, and blasts hurt less. */
+    public static final DeferredItem<ImplantItem> BALLISTIC_GEL = implant("ballistic_gel", BodySlot.MUSCLE, b -> b
+            .humanity(7)
+            .attribute(Attributes.ARMOR_TOUGHNESS, 5.0, Operation.ADD_VALUE));
 
     // ---- Bones ----
 
