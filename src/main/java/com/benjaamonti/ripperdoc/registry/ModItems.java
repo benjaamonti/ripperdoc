@@ -57,6 +57,7 @@ public final class ModItems {
 
     // ---- Materials and consumables ----
 
+    public static final DeferredItem<Item> RAW_TITANIUM = ITEMS.registerSimpleItem("raw_titanium", new Item.Properties());
     public static final DeferredItem<Item> TITANIUM_INGOT = ITEMS.registerSimpleItem("titanium_ingot", new Item.Properties());
 
     // ---- Fabrication ----

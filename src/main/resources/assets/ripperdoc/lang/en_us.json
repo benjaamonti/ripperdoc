@@ -372,5 +372,10 @@
   "ripperdoc.breach.daemon.2": "Crash system",
   "death.attack.ripperdoc.short_circuit": "%1$s was short-circuited",
   "death.attack.ripperdoc.short_circuit.player": "%1$s was short-circuited by %2$s",
-  "death.attack.ripperdoc.black_ice": "%1$s was burned by black ICE"
+  "death.attack.ripperdoc.black_ice": "%1$s was burned by black ICE",
+  "item.ripperdoc.raw_titanium": "Raw Titanium",
+  "block.ripperdoc.titanium_ore": "Titanium Ore",
+  "block.ripperdoc.deepslate_titanium_ore": "Deepslate Titanium Ore",
+  "block.ripperdoc.raw_titanium_block": "Block of Raw Titanium",
+  "block.ripperdoc.titanium_block": "Block of Titanium"
 }

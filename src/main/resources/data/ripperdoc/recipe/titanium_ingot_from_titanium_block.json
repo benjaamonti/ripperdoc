@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "ripperdoc:titanium_block"
+    }
+  ],
+  "result": {
+    "id": "ripperdoc:titanium_ingot",
+    "count": 9
+  }
+}

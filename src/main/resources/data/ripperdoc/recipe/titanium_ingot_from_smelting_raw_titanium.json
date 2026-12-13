@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "group": "titanium_ingot",
+  "cookingtime": 200,
+  "experience": 0.8,
+  "ingredient": {
+    "tag": "c:raw_materials/titanium"
+  },
+  "result": {
+    "id": "ripperdoc:titanium_ingot"
+  }
+}

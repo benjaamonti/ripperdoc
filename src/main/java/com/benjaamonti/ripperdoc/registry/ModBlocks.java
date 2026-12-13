@@ -11,6 +11,10 @@ import com.benjaamonti.ripperdoc.surgery.SurgeryChamberBlock;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.util.valueproviders.ConstantInt;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -53,6 +57,26 @@ public final class ModBlocks {
     public static final DeferredBlock<RadioPostBlock> RADIO_POST = BLOCKS.register("radio_post",
             () -> new RadioPostBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0f, 6.0f)
                     .sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops()));
+
+    // Titanium: the premium metal. Its ore sits deep, mostly in deepslate, and needs an iron pickaxe.
+    public static final DeferredBlock<DropExperienceBlock> TITANIUM_ORE = BLOCKS.register("titanium_ore",
+            () -> new DropExperienceBlock(ConstantInt.of(0),
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_ORE).strength(3.5f, 3.0f)));
+
+    public static final DeferredBlock<DropExperienceBlock> DEEPSLATE_TITANIUM_ORE = BLOCKS.register("deepslate_titanium_ore",
+            () -> new DropExperienceBlock(ConstantInt.of(0),
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_IRON_ORE).strength(5.0f, 3.0f)));
+
+    public static final DeferredBlock<Block> RAW_TITANIUM_BLOCK = BLOCKS.register("raw_titanium_block",
+            () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.RAW_IRON_BLOCK).mapColor(MapColor.TERRACOTTA_LIGHT_GRAY)));
+
+    public static final DeferredBlock<Block> TITANIUM_BLOCK = BLOCKS.register("titanium_block",
+            () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).mapColor(MapColor.METAL).strength(6.0f, 8.0f)));
+
+    public static final DeferredItem<BlockItem> TITANIUM_ORE_ITEM = ModItems.ITEMS.registerSimpleBlockItem(TITANIUM_ORE);
+    public static final DeferredItem<BlockItem> DEEPSLATE_TITANIUM_ORE_ITEM = ModItems.ITEMS.registerSimpleBlockItem(DEEPSLATE_TITANIUM_ORE);
+    public static final DeferredItem<BlockItem> RAW_TITANIUM_BLOCK_ITEM = ModItems.ITEMS.registerSimpleBlockItem(RAW_TITANIUM_BLOCK);
+    public static final DeferredItem<BlockItem> TITANIUM_BLOCK_ITEM = ModItems.ITEMS.registerSimpleBlockItem(TITANIUM_BLOCK);
 
     public static final DeferredItem<BlockItem> ROBOSURGEON_ITEM = ModItems.ITEMS.registerSimpleBlockItem(ROBOSURGEON);
 
