@@ -208,6 +208,30 @@ crafted from a book and redstone dust.
   mods' titanium works in the furnace recipes. A datapack can turn the ore off by
   replacing `data/ripperdoc/neoforge/biome_modifier/titanium_ore.json` with
   `{"type": "neoforge:none"}`.
+- **Iridium.** The metal past titanium, the way netherite is past diamond. Its ore is
+  rarer than ancient debris and only turns up in deepslate below y -48 and in the End
+  stone of the outer End islands. It needs a diamond pickaxe and drops itself; smelting
+  it gives iridium scrap, and 4 scrap with 4 titanium ingots make an ingot. The **Iridium
+  Forge** (4 titanium blocks, 2 iridium ingots, a diamond block and an engineering
+  table) works like a smithing table: a titanium cyberarm, cyberleg, mantis blade, skull
+  or flexible skeleton plus an ingot gives its iridium version, which is stronger and
+  never wears; any other implant that can wear comes out coated in iridium, and never
+  wears either. Iridium parts are only made at the forge, never from a blueprint.
+- **Full borg.** Past the last of your humanity there's a way out: losing the rest of
+  it. Every cyberpsycho drops a **Neural Core**. With a cyberheart, cybereyes, both
+  cyberarms and cyberlegs, a titanium (or iridium) skull and flexible skeleton, and 20
+  humanity or less, put the core alone in a robosurgeon's plan and close the chamber.
+  The final surgery takes 60 seconds and draws 100 energy a second from your own
+  batteries, so you'll want an ultradense capacitor; if they run dry, you die on the
+  table, the core is lost and half your wearable chrome burns out. Then comes the
+  **psychosis trial**: five minutes of a mind coming apart, while four waves of
+  containment squads come for you, each bigger than the last, the final one led by a
+  lesser cyberpsycho. Die and the core is spent; log out and the clock waits for you.
+  Survive and you're a **full borg**, for good, through death too: no humanity limit,
+  no rejection and no cyberpsychosis, 15 implants per slot instead of 10, no hunger,
+  and potions, and effects that mobs put on you, last a quarter as long. An empty battery
+  doesn't kill you any more, it shuts you down for 30 seconds, after which you reboot
+  on emergency power.
 - **Recipes.** What each implant is built from, and taken apart into, lives in
   `data/ripperdoc/recipe/engineering/` as `ripperdoc:engineering` recipes, so a
   datapack can change or add them. With [JEI](https://www.curseforge.com/minecraft/mc-mods/jei)
@@ -228,8 +252,9 @@ crafted from a book and redstone dust.
   whether implanted mobs spawn and how often elite brutes and chromed wardens turn up, what happens
   to implants when a player dies (keep them, drop them, or drop them with some worn) and
   whether new players get the field manual, and whether ripperdocs visit, how often and
-  what they charge to install, and after how many sales at a clinic a cyberpsycho comes
-  (0 turns them off).
+  what they charge to install, after how many sales at a clinic a cyberpsycho comes
+  (0 turns them off), and every number of the full borg conversion (or whether it's
+  possible at all).
 
 ## Controls
 
@@ -277,6 +302,7 @@ drawn on the player, in first person too.
 | `/ripperdoc reset <players>` | Gets a stuck player out of trouble: natural body back, implants to the inventory, effects cleared, full health |
 | `/ripperdoc energy <players> <amount>` | Sets stored energy |
 | `/ripperdoc humanity [players] <bonus>` | Sets the maximum humanity gained from engrams (yourself if no players are given); the server's `humanityCap` still applies |
+| `/ripperdoc borg <players> on\|off\|trial` | Makes players full borgs, turns them back, or starts the psychosis trial |
 
 All of them except `info` on yourself need operator permissions.
 
