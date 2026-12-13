@@ -647,5 +647,21 @@
   "ripperdoc.guide.netrunning.text": "Un **ciberdeck** en el cerebro te deja hackear jugadores y mobs con implantes que estén cerca y a la vista. Apuntá a un objetivo y apretá %1$s para abrir el menú de quickhacks. Cada quickhack cuesta RAM, que se recarga con el tiempo; un **ramdeck** suma más.\n\nEl **protocolo de brecha** abre un rompecabezas de códigos: elegí códigos de a una fila y una columna para completar los daemons y tirar las defensas del objetivo.\n\nUn **firewall**, el **ICE militar** o el **ICE negro** te protegen. Cuando alguien te está hackeando, apretá %1$s para rastrear al intruso.",
   "ripperdoc.guide.controls": "Controles y HUD",
   "ripperdoc.guide.controls.text": "Mantené %1$s para abrir el menú de cyberware, donde prendés y apagás implantes. Con un **Sandevistan**, %2$s ralentiza el tiempo a tu alrededor.\n\nLa humanidad y la energía, el biomonitor y el mapa se pueden mover u ocultar en el editor del HUD, en Mods, Ripperdoc, Configuración. La energía en pantalla necesita un **hudjack**, un hudlens o Monovision.\n\nTodas las teclas se pueden cambiar en Opciones, Controles, Asignar teclas, bajo Ripperdoc.",
-  "ripperdoc.configuration.wornDrops": "Los implantes soltados vienen gastados"
+  "ripperdoc.configuration.wornDrops": "Los implantes soltados vienen gastados",
+  "item.ripperdoc.pet_armor_plating": "Blindaje para mascotas",
+  "item.ripperdoc.pet_armor_plating.desc": "Placas bajo el pelaje: +8 de armadura y +2 de dureza.",
+  "item.ripperdoc.pet_titanium_jaw": "Mandíbula de titanio para mascotas",
+  "item.ripperdoc.pet_titanium_jaw.desc": "Las mordidas hacen 4 de daño más. Solo entra en mascotas que atacan.",
+  "item.ripperdoc.pet_leg_servos": "Servos de patas para mascotas",
+  "item.ripperdoc.pet_leg_servos.desc": "Se mueve un 30% más rápido.",
+  "item.ripperdoc.pet_nanite_regenerator": "Regenerador de nanitos para mascotas",
+  "item.ripperdoc.pet_nanite_regenerator.desc": "Cura medio corazón cada 2 segundos.",
+  "ripperdoc.pet.tooltip": "Usalo en una mascota tuya domesticada. Con tijeras y agachado le sacás el último implante.",
+  "ripperdoc.pet.installed": "%1$s instalado en %2$s",
+  "ripperdoc.pet.removed": "Le sacaste %1$s a %2$s",
+  "ripperdoc.pet.not_yours": "%s no es tu mascota",
+  "ripperdoc.pet.already": "%s ya tiene ese implante",
+  "ripperdoc.pet.doesnt_fit": "Ese implante no le entra a %s",
+  "ripperdoc.guide.pets": "Implantes para mascotas",
+  "ripperdoc.guide.pets.text": "Las mascotas domesticadas también aceptan implantes. Usá uno en tu mascota y entra en el momento, sin cirugía. Cada mascota lleva uno de cada tipo.\n\nEl **blindaje** le suma armadura, la **mandíbula de titanio** hace que muerda más fuerte (solo en mascotas que pelean, como los lobos), los **servos de patas** la hacen más rápida y el **regenerador de nanitos** la cura de a poco.\n\nAgachate y usá tijeras en la mascota para sacarle el último implante. Cuando una mascota muere, suelta sus implantes."
 }

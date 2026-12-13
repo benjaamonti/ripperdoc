@@ -99,6 +99,17 @@ public final class ModItems {
     public static final DeferredItem<FieldManualItem> FIELD_MANUAL = ITEMS.register("field_manual",
             () -> new FieldManualItem(new Item.Properties().stacksTo(1)));
 
+    // ---- Pet implants ----
+
+    public static final DeferredItem<com.benjaamonti.ripperdoc.pet.PetImplantItem> PET_ARMOR_PLATING = petImplant(com.benjaamonti.ripperdoc.pet.PetImplant.ARMOR_PLATING);
+    public static final DeferredItem<com.benjaamonti.ripperdoc.pet.PetImplantItem> PET_TITANIUM_JAW = petImplant(com.benjaamonti.ripperdoc.pet.PetImplant.TITANIUM_JAW);
+    public static final DeferredItem<com.benjaamonti.ripperdoc.pet.PetImplantItem> PET_LEG_SERVOS = petImplant(com.benjaamonti.ripperdoc.pet.PetImplant.LEG_SERVOS);
+    public static final DeferredItem<com.benjaamonti.ripperdoc.pet.PetImplantItem> PET_NANITE_REGENERATOR = petImplant(com.benjaamonti.ripperdoc.pet.PetImplant.NANITE_REGENERATOR);
+
+    private static DeferredItem<com.benjaamonti.ripperdoc.pet.PetImplantItem> petImplant(com.benjaamonti.ripperdoc.pet.PetImplant implant) {
+        return ITEMS.register(implant.itemName(), () -> new com.benjaamonti.ripperdoc.pet.PetImplantItem(implant, new Item.Properties().stacksTo(16)));
+    }
+
     /** Raises maximum humanity for good. Only found in rare chests and on bosses. */
     public static final DeferredItem<MemoryEngramItem> MEMORY_ENGRAM = ITEMS.register("memory_engram",
             () -> new MemoryEngramItem(new Item.Properties().stacksTo(16).rarity(Rarity.EPIC)));

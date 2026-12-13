@@ -154,6 +154,12 @@ crafted from a book and redstone dust.
   sneak, it outlines every living thing within 32 blocks. All of them can be hacked, and
   each may drop one of its implants, scavenged and worn (a third of them broken until
   repaired with chrome plating; the server can turn the wear off).
+- **Pet implants.** Tamed pets take implants too, with no surgery: use one on your own
+  pet. **Pet Armor Plating** adds 8 armor and 2 toughness, the **Pet Titanium Jaw** adds
+  4 bite damage (wolves and cats, or whatever the `ripperdoc:pets_that_bite` entity tag
+  lists), **Pet Leg Servos** make it 30% faster and the **Pet Nanite Regenerator** heals
+  half a heart every 2 seconds. Each pet takes one of each, and wolves and cats show them.
+  Shears while sneaking take the last one out; a pet drops its implants when it dies.
 - **Titanium.** The premium metal. Titanium ore generates in the Overworld from
   y 32 down to bedrock, most of it around y -16, so you'll find it in deepslate more
   often than in stone. It needs an iron pickaxe and drops raw titanium (more with

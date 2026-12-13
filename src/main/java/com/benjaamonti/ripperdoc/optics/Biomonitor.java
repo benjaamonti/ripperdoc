@@ -112,6 +112,11 @@ public final class Biomonitor {
         }
         List<ItemStack> implants = new ArrayList<>();
         for (ItemStack stack : Netrunning.implants(target)) implants.add(stack.copyWithCount(1));
+        if (target.hasData(com.benjaamonti.ripperdoc.registry.ModAttachments.PET_CYBERWARE)) {
+            for (var implant : com.benjaamonti.ripperdoc.pet.PetImplants.get(target).implants()) {
+                implants.add(new ItemStack(com.benjaamonti.ripperdoc.pet.PetImplantItem.byImplant(implant)));
+            }
+        }
         return new Report(target.getId(), food, saturation, effects, implants, mind);
     }
 

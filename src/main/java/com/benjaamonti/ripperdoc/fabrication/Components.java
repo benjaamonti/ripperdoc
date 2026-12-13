@@ -69,7 +69,8 @@ public final class Components {
             // so neither has a recipe.
             boolean implant = item instanceof ImplantItem implantItem && !implantItem.isNatural()
                     && item != ModItems.CREATIVE_CAPACITOR.get() && item != ModItems.SONAR_IMPLANT.get();
-            if (implant || item instanceof KatanaItem || item instanceof ArmorItem) items.add(item);
+            if (implant || item instanceof KatanaItem || item instanceof ArmorItem
+                    || item instanceof com.benjaamonti.ripperdoc.pet.PetImplantItem) items.add(item);
         }
         items.sort((a, b) -> BuiltInRegistries.ITEM.getKey(a).compareTo(BuiltInRegistries.ITEM.getKey(b)));
         return items;
