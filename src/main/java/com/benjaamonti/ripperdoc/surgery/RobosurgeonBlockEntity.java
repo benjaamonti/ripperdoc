@@ -329,9 +329,11 @@ public class RobosurgeonBlockEntity extends BlockEntity {
             return;
         }
         BlockPos bed = chamber.bed();
-        boolean morning = FullBorg.wokenByMorning(patient);
-        if (patient.level() == level && !lyingOnTable(patient) && morning && chamber.table().intersects(patient.getBoundingBox())) {
-            // The night ended for everyone, but the patient is strapped down: back onto the table.
+        // A hit (rejection pains included) or the night ending for everyone wakes a sleeper, but the
+        // patient is strapped down: back onto the table. Only getting up yourself calls it off.
+        boolean knocked = FullBorg.wokenByMorning(patient) || patient.invulnerableTime > 0;
+        if (patient.level() == level && !lyingOnTable(patient) && knocked
+                && chamber.box().inflate(1).intersects(patient.getBoundingBox())) {
             patient.startSleeping(bed);
         }
         if (patient.level() != level || !lyingOnTable(patient)) {
@@ -499,16 +501,15 @@ public class RobosurgeonBlockEntity extends BlockEntity {
 
     /** Stops an operation under way, for when the Robosurgeon is taken down. */
     public void cancel() {
-        if (isOperating()) finish(false);
+        if (!isOperating()) return;
+        // Torn out mid-conversion: nothing was done yet, so the core goes back to the patient.
+        if (finalSurgery && patient != null && patient.isAlive()) FinalSurgery.abort(patient);
+        finish(false);
     }
 
     public void dropContents() {
         if (level == null) return;
-        if (finalSurgery && patient != null && patient.isAlive()) {
-            // Torn out mid-conversion: nothing was done yet, so the core goes back to the patient.
-            FinalSurgery.abort(patient);
-            finish(false);
-        }
+        cancel();
         for (int i = 0; i < staged.getSlots(); i++) {
             Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), staged.getStackInSlot(i));
             staged.setStackInSlot(i, ItemStack.EMPTY);

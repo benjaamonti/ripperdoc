@@ -23,6 +23,7 @@ import com.benjaamonti.ripperdoc.surgery.SurgeryChamberBlock;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -42,8 +43,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -206,41 +206,111 @@ public final class BorgGameTests {
         }
     }
 
-    @GameTest(template = "empty", timeoutTicks = 200, batch = BATCH)
+    private static SurgeryChamberBlock.Machine buildChamber(GameTestHelper helper) {
+        SurgeryChamberBlock block = ModBlocks.SURGERY_CHAMBER.get();
+        SurgeryChamberBlock.Machine local = new SurgeryChamberBlock.Machine(new BlockPos(1, 1, 0), Direction.SOUTH);
+        for (int x = 0; x < 3; x++) {
+            for (int y = 0; y < 3; y++) {
+                for (int z = 0; z < 3; z++) helper.setBlock(local.part(x, y, z), block.part(Direction.SOUTH, x, y, z));
+            }
+        }
+        helper.setBlock(new BlockPos(3, 1, 2), ModBlocks.ROBOSURGEON.get());
+        helper.setBlock(new BlockPos(1, 1, -1), Blocks.AIR);
+        helper.setBlock(new BlockPos(1, 2, -1), Blocks.AIR);
+        return new SurgeryChamberBlock.Machine(helper.absolutePos(local.foot()), Direction.SOUTH);
+    }
+
+    /** A player with the whole body the conversion asks for, standing at the foot of the table, the core planned. */
     @SuppressWarnings("removal")
+    private static ServerPlayer readyPatient(GameTestHelper helper, SurgeryChamberBlock.Machine machine, RobosurgeonBlockEntity surgeon) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        BlockPos exit = machine.exit();
+        player.moveTo(exit.getX() + 0.5, exit.getY(), exit.getZ() + 0.5);
+        buildReadyBody(helper, player);
+        surgeon.startPlan(player);
+        surgeon.staged().setStackInSlot(0, stack(ModItems.NEURAL_CORE.get()));
+        return player;
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200, batch = BATCH)
     public static void robosurgeonRunsTheFinalSurgery(GameTestHelper helper) {
         int previousSeconds = RipperdocConfig.FULL_BORG_SURGERY_SECONDS.get();
         int previousHumanity = RipperdocConfig.FULL_BORG_MAX_HUMANITY.get();
         RipperdocConfig.FULL_BORG_SURGERY_SECONDS.set(2);
         RipperdocConfig.FULL_BORG_MAX_HUMANITY.set(RipperdocConfig.MAX_HUMANITY.get());
 
-        BlockPos lower = new BlockPos(0, 1, 0);
-        BlockState chamber = ModBlocks.SURGERY_CHAMBER.get().defaultBlockState();
-        helper.setBlock(lower, chamber);
-        helper.setBlock(lower.above(), chamber.setValue(SurgeryChamberBlock.HALF, DoubleBlockHalf.UPPER));
-        helper.setBlock(lower.above(2), ModBlocks.ROBOSURGEON.get());
-
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        BlockPos absolute = helper.absolutePos(lower);
-        player.moveTo(absolute.getX() + 0.5, absolute.getY() + 1.0 / 16.0, absolute.getZ() + 0.5);
-        buildReadyBody(helper, player);
-
-        RobosurgeonBlockEntity surgeon = helper.getBlockEntity(lower.above(2));
-        surgeon.startPlan(player);
-        surgeon.staged().setStackInSlot(0, stack(ModItems.NEURAL_CORE.get()));
-        SurgeryChamberBlock.setOpen(helper.getLevel(), absolute, false);
-        surgeon.onDoorClosed(absolute, player);
+        SurgeryChamberBlock.Machine machine = buildChamber(helper);
+        RobosurgeonBlockEntity surgeon = helper.getBlockEntity(new BlockPos(3, 1, 2));
+        ServerPlayer player = readyPatient(helper, machine, surgeon);
+        surgeon.onPatientLay(machine, player);
         helper.assertTrue(surgeon.isOperating(), "the final surgery should start");
+        helper.assertTrue(player.isSleeping(), "the patient lies on the table");
         helper.assertValueEqual(FinalSurgery.state(player).stage(), BorgState.Stage.SURGERY, "stage");
         helper.assertTrue(surgeon.staged().getStackInSlot(0).isEmpty(), "the core is spent");
 
         helper.succeedWhen(() -> {
             helper.assertFalse(surgeon.isOperating(), "still operating");
             helper.assertValueEqual(FinalSurgery.state(player).stage(), BorgState.Stage.TRIAL, "on to the trial");
+            helper.assertFalse(player.isSleeping(), "the patient gets up");
             Trial.lose(player);
             RipperdocConfig.FULL_BORG_SURGERY_SECONDS.set(previousSeconds);
             RipperdocConfig.FULL_BORG_MAX_HUMANITY.set(previousHumanity);
             player.getServer().getPlayerList().remove(player);
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200, batch = BATCH)
+    public static void gettingOffTheTableGivesTheCoreBack(GameTestHelper helper) {
+        int previousHumanity = RipperdocConfig.FULL_BORG_MAX_HUMANITY.get();
+        RipperdocConfig.FULL_BORG_MAX_HUMANITY.set(RipperdocConfig.MAX_HUMANITY.get());
+
+        SurgeryChamberBlock.Machine machine = buildChamber(helper);
+        RobosurgeonBlockEntity surgeon = helper.getBlockEntity(new BlockPos(3, 1, 2));
+        ServerPlayer player = readyPatient(helper, machine, surgeon);
+        surgeon.onPatientLay(machine, player);
+        helper.assertTrue(surgeon.isOperating(), "the final surgery should start");
+        helper.runAfterDelay(5, () -> player.stopSleepInBed(false, true));
+
+        helper.succeedWhen(() -> {
+            helper.assertFalse(surgeon.isOperating(), "the surgery stops");
+            helper.assertValueEqual(FinalSurgery.state(player).stage(), BorgState.Stage.NONE, "stage");
+            helper.assertTrue(player.getInventory().contains(stack(ModItems.NEURAL_CORE.get())), "the core came back");
+            RipperdocConfig.FULL_BORG_MAX_HUMANITY.set(previousHumanity);
+            player.getServer().getPlayerList().remove(player);
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 100, batch = BATCH)
+    public static void aHitDoesntGetThePatientOffTheTable(GameTestHelper helper) {
+        int previousHumanity = RipperdocConfig.FULL_BORG_MAX_HUMANITY.get();
+        RipperdocConfig.FULL_BORG_MAX_HUMANITY.set(RipperdocConfig.MAX_HUMANITY.get());
+
+        SurgeryChamberBlock.Machine machine = buildChamber(helper);
+        RobosurgeonBlockEntity surgeon = helper.getBlockEntity(new BlockPos(3, 1, 2));
+        ServerPlayer player = TestPlayers.survivor(helper);
+        BlockPos exit = machine.exit();
+        player.moveTo(exit.getX() + 0.5, exit.getY(), exit.getZ() + 0.5);
+        buildReadyBody(helper, player);
+        installAll(helper, player, ModItems.ULTRADENSE_CAPACITOR.get());
+        CyberwareManager.data(player).setStoredEnergy(60000);
+        surgeon.startPlan(player);
+        surgeon.staged().setStackInSlot(0, stack(ModItems.NEURAL_CORE.get()));
+        surgeon.onPatientLay(machine, player);
+        helper.assertTrue(surgeon.isOperating(), "the final surgery should start");
+
+        helper.runAfterDelay(5, () -> {
+            player.invulnerableTime = 0;
+            player.hurt(player.damageSources().generic(), 1.0f);
+        });
+        helper.runAfterDelay(15, () -> {
+            helper.assertTrue(surgeon.isOperating(), "still operating after the hit");
+            helper.assertTrue(player.isSleeping(), "back on the table");
+            helper.assertValueEqual(FinalSurgery.state(player).stage(), BorgState.Stage.SURGERY, "stage");
+            surgeon.cancel();
+            helper.assertTrue(player.getInventory().contains(stack(ModItems.NEURAL_CORE.get())), "taking the surgeon down gives the core back");
+            RipperdocConfig.FULL_BORG_MAX_HUMANITY.set(previousHumanity);
+            player.getServer().getPlayerList().remove(player);
+            helper.succeed();
         });
     }
 

@@ -220,10 +220,11 @@ crafted from a book and redstone dust.
 - **Full borg.** Past the last of your humanity there's a way out: losing the rest of
   it. Every cyberpsycho drops a **Neural Core**. With a cyberheart, cybereyes, both
   cyberarms and cyberlegs, a titanium (or iridium) skull and flexible skeleton, and 20
-  humanity or less, put the core alone in a robosurgeon's plan and close the chamber.
+  humanity or less, put the core alone in a robosurgeon's plan and lie down on the table.
   The final surgery takes 60 seconds and draws 100 energy a second from your own
   batteries, so you'll want an ultradense capacitor; if they run dry, you die on the
-  table, the core is lost and half your wearable chrome burns out. Then comes the
+  table, the core is lost and half your wearable chrome burns out. Getting off
+  the table before it's done calls it off and gives you the core back. Then comes the
   **psychosis trial**: five minutes of a mind coming apart, while four waves of
   containment squads come for you, each bigger than the last, the final one led by a
   lesser cyberpsycho. Die and the core is spent; log out and the clock waits for you.
