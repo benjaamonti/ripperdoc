@@ -12,16 +12,22 @@ public abstract class MachineScreen<M extends SlotMenu> extends AbstractContaine
     protected static final int TEXT = 0xFF3F3F3F;
 
     protected MachineScreen(M menu, Inventory inventory, Component title, int height) {
+        //? if >=26.3 {
+        /*super(menu, inventory, title, 176, height);
+        *///?} else {
         super(menu, inventory, title);
         imageWidth = 176;
         imageHeight = height;
+        //?}
         inventoryLabelY = imageHeight - 94;
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
+        //? if <26.3 {
         renderTooltip(graphics, mouseX, mouseY);
+        //?}
     }
 
     @Override

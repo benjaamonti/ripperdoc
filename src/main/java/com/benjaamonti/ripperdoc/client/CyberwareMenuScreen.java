@@ -65,7 +65,7 @@ public class CyberwareMenuScreen extends Screen {
             }
         }
         if (Zoom.available(player)) {
-            options.add(new Option(new ItemStack(ModItems.DISTANCE_ENHANCER.get()), () -> Zoom.cycle(hasShiftDown()), Kind.ZOOM, -1, -1));
+            options.add(new Option(new ItemStack(ModItems.DISTANCE_ENHANCER.get()), () -> Zoom.cycle(Screen.hasShiftDown()), Kind.ZOOM, -1, -1));
         }
         if (Implants.isActive(player, ModItems.FINE_MANIPULATORS)) {
             options.add(new Option(new ItemStack(ModItems.FINE_MANIPULATORS.get()), () -> {

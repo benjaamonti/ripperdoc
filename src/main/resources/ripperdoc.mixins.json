@@ -6,7 +6,8 @@
   "client": [
     "client.GuiMixin",
     "client.LevelRendererMixin",
-    "client.MinecraftMixin"
+    "client.MinecraftMixin",
+    "client.PlayerModelMixin"
   ],
   "injectors": {
     "defaultRequire": 1

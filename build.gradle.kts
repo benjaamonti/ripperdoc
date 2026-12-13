@@ -89,6 +89,19 @@ stonecutter {
             replace("inventory.items", "inventory.getNonEquipmentItems()")
             replace("server.tell(new TickTask", "server.schedule(new TickTask")
             replace("RecipeIngredientRole.CATALYST", "RecipeIngredientRole.CRAFTING_STATION")
+            // Screens and the HUD.
+            replace("LayeredDraw.Layer", "net.neoforged.neoforge.client.gui.GuiLayer")
+            replace("RenderBlockScreenEffectEvent", "ExtractBlockScreenEffectEvent")
+            replace(".mulPose(Axis.", ".rotate(Axis.")
+            replace("Gui.HeartType", "net.minecraft.client.gui.Hud.HeartType")
+            replace("Screen.hasShiftDown()", "net.minecraft.client.Minecraft.getInstance().hasShiftDown()")
+            replace("super.renderLabels(", "super.extractLabels(")
+            replace("void renderLabels(", "void extractLabels(")
+            replace("void renderErrorIcon(", "void extractErrorIcon(")
+            replace("super.renderBackground(", "super.extractBackground(")
+            replace("void renderBackground(", "void extractBackground(")
+            replace("super.renderTooltip(graphics, ", "super.extractTooltip(graphics, ")
+            replace("protected void renderTooltip(", "protected void extractTooltip(")
         }
         // Overlay messages to the player have their own method; a call can run over several lines.
         regex(mc >= "26.3") {
@@ -190,6 +203,58 @@ stonecutter {
             // Codec attachments are written as a map.
             replace("""\.serialize\(([\w.]+\.CODEC)\)""", ".serialize($1.fieldOf(\"value\"))",
                     """\.serialize\(([\w.]+\.CODEC)\.fieldOf\("value"\)\)""", ".serialize($1)")
+            // Screens draw by extracting render state into a GuiGraphicsExtractor.
+            replace("""\bGuiGraphics\b""", "GuiGraphicsExtractor", """\bGuiGraphicsExtractor\b""", "GuiGraphics")
+            replace("""public void render\((?=GuiGraphics graphics, int mouseX, int mouseY, float partialTick\))""", "public void extractRenderState(",
+                    """public void extractRenderState\((?=GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick\))""", "public void render(")
+            replace("""super\.render\(graphics, """, "super.extractRenderState(graphics, ",
+                    """super\.extractRenderState\(graphics, """, "super.render(graphics, ")
+            // A container screen's background is drawn after the screen's own backdrop.
+            replace("""protected void renderBg\(GuiGraphics graphics, float partialTick, int mouseX, int mouseY\) \{""",
+                    "public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) { super.extractBackground(graphics, mouseX, mouseY, partialTick);",
+                    """public void extractBackground\(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick\) \{ super\.extractBackground\(graphics, mouseX, mouseY, partialTick\);""",
+                    "protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {")
+            // GuiGraphics calls the extractor doesn't have under the same name go through compat.Gui.
+            replace("""\bgraphics\.(drawString|drawCenteredString|renderTooltip|renderItem|renderOutline|blitSprite|blit)\(""",
+                    "com.benjaamonti.ripperdoc.compat.Gui.$1(graphics, ",
+                    """com\.benjaamonti\.ripperdoc\.compat\.Gui\.(\w+)\(graphics, """, "graphics.$1(")
+            // The open screen and the hidden HUD belong to the game's Gui.
+            val client = "(mc|minecraft|Minecraft\\.getInstance\\(\\))"
+            replace("""\b$client\.screen\b(?!\()""", "$1.gui.screen()", """\b$client\.gui\.screen\(\)""", "$1.screen")
+            replace("""\b$client\.setScreen\(""", "$1.gui.setScreen(", """\b$client\.gui\.setScreen\(""", "$1.setScreen(")
+            replace("""\b$client\.options\.hideGui\b""", "$1.gui.hud.isHidden()", """\b$client\.gui\.hud\.isHidden\(\)""", "$1.options.hideGui")
+            // A swing names its animation; the client no longer tells the server about it.
+            replace("""\.swing\(InteractionHand\.(\w+)\)""", ".swing(InteractionHand.$1, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false)",
+                    """\.swing\(InteractionHand\.(\w+), net\.minecraft\.world\.item\.component\.SwingAnimation\.DEFAULT, false\)""", ".swing(InteractionHand.$1)")
+            // Mouse and key handlers get one event; locals keep the old names for the code inside.
+            val mouse = "double mouseX = event.x(), mouseY = event.y(); int button = event.button();"
+            val mouseRe = Regex.escape(mouse)
+            replace("""public boolean mouseClicked\(double mouseX, double mouseY, int button\) \{""",
+                    "public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) { $mouse",
+                    """public boolean mouseClicked\(net\.minecraft\.client\.input\.MouseButtonEvent event, boolean doubleClick\) \{ $mouseRe""",
+                    "public boolean mouseClicked(double mouseX, double mouseY, int button) {")
+            replace("""public boolean mouseReleased\(double mouseX, double mouseY, int button\) \{""",
+                    "public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) { $mouse",
+                    """public boolean mouseReleased\(net\.minecraft\.client\.input\.MouseButtonEvent event\) \{ $mouseRe""",
+                    "public boolean mouseReleased(double mouseX, double mouseY, int button) {")
+            replace("""public boolean mouseDragged\(double mouseX, double mouseY, int button, double dragX, double dragY\) \{""",
+                    "public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent event, double dragX, double dragY) { $mouse",
+                    """public boolean mouseDragged\(net\.minecraft\.client\.input\.MouseButtonEvent event, double dragX, double dragY\) \{ $mouseRe""",
+                    "public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {")
+            replace("""super\.mouseClicked\(mouseX, mouseY, button\)""", "super.mouseClicked(event, doubleClick)",
+                    """super\.mouseClicked\(event, doubleClick\)""", "super.mouseClicked(mouseX, mouseY, button)")
+            replace("""super\.mouseReleased\(mouseX, mouseY, button\)""", "super.mouseReleased(event)",
+                    """super\.mouseReleased\(event\)""", "super.mouseReleased(mouseX, mouseY, button)")
+            replace("""super\.mouseDragged\(mouseX, mouseY, button, dragX, dragY\)""", "super.mouseDragged(event, dragX, dragY)",
+                    """super\.mouseDragged\(event, dragX, dragY\)""", "super.mouseDragged(mouseX, mouseY, button, dragX, dragY)")
+            val keyLocals = "int keyCode = event.key(), scanCode = event.keycode(), modifiers = event.modifiers();"
+            replace("""public boolean (keyPressed|keyReleased)\(int keyCode, int scanCode, int modifiers\) \{""",
+                    "public boolean $1(net.minecraft.client.input.KeyEvent event) { $keyLocals",
+                    """public boolean (keyPressed|keyReleased)\(net\.minecraft\.client\.input\.KeyEvent event\) \{ ${Regex.escape(keyLocals)}""",
+                    "public boolean $1(int keyCode, int scanCode, int modifiers) {")
+            replace("""super\.(keyPressed|keyReleased)\(keyCode, scanCode, modifiers\)""", "super.$1(event)",
+                    """super\.(keyPressed|keyReleased)\(event\)""", "super.$1(keyCode, scanCode, modifiers)")
+            replace("""(\w+)\.matches\(keyCode, scanCode\)""", "$1.matches(event)", """(\w+)\.matches\(event\)""", "$1.matches(keyCode, scanCode)")
         }
     }
 }

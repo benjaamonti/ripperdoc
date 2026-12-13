@@ -1,5 +1,6 @@
 package com.benjaamonti.ripperdoc.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.benjaamonti.ripperdoc.RipperdocClientConfig;
 import java.util.EnumMap;
 import java.util.Map;
@@ -9,7 +10,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * Lets the player drag the HUD pieces where they want them. A piece is tied to the nearest corner,
@@ -119,7 +119,7 @@ public final class HudEditorScreen extends Screen {
         selected = element;
         if (element == null) return super.mouseClicked(mouseX, mouseY, button);
         HudLayout.Placement placement = placements.get(element);
-        if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+        if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
             placements.put(element, new HudLayout.Placement(!placement.shown(), placement.anchor(), placement.x(), placement.y()));
             return true;
         }
@@ -148,9 +148,9 @@ public final class HudEditorScreen extends Screen {
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (selected != null) {
-            int step = hasShiftDown() ? 10 : 1;
-            int dx = keyCode == GLFW.GLFW_KEY_LEFT ? -step : keyCode == GLFW.GLFW_KEY_RIGHT ? step : 0;
-            int dy = keyCode == GLFW.GLFW_KEY_UP ? -step : keyCode == GLFW.GLFW_KEY_DOWN ? step : 0;
+            int step = Screen.hasShiftDown() ? 10 : 1;
+            int dx = keyCode == InputConstants.KEY_LEFT ? -step : keyCode == InputConstants.KEY_RIGHT ? step : 0;
+            int dy = keyCode == InputConstants.KEY_UP ? -step : keyCode == InputConstants.KEY_DOWN ? step : 0;
             if (dx != 0 || dy != 0) {
                 HudLayout.Placement placement = placements.get(selected);
                 moveTo(selected, placement.left(selected, width) + dx, placement.top(selected, height) + dy);

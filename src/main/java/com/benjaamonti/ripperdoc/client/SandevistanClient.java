@@ -17,11 +17,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
+//? if <26.3 {
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+//?}
 import net.minecraft.client.renderer.RenderType;
+//? if <26.3 {
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+//?}
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -35,9 +39,19 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+//? if <26.3 {
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+//?}
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import org.jetbrains.annotations.Nullable;
+//? if >=26.3 {
+/*import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.util.LightCoordsUtil;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
+*///?}
 
 /**
  * The client half of the Sandevistan. The server already slows mobs; here the client skips the
@@ -58,8 +72,13 @@ public final class SandevistanClient {
     /** Vanilla's plain white texture, for the flat glow of the afterimages. */
     private static final ResourceLocation WHITE = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
 
+    //? if >=26.3 {
+    /*private record Snapshot(double x, double y, double z, float bodyYaw, float headYaw, float pitch,
+                            float walkPos, float walkSpeed, float attack, LivingEntity.SwingDescription swing, int born) {}
+    *///?} else {
     private record Snapshot(double x, double y, double z, float bodyYaw, float headYaw, float pitch,
                             float walkPos, float walkSpeed, float attack, int born) {}
+    //?}
 
     private static final class Field {
         final float radius;
@@ -195,7 +214,11 @@ public final class SandevistanClient {
                 if (last != null && player.distanceToSqr(last.x, last.y, last.z) < 0.04) continue;
                 field.trail.addLast(new Snapshot(player.getX(), player.getY(), player.getZ(), player.yBodyRot,
                         player.yHeadRot, player.getXRot(), player.walkAnimation.position(), player.walkAnimation.speed(),
+                        //? if >=26.3 {
+                        /*player.getSwingAnimation(0f), player.getCurrentSwing(), clientTicks));
+                        *///?} else {
                         player.getAttackAnim(0f), clientTicks));
+                        //?}
                 while (field.trail.size() > trails) field.trail.removeFirst();
             }
         }
@@ -211,6 +234,68 @@ public final class SandevistanClient {
         return Mth.clamp((fps - MIN_FPS) / FPS_PER_TRAIL, 0, configured);
     }
 
+    //? if >=26.3 {
+    /*@SubscribeEvent
+    public static void onSubmit(SubmitCustomGeometryEvent event) {
+        if (FIELDS.isEmpty()) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        Vec3 camera = event.getLevelRenderState().cameraRenderState.pos;
+        PoseStack pose = event.getPoseStack();
+        SubmitNodeCollector collector = event.getSubmitNodeCollector();
+        float partialTick = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        float now = clientTicks + partialTick;
+        int life = Math.max(1, maxTrails(mc) * TRAIL_SPACING);
+        for (Int2ObjectMap.Entry<Field> entry : FIELDS.int2ObjectEntrySet()) {
+            if (!(mc.level.getEntity(entry.getIntKey()) instanceof AbstractClientPlayer player)) continue;
+            if (player == mc.player && mc.options.getCameraType().isFirstPerson()) continue;
+            if (!(mc.getEntityRenderDispatcher().getRenderer(player) instanceof AvatarRenderer<?> renderer)) continue;
+            PlayerModel model = renderer.getModel();
+            // A faint copy of the skin for detail, under a flat glow that cycles through colors.
+            RenderType skin = RenderTypes.entityTranslucent(player.getSkin().body().texturePath());
+            RenderType glow = RenderTypes.entityTranslucent(WHITE);
+            Vec3 here = player.getPosition(partialTick);
+            int index = 0;
+            for (Snapshot snap : entry.getValue().trail) {
+                float age = (now - snap.born) / life;
+                index++;
+                // An afterimage right on top of the user only blurs them.
+                if (age >= 1f || here.distanceToSqr(snap.x, snap.y, snap.z) < 0.36) continue;
+                float fade = 1f - age;
+                float hue = ((now * 0.012f) + index * 0.09f) % 1f;
+                int rgb = Color.HSBtoRGB(hue, 0.8f, 1f) & 0xFFFFFF;
+                draw(pose, collector, skin, model, player, snap, camera, ((int) (0.3f * fade * 255) << 24) | rgb);
+                draw(pose, collector, glow, model, player, snap, camera, ((int) (0.4f * fade * 255) << 24) | rgb);
+            }
+        }
+    }
+
+    // The model is posed from the state when the frame is drawn, so each afterimage gets its own state.
+    private static void draw(PoseStack pose, SubmitNodeCollector collector, RenderType type, PlayerModel model,
+                             AbstractClientPlayer player, Snapshot snap, Vec3 camera, int color) {
+        AvatarRenderState state = new AvatarRenderState();
+        state.id = -1;
+        state.skin = player.getSkin();
+        state.mainArm = player.getMainArm();
+        state.swingAnimation = snap.attack;
+        state.currentSwing = snap.swing;
+        state.walkAnimationPos = snap.walkPos;
+        state.walkAnimationSpeed = Math.min(snap.walkSpeed, 1f);
+        state.ageInTicks = snap.born;
+        state.bodyRot = snap.bodyYaw;
+        state.yRot = Mth.wrapDegrees(snap.headYaw - snap.bodyYaw);
+        state.xRot = snap.pitch;
+        state.lightCoords = LightCoordsUtil.FULL_BRIGHT;
+        pose.pushPose();
+        pose.translate(snap.x - camera.x, snap.y - camera.y, snap.z - camera.z);
+        pose.rotate(Axis.YP.rotationDegrees(180f - snap.bodyYaw));
+        pose.scale(-1f, -1f, 1f);
+        pose.scale(0.9375f, 0.9375f, 0.9375f);
+        pose.translate(0f, -1.501f, 0f);
+        collector.submitModel(model, state, pose, type, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, color, null, 0);
+        pose.popPose();
+    }
+    *///?} else {
     @SubscribeEvent
     public static void onRenderLevel(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES || FIELDS.isEmpty()) return;
@@ -265,6 +350,7 @@ public final class SandevistanClient {
         model.renderToBuffer(pose, buffers.getBuffer(type), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, color);
         pose.popPose();
     }
+    //?}
 
     /** Tints the edges of the user's screen and shows how long the field has left. */
     public static void renderScreen(GuiGraphics graphics, DeltaTracker delta) {

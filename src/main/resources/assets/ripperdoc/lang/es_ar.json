@@ -270,6 +270,7 @@
   "ripperdoc.radio.kit.desc": "Aumenta un poco la aparición de cyberzombis cerca. Se apaga con redstone.",
   "ripperdoc.radio.large.desc": "Aumenta la aparición de cyberzombis cerca. Va arriba de una torre de radio.",
   "key.categories.ripperdoc": "Ripperdoc",
+  "key.category.ripperdoc.ripperdoc": "Ripperdoc",
   "key.ripperdoc.menu": "Menú de cyberware",
   "key.ripperdoc.zoom": "Cambiar zoom (amplificador de distancia)",
   "key.ripperdoc.crafting": "Mesa de crafteo (manipuladores finos)",

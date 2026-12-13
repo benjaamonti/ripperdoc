@@ -270,6 +270,7 @@
   "ripperdoc.radio.kit.desc": "Slightly increases Cyberzombie spawns nearby. Off while powered by redstone.",
   "ripperdoc.radio.large.desc": "Increases Cyberzombie spawns nearby. Goes on top of a radio tower.",
   "key.categories.ripperdoc": "Ripperdoc",
+  "key.category.ripperdoc.ripperdoc": "Ripperdoc",
   "key.ripperdoc.menu": "Cyberware menu",
   "key.ripperdoc.zoom": "Change zoom (distance enhancer)",
   "key.ripperdoc.crafting": "Crafting grid (fine manipulators)",

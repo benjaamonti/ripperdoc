@@ -18,36 +18,39 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.network.PacketDistributor;
-import org.lwjgl.glfw.GLFW;
 
 /** The cyberware menu key (R, like the original), the monowire (G), the arm cannon (V, B), netrunning (H), the Sandevistan (Z), plus optional keys for zoom, crafting, reeling and the HUD editor. */
 @EventBusSubscriber(modid = Ripperdoc.MOD_ID, value = Dist.CLIENT)
 public final class KeyBinds {
+    //? if >=26.3 {
+    /*public static final KeyMapping.Category CATEGORY = new KeyMapping.Category(Ripperdoc.id("ripperdoc"));
+    *///?} else {
     public static final String CATEGORY = "key.categories.ripperdoc";
+    //?}
     public static final KeyMapping MENU = new KeyMapping("key.ripperdoc.menu", KeyConflictContext.IN_GAME,
-            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, CATEGORY);
+            InputConstants.Type.KEYSYM, InputConstants.KEY_R, CATEGORY);
     public static final KeyMapping ZOOM = new KeyMapping("key.ripperdoc.zoom", KeyConflictContext.IN_GAME,
             InputConstants.UNKNOWN, CATEGORY);
     public static final KeyMapping CRAFTING = new KeyMapping("key.ripperdoc.crafting", KeyConflictContext.IN_GAME,
             InputConstants.UNKNOWN, CATEGORY);
 
     public static final KeyMapping MONOWIRE = new KeyMapping("key.ripperdoc.monowire", KeyConflictContext.IN_GAME,
-            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY);
+            InputConstants.Type.KEYSYM, InputConstants.KEY_G, CATEGORY);
     public static final KeyMapping MONOWIRE_UP = new KeyMapping("key.ripperdoc.monowire_up", KeyConflictContext.IN_GAME,
             InputConstants.UNKNOWN, CATEGORY);
     public static final KeyMapping MONOWIRE_DOWN = new KeyMapping("key.ripperdoc.monowire_down", KeyConflictContext.IN_GAME,
             InputConstants.UNKNOWN, CATEGORY);
 
     public static final KeyMapping ARM_CANNON_MAGAZINE = new KeyMapping("key.ripperdoc.arm_cannon_magazine", KeyConflictContext.IN_GAME,
-            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORY);
+            InputConstants.Type.KEYSYM, InputConstants.KEY_V, CATEGORY);
     public static final KeyMapping ARM_CANNON_CYCLE = new KeyMapping("key.ripperdoc.arm_cannon_cycle", KeyConflictContext.IN_GAME,
-            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY);
+            InputConstants.Type.KEYSYM, InputConstants.KEY_B, CATEGORY);
 
     public static final KeyMapping NETRUN = new KeyMapping("key.ripperdoc.netrun", KeyConflictContext.IN_GAME,
-            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, CATEGORY);
+            InputConstants.Type.KEYSYM, InputConstants.KEY_H, CATEGORY);
 
     public static final KeyMapping SANDEVISTAN = new KeyMapping("key.ripperdoc.sandevistan", KeyConflictContext.IN_GAME,
-            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, CATEGORY);
+            InputConstants.Type.KEYSYM, InputConstants.KEY_Z, CATEGORY);
 
     public static final KeyMapping HUD_EDITOR = new KeyMapping("key.ripperdoc.hud_editor", KeyConflictContext.IN_GAME,
             InputConstants.UNKNOWN, CATEGORY);
@@ -60,6 +63,9 @@ public final class KeyBinds {
 
         @SubscribeEvent
         public static void register(RegisterKeyMappingsEvent event) {
+            //? if >=26.3 {
+            /*event.registerCategory(CATEGORY);
+            *///?}
             event.register(MENU);
             event.register(ZOOM);
             event.register(CRAFTING);

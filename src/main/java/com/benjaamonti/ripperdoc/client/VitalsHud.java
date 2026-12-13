@@ -4,12 +4,16 @@ import com.benjaamonti.ripperdoc.Ripperdoc;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareData;
 import com.benjaamonti.ripperdoc.cyberware.VitalsMath;
 import com.benjaamonti.ripperdoc.registry.ModAttachments;
+//? if <26.3 {
 import com.mojang.blaze3d.systems.RenderSystem;
+//?}
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
+//? if <26.3 {
 import net.minecraft.client.gui.LayeredDraw;
+//?}
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -87,9 +91,13 @@ public final class VitalsHud {
         } else {
             return false;
         }
+        //? if <26.3 {
         RenderSystem.enableBlend();
+        //?}
         graphics.blitSprite(sprite, x, y, 9, 9);
+        //? if <26.3 {
         RenderSystem.disableBlend();
+        //?}
         return true;
     }
 
@@ -135,10 +143,16 @@ public final class VitalsHud {
 
     /** Ten icons from the right edge of the hotbar leftwards, like food; they shiver when the body runs short. */
     private static void drawRow(GuiGraphics graphics, Minecraft mc, Player player, Icons icons, int charge, boolean low) {
+        //? if >=26.3 {
+        /*net.minecraft.client.gui.Hud gui = mc.gui.hud;
+        *///?} else {
         Gui gui = mc.gui;
+        //?}
         int right = graphics.guiWidth() / 2 + 91;
         int top = graphics.guiHeight() - gui.rightHeight;
+        //? if <26.3 {
         RenderSystem.enableBlend();
+        //?}
         for (int i = 0; i < 10; i++) {
             int x = right - i * 8 - 9;
             int y = top;
@@ -150,7 +164,9 @@ public final class VitalsHud {
                 graphics.blitSprite(low ? icons.halfLow() : icons.half(), x, y, 9, 9);
             }
         }
+        //? if <26.3 {
         RenderSystem.disableBlend();
+        //?}
         gui.rightHeight += 10;
     }
 

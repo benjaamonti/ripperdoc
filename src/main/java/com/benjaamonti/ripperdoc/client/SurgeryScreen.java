@@ -48,9 +48,13 @@ public class SurgeryScreen extends AbstractContainerScreen<SurgeryMenu> {
     private final Map<BodySlot, Integer> scroll = new EnumMap<>(BodySlot.class);
 
     public SurgeryScreen(SurgeryMenu menu, Inventory inventory, Component title) {
+        //? if >=26.3 {
+        /*super(menu, inventory, title, WIDTH, 248);
+        *///?} else {
         super(menu, inventory, title);
         imageWidth = WIDTH;
         imageHeight = 248;
+        //?}
     }
 
     private CyberwareData body() {
@@ -184,7 +188,11 @@ public class SurgeryScreen extends AbstractContainerScreen<SurgeryMenu> {
             }
             graphics.renderItem(cell.stack(), cell.x(), cell.y());
             if (menu.isMarked(cell.entryIndex())) {
+                //? if >=26.3 {
+                /*graphics.fill(cell.x(), cell.y(), cell.x() + CELL, cell.y() + CELL, 0x90E02020);
+                *///?} else {
                 graphics.fill(cell.x(), cell.y(), cell.x() + CELL, cell.y() + CELL, 200, 0x90E02020);
+                //?}
             }
         }
     }
@@ -195,13 +203,23 @@ public class SurgeryScreen extends AbstractContainerScreen<SurgeryMenu> {
         if (lines.size() > 2) lines = lines.subList(0, 2);
         float lineHeight = font.lineHeight * LABEL_SCALE;
         float top = y + (CELL - lines.size() * lineHeight) / 2 + 1;
+        //? if >=26.3 {
+        /*graphics.pose().pushMatrix();
+        graphics.pose().translate(x, top);
+        graphics.pose().scale(LABEL_SCALE, LABEL_SCALE);
+        *///?} else {
         graphics.pose().pushPose();
         graphics.pose().translate(x, top, 0);
         graphics.pose().scale(LABEL_SCALE, LABEL_SCALE, 1);
+        //?}
         for (int i = 0; i < lines.size(); i++) {
             graphics.drawString(font, lines.get(i), 0, i * font.lineHeight, 0xFF3F3F3F, false);
         }
+        //? if >=26.3 {
+        /*graphics.pose().popMatrix();
+        *///?} else {
         graphics.pose().popPose();
+        //?}
     }
 
     private static void drawSlot(GuiGraphics graphics, int x, int y) {
@@ -228,7 +246,9 @@ public class SurgeryScreen extends AbstractContainerScreen<SurgeryMenu> {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
+        //? if <26.3 {
         renderTooltip(graphics, mouseX, mouseY);
+        //?}
         for (Cell cell : cells()) {
             if (!inside(cell, mouseX, mouseY)) continue;
             List<Component> lines = new ArrayList<>();

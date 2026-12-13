@@ -45,7 +45,11 @@ public final class NavigationHud {
         if (!shown || --cooldown > 0) return;
         cooldown = REFRESH_TICKS;
         if (texture == null) {
+            //? if >=26.3 {
+            /*texture = new DynamicTexture("ripperdoc navigation map", SIZE, SIZE, false);
+            *///?} else {
             texture = new DynamicTexture(SIZE, SIZE, false);
+            //?}
             Minecraft.getInstance().getTextureManager().register(TEXTURE_ID, texture);
         }
         draw(player.level(), player.blockPosition(), texture.getPixels());
@@ -57,7 +61,7 @@ public final class NavigationHud {
         cooldown = 0;
     }
 
-    /** Paints the area around a position into the image, in NativeImage's ABGR order. */
+    /** Paints the area around a position into the image, in the color order NativeImage takes. */
     static void draw(Level level, BlockPos center, NativeImage image) {
         boolean ceiling = level.dimensionType().hasCeiling();
         int half = SIZE / 2;
@@ -80,13 +84,21 @@ public final class NavigationHud {
                             int north = dz == 0 ? y : previousHeights[dx];
                             MapColor.Brightness shade = y > north ? MapColor.Brightness.HIGH
                                     : y < north ? MapColor.Brightness.LOW : MapColor.Brightness.NORMAL;
+                            //? if >=26.3 {
+                            /*color = map.calculateARGBColor(shade);
+                            *///?} else {
                             color = map.calculateRGBColor(shade);
+                            //?}
                             height = y;
                         }
                     }
                 }
                 previousHeights[dx] = height == Integer.MIN_VALUE ? previousHeights[dx] : height;
+                //? if >=26.3 {
+                /*image.setPixel(dx, dz, color);
+                *///?} else {
                 image.setPixelRGBA(dx, dz, color);
+                //?}
             }
         }
     }
@@ -119,13 +131,23 @@ public final class NavigationHud {
 
         // The player, an arrow pointing where they face.
         var pose = graphics.pose();
+        //? if >=26.3 {
+        /*pose.pushMatrix();
+        pose.translate(x + SIZE / 2f, y + SIZE / 2f);
+        pose.rotate((float) Math.toRadians(player.getYRot() + 180f));
+        *///?} else {
         pose.pushPose();
         pose.translate(x + SIZE / 2f, y + SIZE / 2f, 0);
         pose.mulPose(Axis.ZP.rotationDegrees(player.getYRot() + 180f));
+        //?}
         graphics.fill(-1, -3, 1, 3, 0xFFFFFFFF);
         graphics.fill(-2, -1, 2, 1, 0xFFFFFFFF);
         graphics.fill(-1, -4, 1, -3, 0xFFFF4040);
+        //? if >=26.3 {
+        /*pose.popMatrix();
+        *///?} else {
         pose.popPose();
+        //?}
 
         graphics.drawString(mc.font, "N", x + SIZE / 2 - 2, y + 1, 0xFFFFFFFF, true);
         graphics.drawString(mc.font, position, spot.line(width, mc.font.width(position)), y + SIZE + 5, TEXT, true);

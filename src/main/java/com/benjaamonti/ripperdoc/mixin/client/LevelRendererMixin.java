@@ -1,3 +1,22 @@
+//? if >=26.3 {
+/*package com.benjaamonti.ripperdoc.mixin.client;
+
+import com.benjaamonti.ripperdoc.client.SandevistanClient;
+import net.minecraft.client.renderer.extract.LevelExtractor;
+import net.minecraft.world.entity.Entity;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+
+// Draws things a Sandevistan slows sliding smoothly across the ticks they skip.
+@Mixin(LevelExtractor.class)
+public abstract class LevelRendererMixin {
+    @ModifyVariable(method = "extractEntity", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+    private float ripperdoc$slowedPartialTick(float partialTick, Entity entity, float original) {
+        return SandevistanClient.partialTick(entity, partialTick);
+    }
+}
+*///?} else {
 package com.benjaamonti.ripperdoc.mixin.client;
 
 import com.benjaamonti.ripperdoc.client.SandevistanClient;
@@ -18,3 +37,4 @@ public abstract class LevelRendererMixin {
         return SandevistanClient.partialTick(entity, partialTick);
     }
 }
+//?}

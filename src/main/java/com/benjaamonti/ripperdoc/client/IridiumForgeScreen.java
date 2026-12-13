@@ -36,11 +36,15 @@ public class IridiumForgeScreen extends ItemCombinerScreen<IridiumForgeMenu> {
         graphics.fill(x + 58, y + 49, x + 60, y + 61, 0xFF555555);
         graphics.fill(x + 101, y + 53, x + 117, y + 57, 0xFF555555);
         for (int i = 0; i < 6; i++) graphics.fill(x + 117 + i, y + 49 + i, x + 118 + i, y + 61 - i, 0xFF555555);
-        renderErrorIcon(graphics, x, y);
+        drawErrorIcon(graphics, x, y);
     }
 
     @Override
     protected void renderErrorIcon(GuiGraphics graphics, int x, int y) {
+        // Drawn at the end of renderBg instead, over the forge's own background.
+    }
+
+    private void drawErrorIcon(GuiGraphics graphics, int x, int y) {
         if ((menu.getSlot(IridiumForgeMenu.IMPLANT_SLOT).hasItem() && menu.getSlot(IridiumForgeMenu.MATERIAL_SLOT).hasItem())
                 && !menu.getSlot(IridiumForgeMenu.RESULT_SLOT).hasItem()) {
             graphics.blitSprite(ERROR, x + 99, y + 45, 28, 21);

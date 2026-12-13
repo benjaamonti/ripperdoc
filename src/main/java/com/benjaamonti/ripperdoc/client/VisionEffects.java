@@ -27,9 +27,14 @@ public final class VisionEffects {
 
     @SubscribeEvent
     public static void onFov(ViewportEvent.ComputeFov event) {
+        //? if >=26.3 {
+        /*double factor = Zoom.factor();
+        if (factor > 1.0) event.setFOV((float) (event.getFOV() / factor));
+        *///?} else {
         if (!event.usedConfiguredFov()) return;
         double factor = Zoom.factor();
         if (factor > 1.0) event.setFOV(event.getFOV() / factor);
+        //?}
     }
 
     @SubscribeEvent
@@ -44,18 +49,24 @@ public final class VisionEffects {
         if (event.getType() == FogType.WATER) {
             event.setNearPlaneDistance(-8f);
             event.setFarPlaneDistance(Math.max(event.getFarPlaneDistance(), WATER_FOG));
+            //? if <26.3 {
             event.setCanceled(true);
+            //?}
         } else if (event.getType() == FogType.LAVA) {
             event.setNearPlaneDistance(0f);
             event.setFarPlaneDistance(Math.max(event.getFarPlaneDistance(), LAVA_FOG));
+            //? if <26.3 {
             event.setCanceled(true);
+            //?}
         }
     }
 
     @SubscribeEvent
     public static void onScreenEffect(RenderBlockScreenEffectEvent event) {
         if (event.getOverlayType() == RenderBlockScreenEffectEvent.OverlayType.WATER && seesThroughLiquid(event.getPlayer())) {
+            //? if <26.3 {
             event.setCanceled(true);
+            //?}
         }
     }
 }

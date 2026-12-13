@@ -5,7 +5,9 @@ import com.benjaamonti.ripperdoc.registry.ModEntities;
 import com.benjaamonti.ripperdoc.registry.ModItems;
 import com.benjaamonti.ripperdoc.registry.ModMenus;
 import net.minecraft.resources.ResourceLocation;
+//? if <26.3 {
 import net.minecraft.util.FastColor;
+//?}
 import net.minecraft.world.item.component.DyedItemColor;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -48,12 +50,14 @@ public final class ClientEvents {
         event.registerEntityRenderer(ModEntities.CYBERPSYCHO.get(), CyberpsychoRenderer::new);
     }
 
+    //? if <26.3 {
     @SubscribeEvent
     public static void itemColors(RegisterColorHandlersEvent.Item event) {
         event.register((stack, tint) -> tint == 0
                         ? FastColor.ARGB32.opaque(DyedItemColor.getOrDefault(stack, ModItems.TRENCH_COAT_COLOR)) : -1,
                 ModItems.TRENCH_COAT.get());
     }
+    //?}
 
     @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {

@@ -1,3 +1,87 @@
+//? if >=26.3 {
+/*package com.benjaamonti.ripperdoc.client;
+
+import com.benjaamonti.ripperdoc.Ripperdoc;
+import com.benjaamonti.ripperdoc.cyberware.Essential;
+import com.benjaamonti.ripperdoc.cyberware.ImplantItem;
+import com.benjaamonti.ripperdoc.implant.Implants;
+import com.mojang.blaze3d.vertex.PoseStack;
+import javax.annotation.Nullable;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.PlayerModelType;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+
+// Draws cybereyes that change the face (monovision and the multioptics) over the player's head,
+// with a glowing pass when they are powered.
+@EventBusSubscriber(modid = Ripperdoc.MOD_ID, value = Dist.CLIENT)
+public final class OpticsRendering {
+    private OpticsRendering() {}
+
+    // The face texture for a set of eyes, or null if they don't change the face.
+    @Nullable
+    public static Identifier texture(ImplantItem eyes) {
+        String path = BuiltInRegistries.ITEM.getKey(eyes).getPath();
+        if (!path.equals("monovision") && !path.startsWith("multioptics_")) return null;
+        return Ripperdoc.id("textures/entity/optics/" + path + ".png");
+    }
+
+    public static Identifier glow(Identifier texture) {
+        return texture.withPath(path -> path.replace(".png", "_glow.png"));
+    }
+
+    @SubscribeEvent
+    public static void addLayers(EntityRenderersEvent.AddLayers event) {
+        for (PlayerModelType skin : event.getSkins()) {
+            AvatarRenderer<AbstractClientPlayer> renderer = event.getPlayerRenderer(skin);
+            if (renderer == null) continue;
+            // Only the head and its outer layer, in the pose of the player's head.
+            PlayerModel head = CyberlimbRendering.masked(event, skin, (model, state) -> model.head.visible = model.hat.visible = true);
+            renderer.addLayer(new Layer(renderer, head));
+        }
+    }
+
+    public static final class Layer extends RenderLayer<AvatarRenderState, PlayerModel> {
+        private final PlayerModel head;
+
+        public Layer(RenderLayerParent<AvatarRenderState, PlayerModel> parent, PlayerModel head) {
+            super(parent);
+            this.head = head;
+        }
+
+        @Override
+        public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, AvatarRenderState state, float yRot, float xRot) {
+            if (state.isInvisible) return;
+            Player player = CyberlimbRendering.player(state);
+            if (player == null) return;
+            ImplantItem eyes = Implants.cyberlimb(player, Essential.EYES, false);
+            Identifier texture = eyes == null ? null : texture(eyes);
+            if (texture == null) return;
+            int overlay = LivingEntityRenderer.getOverlayCoords(state, 0f);
+            collector.submitModel(head, state, poseStack, RenderTypes.entityCutout(texture), light, overlay, state.outlineColor);
+            if (Implants.cyberlimb(player, Essential.EYES, true) != null) {
+                collector.order(1).submitModel(head, state, poseStack, RenderTypes.eyes(glow(texture)), LightCoordsUtil.FULL_BRIGHT,
+                        OverlayTexture.NO_OVERLAY, state.outlineColor);
+            }
+        }
+    }
+}
+*///?} else {
 package com.benjaamonti.ripperdoc.client;
 
 import com.benjaamonti.ripperdoc.Ripperdoc;
@@ -84,3 +168,4 @@ public final class OpticsRendering {
         }
     }
 }
+//?}

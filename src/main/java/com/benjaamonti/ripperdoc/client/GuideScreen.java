@@ -1,5 +1,6 @@
 package com.benjaamonti.ripperdoc.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.benjaamonti.ripperdoc.Ripperdoc;
 import com.benjaamonti.ripperdoc.fabrication.Components;
 import com.benjaamonti.ripperdoc.registry.ModBlocks;
@@ -21,7 +22,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * The Ripperdoc Field Manual: a list of chapters on the left and the open chapter on the
@@ -277,10 +277,10 @@ public final class GuideScreen extends Screen {
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         switch (keyCode) {
-            case GLFW.GLFW_KEY_UP -> scroll = Math.max(0, scroll - 1);
-            case GLFW.GLFW_KEY_DOWN -> scroll = Math.min(maxScroll(), scroll + 1);
-            case GLFW.GLFW_KEY_PAGE_UP -> select(Math.max(0, lastChapter - 1));
-            case GLFW.GLFW_KEY_PAGE_DOWN -> select(Math.min(CHAPTERS.size() - 1, lastChapter + 1));
+            case InputConstants.KEY_UP -> scroll = Math.max(0, scroll - 1);
+            case InputConstants.KEY_DOWN -> scroll = Math.min(maxScroll(), scroll + 1);
+            case InputConstants.KEY_PAGEUP -> select(Math.max(0, lastChapter - 1));
+            case InputConstants.KEY_PAGEDOWN -> select(Math.min(CHAPTERS.size() - 1, lastChapter + 1));
             default -> {
                 return super.keyPressed(keyCode, scanCode, modifiers);
             }

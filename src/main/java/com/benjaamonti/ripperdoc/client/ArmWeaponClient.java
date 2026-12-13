@@ -9,8 +9,12 @@ import com.benjaamonti.ripperdoc.implant.Cooldowns;
 import com.benjaamonti.ripperdoc.implant.Implants;
 import com.benjaamonti.ripperdoc.network.ModNetwork;
 import com.benjaamonti.ripperdoc.registry.ModItems;
+//? if <26.3 {
 import com.mojang.blaze3d.platform.GlStateManager;
+//?}
+//? if <26.3 {
 import com.mojang.blaze3d.systems.RenderSystem;
+//?}
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.AttackIndicatorStatus;
@@ -234,6 +238,12 @@ public final class ArmWeaponClient {
             if (!mc.options.getCameraType().isFirstPerson()) return;
             int x = graphics.guiWidth() / 2 - 8;
             int y = graphics.guiHeight() / 2 - 7 + 16 + (vanillaShown ? 6 : 0);
+            //? if >=26.3 {
+            /*// Drawn inverted against the world, like vanilla's crosshair.
+            graphics.blitSprite(net.minecraft.client.renderer.RenderPipelines.CROSSHAIR, CROSSHAIR_BACKGROUND, x, y, 16, 4);
+            graphics.blitSprite(net.minecraft.client.renderer.RenderPipelines.CROSSHAIR, CROSSHAIR_PROGRESS, 16, 4, 0, 0, x, y,
+                    (int) (progress * 17.0f), 4);
+            *///?} else {
             RenderSystem.enableBlend();
             RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ONE_MINUS_DST_COLOR, GlStateManager.DestFactor.ONE_MINUS_SRC_COLOR,
                     GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
@@ -241,6 +251,7 @@ public final class ArmWeaponClient {
             graphics.blitSprite(CROSSHAIR_PROGRESS, 16, 4, 0, 0, x, y, (int) (progress * 17.0f), 4);
             RenderSystem.defaultBlendFunc();
             RenderSystem.disableBlend();
+            //?}
         } else if (mode == AttackIndicatorStatus.HOTBAR) {
             int center = graphics.guiWidth() / 2;
             boolean offhandLeft = player.getMainArm().getOpposite() == HumanoidArm.LEFT;
@@ -248,10 +259,14 @@ public final class ArmWeaponClient {
             if (vanillaShown) x += offhandLeft ? 20 : -20;
             int y = graphics.guiHeight() - 20;
             int filled = (int) (progress * 19.0f);
+            //? if <26.3 {
             RenderSystem.enableBlend();
+            //?}
             graphics.blitSprite(HOTBAR_BACKGROUND, x, y, 18, 18);
             graphics.blitSprite(HOTBAR_PROGRESS, 18, 18, 0, 18 - filled, x, y + 18 - filled, 18, filled);
+            //? if <26.3 {
             RenderSystem.disableBlend();
+            //?}
         }
     }
 }

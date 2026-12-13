@@ -16,7 +16,11 @@ public final class SetulesClient {
     @SubscribeEvent
     public static void onTick(PlayerTickEvent.Post event) {
         if (event.getEntity() instanceof LocalPlayer player) {
-            SkinUpgrades.climb(player, player.zza > 0 || player.input.jumping);
+            //? if >=26.3 {
+        /*SkinUpgrades.climb(player, player.zza > 0 || player.input.keyPresses.jump());
+        *///?} else {
+        SkinUpgrades.climb(player, player.zza > 0 || player.input.jumping);
+        //?}
         }
     }
 }
