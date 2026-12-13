@@ -4,6 +4,7 @@ import com.benjaamonti.ripperdoc.cyberware.CyberwareData;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareManager;
 import com.benjaamonti.ripperdoc.registry.ModBlockEntities;
 import com.benjaamonti.ripperdoc.registry.ModDamageTypes;
+import com.benjaamonti.ripperdoc.registry.ModSounds;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -15,7 +16,6 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.SimpleMenuProvider;
@@ -189,7 +189,7 @@ public class RobosurgeonBlockEntity extends BlockEntity {
         patient = player;
         chamber = lower.immutable();
         progress = 0;
-        serverLevel.playSound(null, worldPosition, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 1.0f, 0.6f);
+        serverLevel.playSound(null, worldPosition, ModSounds.SURGERY_START.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, RobosurgeonBlockEntity surgeon) {
@@ -209,6 +209,10 @@ public class RobosurgeonBlockEntity extends BlockEntity {
         if (progress >= HOLD_FROM && progress < OPERATE_AT) {
             Vec3 center = Vec3.atBottomCenterOf(chamber).add(0, 1.0 / 16.0, 0);
             if (patient.position().distanceToSqr(center) > 0.01) patient.teleportTo(center.x, center.y, center.z);
+            if ((progress - HOLD_FROM) % 10 == 0) {
+                level.playSound(null, chamber, ModSounds.SURGERY_CUT.get(), SoundSource.BLOCKS, 0.8f,
+                        0.9f + level.random.nextFloat() * 0.2f);
+            }
             if ((progress - HOLD_FROM) % 10 == 0 && !CyberwareManager.isProtected(patient)) {
                 patient.invulnerableTime = 0;
                 patient.hurt(ModDamageTypes.source(level, ModDamageTypes.SURGERY), CUT_DAMAGE);
@@ -255,12 +259,16 @@ public class RobosurgeonBlockEntity extends BlockEntity {
             player.sendSystemMessage(Component.translatable("ripperdoc.surgery.failed",
                     failure.stack().getHoverName(), failure.reason().message()));
         }
-        level.playSound(null, worldPosition, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.4f, 1.6f);
+        level.playSound(null, chamber, ModSounds.SURGERY_CUT.get(), SoundSource.BLOCKS, 1.0f, 0.75f);
         return true;
     }
 
     private void finish(boolean success) {
         if (chamber != null) SurgeryChamberBlock.setOpen(level, chamber, true);
+        if (level != null) {
+            level.playSound(null, worldPosition, (success ? ModSounds.SURGERY_DONE : ModSounds.SURGERY_ABORTED).get(),
+                    SoundSource.BLOCKS, 1.0f, 1.0f);
+        }
         if (success && patient != null) {
             patient.displayClientMessage(Component.translatable("ripperdoc.surgery.done"), true);
         }
