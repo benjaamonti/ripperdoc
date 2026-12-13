@@ -222,7 +222,7 @@
   "ripperdoc.surgery.busy": "The Robosurgeon is holding a plan for %s",
   "ripperdoc.surgery.someone": "someone else",
   "ripperdoc.surgery.no_plan": "Nothing is planned. Use the Robosurgeon on top first.",
-  "ripperdoc.surgery.not_your_plan": "The Robosurgeon is holding someone else's plan",
+  "ripperdoc.surgery.not_your_plan": "The Robosurgeon's plan is for someone else's body",
   "ripperdoc.surgery.would_kill": "The operation was called off: it would leave you without a vital part",
   "ripperdoc.surgery.nothing_to_do": "The plan wouldn't change anything",
   "ripperdoc.surgery.done": "Surgery complete",
@@ -605,5 +605,10 @@
   "subtitles.ripperdoc.surgery_cut": "Robosurgeon cuts",
   "subtitles.ripperdoc.surgery_done": "Surgery finishes",
   "subtitles.ripperdoc.surgery_aborted": "Surgery is cut short",
-  "subtitles.ripperdoc.charger_charge": "Charger crackles"
+  "subtitles.ripperdoc.charger_charge": "Charger crackles",
+  "ripperdoc.surgery.operating_on": "Robosurgeon: operating on %s",
+  "ripperdoc.surgery.patient_closes": "Only %s can close the door, to agree to the surgery",
+  "ripperdoc.surgery.consent": "%1$s planned surgery on you: %2$s. Close the chamber door yourself to agree, or step out to refuse.",
+  "ripperdoc.surgery.consent.put_in": "put in %s",
+  "ripperdoc.surgery.consent.take_out": "take out %s"
 }

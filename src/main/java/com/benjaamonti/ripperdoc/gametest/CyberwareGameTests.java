@@ -355,6 +355,61 @@ public final class CyberwareGameTests {
         });
     }
 
+    @GameTest(template = "empty", timeoutTicks = 200, batch = "surgery_on_others")
+    @SuppressWarnings("removal")
+    public static void surgeryOnSomeoneElseNeedsTheirConsent(GameTestHelper helper) {
+        BlockPos lower = new BlockPos(0, 1, 0);
+        BlockState chamber = ModBlocks.SURGERY_CHAMBER.get().defaultBlockState();
+        helper.setBlock(lower, chamber);
+        helper.setBlock(lower.above(), chamber.setValue(SurgeryChamberBlock.HALF, DoubleBlockHalf.UPPER));
+        helper.setBlock(lower.above(2), ModBlocks.ROBOSURGEON.get());
+        BlockPos absolute = helper.absolutePos(lower);
+
+        ServerPlayer patient = helper.makeMockServerPlayerInLevel();
+        patient.moveTo(absolute.getX() + 0.5, absolute.getY() + 1.0 / 16.0, absolute.getZ() + 0.5);
+        CyberwareManager.ensureInitialized(patient);
+        CyberwareManager.install(patient, stack(ModItems.BONELACING.get()));
+        ServerPlayer doctor = helper.makeMockServerPlayerInLevel();
+        doctor.moveTo(absolute.getX() + 0.5, absolute.getY(), absolute.getZ() + 3.5);
+        CyberwareManager.ensureInitialized(doctor);
+
+        RobosurgeonBlockEntity surgeon = helper.getBlockEntity(lower.above(2));
+        helper.assertTrue(surgeon.occupant() == patient, "the patient is the one in the chamber");
+        surgeon.startPlan(doctor, surgeon.occupant());
+        helper.assertTrue(surgeon.isPlanner(doctor) && surgeon.isSubject(patient), "the doctor plans for the patient");
+        helper.assertFalse(surgeon.isSubject(doctor), "not for the doctor's own body");
+
+        List<CyberwareData.Entry> entries = CyberwareManager.data(patient).entries();
+        int lacing = -1;
+        for (int i = 0; i < entries.size(); i++) {
+            if (entries.get(i).stack().is(ModItems.BONELACING.get())) lacing = i;
+        }
+        surgeon.toggleMark(doctor, lacing);
+        surgeon.staged().setStackInSlot(0, new ItemStack(ModItems.CYBEREYES.get(), 2));
+
+        SurgeryChamberBlock.setOpen(helper.getLevel(), absolute, false);
+        surgeon.onDoorClosed(absolute, doctor);
+        helper.assertFalse(surgeon.isOperating(), "the doctor can't start it for the patient");
+        helper.assertTrue(helper.getBlockState(lower).getValue(SurgeryChamberBlock.OPEN), "the door opens again");
+
+        SurgeryChamberBlock.setOpen(helper.getLevel(), absolute, false);
+        surgeon.onDoorClosed(absolute, patient);
+        helper.assertTrue(surgeon.isOperating(), "the patient closing the door agrees");
+
+        helper.succeedWhen(() -> {
+            helper.assertFalse(surgeon.isOperating(), "still operating");
+            CyberwareData data = CyberwareManager.data(patient);
+            helper.assertValueEqual(data.countInstalled(ModItems.CYBEREYES.get()), 1, "cybereyes go into the patient");
+            helper.assertValueEqual(data.countInstalled(ModItems.BONELACING.get()), 0, "bonelacing comes out");
+            helper.assertTrue(patient.getInventory().contains(new ItemStack(ModItems.BONELACING.get())), "the patient keeps their bonelacing");
+            helper.assertTrue(patient.getInventory().contains(new ItemStack(ModItems.naturalPart(Essential.EYES))), "and their natural eyes");
+            helper.assertValueEqual(surgeon.staged().getStackInSlot(0).getCount(), 1, "the spare cybereyes wait for the doctor");
+            helper.assertTrue(surgeon.isPlanner(doctor), "the Robosurgeon stays the doctor's while it holds their parts");
+            patient.getServer().getPlayerList().remove(patient);
+            doctor.getServer().getPlayerList().remove(doctor);
+        });
+    }
+
     @GameTest(template = "empty")
     public static void implantsWearOutAndGetRepaired(GameTestHelper helper) {
         withPlayer(helper, player -> {

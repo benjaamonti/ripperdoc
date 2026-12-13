@@ -24,6 +24,11 @@ any other content mod.
    Chamber**, step inside and open it. Pick, for each body slot, what to install,
    remove or replace, then close the doors and the surgery runs. Parts you take out
    (natural ones included) go back to your inventory.
+5. **Operate on a friend.** Open the Robosurgeon while someone else stands in the
+   chamber and the plan is for their body. They agree by closing the door
+   themselves; if you close it, they get a message with what you planned. What comes
+   out of their body goes to them, and the parts you brought but didn't use stay in
+   the Robosurgeon for you to take back.
 
 ## How it works
 
