@@ -142,6 +142,8 @@ public final class ModItems {
             () -> new DeferredSpawnEggItem(ModEntities.ELITE_PIGLIN_BRUTE, 0x592A10, 0x9AA2B4, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> CHROMED_WARDEN_SPAWN_EGG = ITEMS.register("chromed_warden_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.CHROMED_WARDEN, 0x0F4649, 0xB8C2D2, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> RIPPERDOC_SPAWN_EGG = ITEMS.register("ripperdoc_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.RIPPERDOC, 0xD8DEE4, 0x2EC4DE, new Item.Properties()));
 
     private static DeferredItem<ArmorItem> clothing(String name, Holder<ArmorMaterial> material, ArmorItem.Type type,
                                                      UnaryOperator<Item.Properties> extra) {

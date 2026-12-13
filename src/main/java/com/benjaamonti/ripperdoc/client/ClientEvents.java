@@ -39,6 +39,7 @@ public final class ClientEvents {
         event.registerEntityRenderer(ModEntities.EMP_CREEPER.get(), ImplantedMobRenderers.Creeper::new);
         event.registerEntityRenderer(ModEntities.ELITE_PIGLIN_BRUTE.get(), ImplantedMobRenderers.Brute::new);
         event.registerEntityRenderer(ModEntities.CHROMED_WARDEN.get(), ImplantedMobRenderers.ChromedWardenRenderer::new);
+        event.registerEntityRenderer(ModEntities.RIPPERDOC.get(), RipperdocRenderer::new);
     }
 
     @SubscribeEvent

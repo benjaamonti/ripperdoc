@@ -55,6 +55,8 @@ public final class GuideScreen extends Screen {
                     List.of()),
             new Chapter("surgery", ModBlocks.ROBOSURGEON_ITEM, List.of(ModBlocks.ROBOSURGEON_ITEM,
                     ModBlocks.SURGERY_CHAMBER_ITEM), List.of()),
+            new Chapter("ripperdoc", ModItems.RIPPERDOC_SPAWN_EGG, List.of(ModItems.NEUROPOZYNE, ModItems.CYBEREYES,
+                    ModItems.PET_ARMOR_PLATING), List.of()),
             new Chapter("body", ModItems.CYBEREYES, List.of(ModItems.CYBEREYES, ModItems.CYBERHEART,
                     ModItems.CYBERARM_RIGHT, ModItems.CYBERLEG_RIGHT, ModItems.HUDJACK), List.of()),
             new Chapter("energy", ModItems.INTERNAL_BATTERY, List.of(ModItems.METABOLIC_GENERATOR, ModItems.SOLARSKIN,

@@ -66,6 +66,10 @@ public final class RipperdocConfig {
     public static final ModConfigSpec.IntValue ARC_CANNON_COOLDOWN;
     public static final ModConfigSpec.BooleanValue NETRUN_PVP;
     public static final ModConfigSpec.BooleanValue GIVE_FIELD_MANUAL;
+    public static final ModConfigSpec.BooleanValue RIPPERDOC_VISITS;
+    public static final ModConfigSpec.IntValue RIPPERDOC_VISIT_MINUTES;
+    public static final ModConfigSpec.IntValue RIPPERDOC_VISIT_CHANCE;
+    public static final ModConfigSpec.DoubleValue RIPPERDOC_PRICE_MULTIPLIER;
     public static final ModConfigSpec.IntValue NETRUN_RANGE;
     public static final ModConfigSpec.IntValue CYBERDECK_RAM;
     public static final ModConfigSpec.IntValue RAM_REGEN_SECONDS;
@@ -247,6 +251,21 @@ public final class RipperdocConfig {
         GIVE_FIELD_MANUAL = builder
                 .comment("Gives every player a field manual the first time they join a world.")
                 .define("giveOnFirstJoin", true);
+        builder.pop();
+
+        builder.comment("The wandering ripperdoc, who sells parts and installs implants for emeralds.").push("ripperdoc");
+        RIPPERDOC_VISITS = builder
+                .comment("A ripperdoc visits players in the Overworld now and then, like the wandering trader.")
+                .define("visits", true);
+        RIPPERDOC_VISIT_MINUTES = builder
+                .comment("Minutes between chances of a visit. 20 minutes is one Minecraft day.")
+                .defineInRange("visitMinutes", 20, 1, 1440);
+        RIPPERDOC_VISIT_CHANCE = builder
+                .comment("Percent chance of a visit each time. A missed chance makes the next one 25 more likely, up to 75.")
+                .defineInRange("visitChance", 25, 0, 100);
+        RIPPERDOC_PRICE_MULTIPLIER = builder
+                .comment("Multiplies what the ripperdoc charges to install an implant.")
+                .defineInRange("installPriceMultiplier", 1.0, 0.0, 10.0);
         builder.pop();
 
         SPEC = builder.build();

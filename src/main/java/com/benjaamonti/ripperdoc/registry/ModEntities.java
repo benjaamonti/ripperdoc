@@ -66,5 +66,13 @@ public final class ModEntities {
                     .noSummon()
                     .build(Ripperdoc.MOD_ID + ":monowire_hook"));
 
+    /** The wandering street doctor. */
+    public static final Supplier<EntityType<com.benjaamonti.ripperdoc.npc.RipperdocNpc>> RIPPERDOC = ENTITIES.register("ripperdoc",
+            () -> EntityType.Builder.<com.benjaamonti.ripperdoc.npc.RipperdocNpc>of(com.benjaamonti.ripperdoc.npc.RipperdocNpc::new, MobCategory.CREATURE)
+                    .sized(0.6f, 1.95f)
+                    .eyeHeight(1.62f)
+                    .clientTrackingRange(10)
+                    .build(Ripperdoc.MOD_ID + ":ripperdoc"));
+
     private ModEntities() {}
 }
