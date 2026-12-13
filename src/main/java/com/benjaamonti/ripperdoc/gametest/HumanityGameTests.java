@@ -6,6 +6,7 @@ import com.benjaamonti.ripperdoc.RipperdocConfig.PsychosisMode;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareData;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareManager;
 import com.benjaamonti.ripperdoc.cyberware.Psychosis;
+import com.benjaamonti.ripperdoc.item.FieldManualItem;
 import com.benjaamonti.ripperdoc.item.MemoryEngramItem;
 import com.benjaamonti.ripperdoc.registry.ModItems;
 import java.util.function.Consumer;
@@ -156,5 +157,32 @@ public final class HumanityGameTests {
             for (int i = 0; i < 3 && player.isAlive(); i++) Psychosis.apply(player, data);
             helper.assertFalse(player.isAlive(), "alive after a full breakdown");
         });
+    }
+
+    @GameTest(template = "empty")
+    public static void fieldManualComesOnceOnFirstJoin(GameTestHelper helper) {
+        boolean give = RipperdocConfig.GIVE_FIELD_MANUAL.get();
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        try {
+            RipperdocConfig.GIVE_FIELD_MANUAL.set(true);
+            player.getInventory().clearContent();
+            player.getPersistentData().remove(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG);
+            helper.assertTrue(FieldManualItem.giveOnFirstJoin(player), "the first join gives a manual");
+            helper.assertValueEqual(player.getInventory().countItem(ModItems.FIELD_MANUAL.get()), 1, "manuals after the first join");
+            helper.assertTrue(!FieldManualItem.giveOnFirstJoin(player), "later joins give nothing");
+            helper.assertValueEqual(player.getInventory().countItem(ModItems.FIELD_MANUAL.get()), 1, "manuals after a second join");
+
+            ServerPlayer other = helper.makeMockServerPlayerInLevel();
+            other.getInventory().clearContent();
+            other.getPersistentData().remove(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG);
+            RipperdocConfig.GIVE_FIELD_MANUAL.set(false);
+            helper.assertTrue(!FieldManualItem.giveOnFirstJoin(other), "nothing when the server turned it off");
+            helper.assertValueEqual(other.getInventory().countItem(ModItems.FIELD_MANUAL.get()), 0, "manuals with the gift off");
+            other.getServer().getPlayerList().remove(other);
+            helper.succeed();
+        } finally {
+            RipperdocConfig.GIVE_FIELD_MANUAL.set(give);
+            player.getServer().getPlayerList().remove(player);
+        }
     }
 }

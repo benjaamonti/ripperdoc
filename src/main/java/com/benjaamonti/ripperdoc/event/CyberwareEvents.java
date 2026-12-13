@@ -3,6 +3,7 @@ package com.benjaamonti.ripperdoc.event;
 import com.benjaamonti.ripperdoc.Ripperdoc;
 import com.benjaamonti.ripperdoc.command.RipperdocCommand;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareManager;
+import com.benjaamonti.ripperdoc.item.FieldManualItem;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -25,7 +26,10 @@ public final class CyberwareEvents {
 
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) CyberwareManager.refresh(player);
+        if (event.getEntity() instanceof ServerPlayer player) {
+            CyberwareManager.refresh(player);
+            FieldManualItem.giveOnFirstJoin(player);
+        }
     }
 
     @SubscribeEvent
