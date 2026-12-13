@@ -39,20 +39,23 @@ public class ClinicStructure extends Structure {
 
         // Lay the bunker out once at height 0 to find where its corners and hatch land.
         BunkerPiece probe = new BunkerPiece(orientation, x, 0, z, 0);
+        // The roof goes under the lowest ground found over the whole footprint, lake and river beds included,
+        // so there is always rock between the rooms and any water above.
         int lowest = Integer.MAX_VALUE;
-        int[][] samples = {{0, 0}, {BunkerPiece.WIDTH - 1, 0}, {0, BunkerPiece.DEPTH - 1},
-                {BunkerPiece.WIDTH - 1, BunkerPiece.DEPTH - 1}, {BunkerPiece.WIDTH / 2, BunkerPiece.DEPTH / 2},
-                {BunkerPiece.HATCH_X, BunkerPiece.HATCH_Z}};
-        for (int[] sample : samples) {
-            BlockPos at = probe.worldPos(sample[0], 0, sample[1]);
-            lowest = Math.min(lowest, generator.getFirstOccupiedHeight(at.getX(), at.getZ(), Heightmap.Types.WORLD_SURFACE_WG, heights, random));
+        int[] xs = {0, BunkerPiece.WIDTH / 2, BunkerPiece.WIDTH - 1};
+        int[] zs = {0, BunkerPiece.DEPTH / 2, BunkerPiece.DEPTH - 1};
+        for (int sx : xs) {
+            for (int sz : zs) {
+                BlockPos at = probe.worldPos(sx, 0, sz);
+                lowest = Math.min(lowest, generator.getFirstOccupiedHeight(at.getX(), at.getZ(), Heightmap.Types.OCEAN_FLOOR_WG, heights, random));
+            }
         }
         BlockPos hatch = probe.worldPos(BunkerPiece.HATCH_X, 0, BunkerPiece.HATCH_Z);
         int ground = generator.getBaseHeight(hatch.getX(), hatch.getZ(), Heightmap.Types.WORLD_SURFACE_WG, heights, random);
         int bed = generator.getBaseHeight(hatch.getX(), hatch.getZ(), Heightmap.Types.OCEAN_FLOOR_WG, heights, random);
         if (ground != bed) return Optional.empty(); // the hatch would open into water
 
-        int floor = lowest - BunkerPiece.BELOW_GROUND;
+        int floor = Math.min(lowest, ground) - BunkerPiece.BELOW_GROUND;
         if (floor < heights.getMinBuildHeight() + ABOVE_BOTTOM) return Optional.empty();
         int surface = ground - floor;
         return Optional.of(new GenerationStub(new BlockPos(hatch.getX(), ground, hatch.getZ()),

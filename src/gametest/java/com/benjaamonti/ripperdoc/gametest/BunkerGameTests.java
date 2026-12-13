@@ -162,6 +162,25 @@ public final class BunkerGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = "bunker", timeoutTicks = 100, batch = "bunker_water")
+    public static void specimenTanksKeepTheirWater(GameTestHelper helper) {
+        BunkerPiece piece = build(helper, Direction.SOUTH);
+        ServerLevel level = helper.getLevel();
+        helper.runAfterDelay(40, () -> {
+            for (int x = 1; x <= 13; x++) {
+                for (int z = 20; z <= 27; z++) {
+                    boolean tank = z == 26 && (x == 3 || x == 11);
+                    if (tank) continue;
+                    BlockPos pos = piece.worldPos(x, 1, z);
+                    helper.assertTrue(level.getFluidState(pos).isEmpty() && level.getFluidState(pos.above()).isEmpty(),
+                            "the lab floor stays dry at " + x + "," + z);
+                }
+            }
+            helper.assertTrue(level.getFluidState(piece.worldPos(3, 3, 26)).isSource(), "the intact tanks are still full");
+            helper.succeed();
+        });
+    }
+
     @GameTest(template = "bunker", timeoutTicks = 200, batch = "bunker_psycho")
     public static void cyberpsychoComesDownIntoTheHall(GameTestHelper helper) {
         BunkerPiece piece = build(helper, Direction.WEST);

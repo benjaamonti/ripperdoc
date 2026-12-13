@@ -446,6 +446,7 @@ public class BunkerPiece extends StructurePiece {
             for (int y = 2; y <= 3; y++) {
                 placeBlock(level, glass, x - 1, y, 26, box);
                 placeBlock(level, glass, x + 1, y, 26, box);
+                placeBlock(level, glass, x, y, 27, box); // the back, so the water stays in
                 placeBlock(level, burst ? Blocks.AIR.defaultBlockState() : glass, x, y, 25, box);
                 placeBlock(level, burst ? Blocks.AIR.defaultBlockState() : water, x, y, 26, box);
             }
