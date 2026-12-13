@@ -68,13 +68,24 @@ crafted from a book and redstone dust.
   (brain, heart, spine, muscles, lungs) unless you're putting a replacement in, and
   it won't take out an arm or a leg while upgrades are still mounted on it.
 - **Monowire.** A hand implant for a cyberarm that fires a monofilament grappling
-  line. It anchors to the first block it hits, holds you at that length so you can
-  swing, and reels in or out. Each shot costs energy, and a fall is forgiven while
-  the line holds you.
+  line. It anchors to the first block it hits and pulls you toward it, then holds
+  you there so you can swing, and reels in or out. Jump during the pull to let go
+  and keep the speed. Each shot costs energy, and a fall is forgiven while the line
+  holds you.
 - **Arm cannon.** A cannon built into a cyberarm with a five-slot magazine. It
-  fires nuggets (an instant hit), arrows, fire charges, wind charges, firework
-  rockets, TNT or snowballs, each kind with its own reload time, and every shot
-  costs energy. The ammo stays loaded in the implant, even when it's taken out.
+  fires nuggets (an instant hit), missiles, fire charges, wind charges, firework
+  rockets, TNT or snowballs, and every shot costs energy. It fires the moment you
+  click and then recharges like a sword, shown on the attack indicator; missiles,
+  rockets and TNT take longer. The ammo stays loaded in the implant, even when it's
+  taken out.
+- **Arm machine gun.** Takes the cannon's place in a cyberarm and keeps firing arrows,
+  or mini missiles, while right-click is held. Its arrows leave no invulnerable time
+  on what they hit, so the whole burst lands.
+- **Missiles.** Crafted from a titanium ingot, iron, solid-state circuitry and TNT
+  (four at a time) for the arm cannon, and mini missiles from a titanium ingot, iron
+  nuggets, solid-state circuitry and gunpowder (sixteen at a time) for the machine
+  gun. They explode where they hit without breaking blocks or hurting the shooter,
+  both of which the server config can turn on.
 - **Netrunning.** A brain cyberdeck lets you hack implanted players and mobs within
   range and line of sight. Point at a target and press **H** to open the quickhack
   menu: Ping, Reboot Optics, Cripple Movement, Weapon Glitch, Short Circuit, Overheat
@@ -208,8 +219,10 @@ crafted from a book and redstone dust.
   humanity, the cap engrams can raise it to and how much each one adds, what mounted
   upgrades cost, the cyberpsychosis mode (off, hallucinations only or full), its
   thresholds and whether the last stage kills, the base energy capacity,
-  implants that are disabled on the server, the monowire's range, energy per shot and
-  damage, the arm cannon's energy per shot and nugget damage and range, the Sandevistan's
+  implants that are disabled on the server, the monowire's range, energy per shot,
+  damage and pull speed, the arm cannon's energy per shot, nugget damage and range and
+  its two recharge times, the machine gun's energy per shot, arrow damage and fire rate,
+  the missiles' blast sizes and whether they break blocks or hurt the shooter, the Sandevistan's
   length, cooldown, radius, slowdown, energy and whether it slows players, whether players
   can hack other players, the netrunning range, cyberdeck RAM and RAM refill time, how fast implants wear,
   whether implanted mobs spawn and how often elite brutes and chromed wardens turn up, what happens
@@ -229,9 +242,9 @@ crafted from a book and redstone dust.
 | **Space** while hanging | Lets go of the monowire with a jump in the direction you look |
 | **Mouse wheel** while hanging | Reels the monowire in (up) or out (down) |
 | Reel in / Reel out (unbound) | Same as the mouse wheel, as held keys |
-| **Right-click** with an empty hand | Fires the arm cannon (sneak to fire at a block instead of using it) |
-| **V** | Opens the arm cannon's magazine |
-| **B** | Selects the next loaded slot of the arm cannon |
+| **Right-click** with an empty hand | Fires the arm cannon, or the machine gun while held (sneak to fire at a block instead of using it) |
+| **V** | Opens the arm cannon's or machine gun's magazine |
+| **B** | Selects the next loaded slot of the arm cannon or machine gun |
 | **H** | With a cyberdeck, opens the quickhack menu for the target you point at; while someone hacks you, traces the intrusion |
 | **Z** | Switches the Sandevistan on, or off early |
 | Move HUD pieces (unbound) | Opens the HUD editor |
@@ -280,7 +293,7 @@ Ripperdoc exists thanks to the mods that came before it:
   - Translations: Roll54, Tenwoc (Ukrainian), hamutaromaru (Japanese),
     InventedReality, Filarin, mrNeon777 (Russian), OrzMirror (Chinese)
 
-  The arm cannon's ammunition, speeds and reload times are adapted from its arm cannon,
+  The arm cannon's ammunition and speeds are adapted from its arm cannon,
   the breach puzzle's code-matrix generator from its breach protocol, and the plated
   cyberlimbs, the Linear Frame, the Titanium Skull, Monovision, Multioptics, the Navigation
   Chip, the Trajectory Calculator, the Biomonitor and the arm weapons (Drill Fist,

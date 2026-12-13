@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " T ",
+    "ISI",
+    "IXI"
+  ],
+  "key": {
+    "T": {
+      "tag": "c:ingots/titanium"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "S": {
+      "item": "ripperdoc:solid_state_circuitry"
+    },
+    "X": {
+      "item": "minecraft:tnt"
+    }
+  },
+  "result": {
+    "id": "ripperdoc:missile",
+    "count": 4
+  }
+}

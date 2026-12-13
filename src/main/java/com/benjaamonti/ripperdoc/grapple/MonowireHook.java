@@ -33,6 +33,9 @@ public class MonowireHook extends ThrowableProjectile {
             SynchedEntityData.defineId(MonowireHook.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> RANGE =
             SynchedEntityData.defineId(MonowireHook.class, EntityDataSerializers.INT);
+    /** How fast the line is pulling its owner in, in blocks per tick; 0 once it only holds. */
+    private static final EntityDataAccessor<Float> PULL =
+            SynchedEntityData.defineId(MonowireHook.class, EntityDataSerializers.FLOAT);
 
     /** Fired with no block below this means the anchor block is gone. */
     private static final BlockPos NO_BLOCK = new BlockPos(0, Integer.MIN_VALUE / 2, 0);
@@ -40,6 +43,10 @@ public class MonowireHook extends ThrowableProjectile {
 
     private BlockPos anchorBlock = NO_BLOCK;
     private float hitDamage;
+    private float pullSpeed;
+    /** Closest the owner has come while being pulled, and how long ago that was. */
+    private double closest = Double.MAX_VALUE;
+    private int ticksStuck;
 
     public MonowireHook(EntityType<? extends MonowireHook> type, Level level) {
         super(type, level);
@@ -47,7 +54,12 @@ public class MonowireHook extends ThrowableProjectile {
     }
 
     public MonowireHook(Level level, Player owner, int range, float hitDamage) {
+        this(level, owner, range, hitDamage, 0.0f);
+    }
+
+    public MonowireHook(Level level, Player owner, int range, float hitDamage, float pullSpeed) {
         this(ModEntities.MONOWIRE_HOOK.get(), level);
+        this.pullSpeed = pullSpeed;
         setOwner(owner);
         setPos(owner.getX(), owner.getEyeY() - 0.1, owner.getZ());
         entityData.set(RANGE, range);
@@ -60,6 +72,7 @@ public class MonowireHook extends ThrowableProjectile {
         builder.define(ANCHORED, false);
         builder.define(LENGTH, 0.0f);
         builder.define(RANGE, 0);
+        builder.define(PULL, 0.0f);
     }
 
     @Override
@@ -82,6 +95,44 @@ public class MonowireHook extends ThrowableProjectile {
             // Flew its whole range without catching anything.
             Grapple.retract(owner);
         }
+        if (isPulling()) pullTick(owner);
+    }
+
+    /**
+     * While pulling, the line shortens as the owner comes in, so they hang where they stop. The pull
+     * ends on arrival, or when something in the way keeps them from getting any closer.
+     */
+    private void pullTick(Player owner) {
+        double distance = owner.getEyePosition().distanceTo(position());
+        owner.resetFallDistance();
+        if (distance < length()) setLength((float) Math.max(Grapple.MIN_LENGTH, distance));
+        if (distance < closest - 0.05) {
+            closest = distance;
+            ticksStuck = 0;
+        } else {
+            ticksStuck++;
+        }
+        if (distance <= Grapple.PULL_STOP_DISTANCE || ticksStuck > Grapple.PULL_STUCK_TICKS) stopPulling();
+    }
+
+    public boolean isPulling() {
+        return entityData.get(PULL) > 0.0f;
+    }
+
+    public float pullSpeed() {
+        return entityData.get(PULL);
+    }
+
+    /** Starts pulling the owner in at the given speed, in blocks per tick. */
+    public void startPulling(float speed) {
+        closest = Double.MAX_VALUE;
+        ticksStuck = 0;
+        entityData.set(PULL, Math.max(0.0f, speed));
+    }
+
+    /** Ends the pull; the line then just holds at its current length. */
+    public void stopPulling() {
+        entityData.set(PULL, 0.0f);
     }
 
     @Override
@@ -126,6 +177,7 @@ public class MonowireHook extends ThrowableProjectile {
         setNoGravity(true);
         entityData.set(ANCHORED, true);
         setLength((float) owner.getEyePosition().distanceTo(result.getLocation()));
+        if (pullSpeed > 0.0f) startPulling(pullSpeed);
     }
 
     public boolean isAnchored() {

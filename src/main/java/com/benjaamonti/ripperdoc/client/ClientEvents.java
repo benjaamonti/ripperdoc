@@ -26,6 +26,7 @@ public final class ClientEvents {
                 ResourceLocation.fromNamespaceAndPath(Ripperdoc.MOD_ID, "cyberware_status"),
                 CyberwareHud::render);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, Ripperdoc.id("biomonitor"), BiomonitorHud::render);
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, Ripperdoc.id("arm_weapon_cooldown"), ArmWeaponClient::renderCooldown);
         event.registerAbove(VanillaGuiLayers.HOTBAR, Ripperdoc.id("navigation_map"), NavigationHud::render);
         event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, Ripperdoc.id("sandevistan"), SandevistanClient::renderScreen);
         event.registerAboveAll(Ripperdoc.id("psychosis_glitch"), Hallucinations::render);
@@ -35,6 +36,7 @@ public final class ClientEvents {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.CYBERZOMBIE.get(), CyberZombieRenderer::new);
         event.registerEntityRenderer(ModEntities.MONOWIRE_HOOK.get(), MonowireHookRenderer::new);
+        event.registerEntityRenderer(ModEntities.MISSILE.get(), MissileRenderer::new);
         event.registerEntityRenderer(ModEntities.CYBER_SKELETON.get(), ImplantedMobRenderers.Skeleton::new);
         event.registerEntityRenderer(ModEntities.EMP_CREEPER.get(), ImplantedMobRenderers.Creeper::new);
         event.registerEntityRenderer(ModEntities.ELITE_PIGLIN_BRUTE.get(), ImplantedMobRenderers.Brute::new);

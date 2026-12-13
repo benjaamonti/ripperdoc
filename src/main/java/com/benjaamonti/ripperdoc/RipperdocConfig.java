@@ -51,9 +51,20 @@ public final class RipperdocConfig {
     public static final ModConfigSpec.IntValue MONOWIRE_RANGE;
     public static final ModConfigSpec.IntValue MONOWIRE_ENERGY;
     public static final ModConfigSpec.DoubleValue MONOWIRE_DAMAGE;
+    public static final ModConfigSpec.DoubleValue MONOWIRE_PULL_SPEED;
     public static final ModConfigSpec.IntValue ARM_CANNON_ENERGY;
     public static final ModConfigSpec.DoubleValue ARM_CANNON_NUGGET_DAMAGE;
     public static final ModConfigSpec.IntValue ARM_CANNON_RANGE;
+    public static final ModConfigSpec.IntValue ARM_CANNON_COOLDOWN;
+    public static final ModConfigSpec.IntValue ARM_CANNON_HEAVY_COOLDOWN;
+    public static final ModConfigSpec.IntValue MACHINE_GUN_ENERGY;
+    public static final ModConfigSpec.IntValue MACHINE_GUN_ARROW_INTERVAL;
+    public static final ModConfigSpec.IntValue MACHINE_GUN_MISSILE_INTERVAL;
+    public static final ModConfigSpec.DoubleValue MACHINE_GUN_ARROW_DAMAGE;
+    public static final ModConfigSpec.DoubleValue MISSILE_POWER;
+    public static final ModConfigSpec.DoubleValue MINI_MISSILE_POWER;
+    public static final ModConfigSpec.BooleanValue MISSILES_BREAK_BLOCKS;
+    public static final ModConfigSpec.BooleanValue MISSILES_HURT_SHOOTER;
     public static final ModConfigSpec.IntValue ARC_CANNON_ENERGY;
     public static final ModConfigSpec.DoubleValue ARC_CANNON_DAMAGE;
     public static final ModConfigSpec.IntValue ARC_CANNON_RANGE;
@@ -140,12 +151,34 @@ public final class RipperdocConfig {
         MONOWIRE_RANGE = builder.comment("How far the line reaches, in blocks.").defineInRange("range", 30, 4, 128);
         MONOWIRE_ENERGY = builder.comment("Energy spent each time the line is fired.").defineInRange("energyPerShot", 25, 0, 10000);
         MONOWIRE_DAMAGE = builder.comment("Damage the tip does to a creature it hits.").defineInRange("hitDamage", 2.0, 0.0, 100.0);
+        MONOWIRE_PULL_SPEED = builder.comment("How fast the line pulls you to where it caught, in blocks per tick (20 ticks a second).",
+                "0 turns the pull off, so the line only holds you to swing on it.").defineInRange("pullSpeed", 0.8, 0.0, 3.0);
         builder.pop();
 
         builder.comment("The arm cannon in a cyberarm.").push("armCannon");
         ARM_CANNON_ENERGY = builder.comment("Energy spent on each shot.").defineInRange("energyPerShot", 25, 0, 10000);
         ARM_CANNON_NUGGET_DAMAGE = builder.comment("Damage a nugget round does to what it hits.").defineInRange("nuggetDamage", 6.0, 0.0, 100.0);
         ARM_CANNON_RANGE = builder.comment("How far a nugget round reaches, in blocks.").defineInRange("nuggetRange", 64, 4, 256);
+        ARM_CANNON_COOLDOWN = builder.comment("Ticks (20 a second) before it can fire again after a nugget, snowball or charge.")
+                .defineInRange("cooldownTicks", 12, 0, 1200);
+        ARM_CANNON_HEAVY_COOLDOWN = builder.comment("Ticks before it can fire again after a missile, rocket or TNT.")
+                .defineInRange("heavyCooldownTicks", 24, 0, 1200);
+        builder.pop();
+
+        builder.comment("The arm machine gun in a cyberarm. It fires arrows and mini missiles while right-click is held.").push("armMachineGun");
+        MACHINE_GUN_ENERGY = builder.comment("Energy spent on each shot.").defineInRange("energyPerShot", 2, 0, 10000);
+        MACHINE_GUN_ARROW_INTERVAL = builder.comment("Ticks (20 a second) between arrows.").defineInRange("arrowIntervalTicks", 2, 1, 1200);
+        MACHINE_GUN_MISSILE_INTERVAL = builder.comment("Ticks between mini missiles.").defineInRange("miniMissileIntervalTicks", 8, 1, 1200);
+        MACHINE_GUN_ARROW_DAMAGE = builder.comment("Damage of each arrow before armor. Arrows from the machine gun don't leave the",
+                "short time a creature can't be hurt again, so every arrow counts.").defineInRange("arrowDamage", 2.0, 0.0, 100.0);
+        builder.pop();
+
+        builder.comment("Missiles from the arm cannon and mini missiles from the arm machine gun.").push("missiles");
+        MISSILE_POWER = builder.comment("Blast size of a missile. A creeper is 3, TNT is 4.").defineInRange("missilePower", 2.5, 0.0, 10.0);
+        MINI_MISSILE_POWER = builder.comment("Blast size of a mini missile.").defineInRange("miniMissilePower", 1.0, 0.0, 10.0);
+        MISSILES_BREAK_BLOCKS = builder.comment("If true, missile blasts break blocks like TNT.").define("breakBlocks", false);
+        MISSILES_HURT_SHOOTER = builder.comment("If true, a missile's blast also hurts whoever fired it. It still pushes them.")
+                .define("hurtShooter", false);
         builder.pop();
 
         builder.comment("The arc cannon in a cyberarm.").push("arcCannon");

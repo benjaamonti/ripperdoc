@@ -33,7 +33,7 @@ public final class ArcCannon {
 
     public enum Shot { FIRED, NOT_INSTALLED, COOLING_DOWN, NO_ENERGY, NO_TARGET }
 
-    private static final String COOLDOWN_KEY = "arc";
+    public static final String COOLDOWN_KEY = "arc";
     private static final double AIM_ERROR_AT_ONE_BLOCK = 0.45;
     private static final double AIM_ERROR_PER_BLOCK = 0.085;
 

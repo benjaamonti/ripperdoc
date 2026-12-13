@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " T ",
+    "NSN",
+    "NGN"
+  ],
+  "key": {
+    "T": {
+      "tag": "c:ingots/titanium"
+    },
+    "N": {
+      "tag": "c:nuggets/iron"
+    },
+    "S": {
+      "item": "ripperdoc:solid_state_circuitry"
+    },
+    "G": {
+      "tag": "c:gunpowders"
+    }
+  },
+  "result": {
+    "id": "ripperdoc:mini_missile",
+    "count": 16
+  }
+}

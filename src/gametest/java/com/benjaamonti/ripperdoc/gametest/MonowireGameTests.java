@@ -66,11 +66,14 @@ public final class MonowireGameTests {
                 helper.assertTrue(hook.position().y >= helper.absoluteVec(Vec3.atLowerCornerOf(ANCHOR)).y - 0.01,
                         "anchored under the block at " + hook.position());
 
+                helper.assertValueEqual(hook.isPulling(), RipperdocConfig.MONOWIRE_PULL_SPEED.get() > 0,
+                        "the line starts pulling when it catches");
                 float before = hook.length();
                 Grapple.climb(player, true, false);
                 helper.assertTrue(hook.length() < before, "reeling in shortens the line");
                 Grapple.climb(player, false, false);
                 helper.assertTrue(hook.length() > before - Grapple.CLIMB_SPEED, "reeling out lengthens it");
+                helper.assertFalse(hook.isPulling(), "reeling out stops the pull");
 
                 player.fallDistance = 5;
                 Grapple.release(player);
@@ -127,6 +130,43 @@ public final class MonowireGameTests {
 
             Vec3 jump = Grapple.jumpImpulse(new Vec3(1, 0, 0), new Vec3(-0.2, -0.3, 0));
             helper.assertTrue(jump.x > 0 && jump.y > 0.4, "jumping off goes where you look, got " + jump);
+        } finally {
+            hook.discard();
+            cleanUp(helper, player);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void monowirePullsTowardTheTip(GameTestHelper helper) {
+        // Pure physics check: a pulling line drags the player straight at the tip, faster each tick up to its speed.
+        ServerPlayer player = rig(helper, true, 100);
+        MonowireHook hook = new MonowireHook(player.level(), player, 30, 0);
+        try {
+            Vec3 eye = player.getEyePosition();
+            hook.setPos(eye.add(6, 6, 0));
+            hook.setLength((float) hook.position().distanceTo(eye));
+            hook.startPulling(0.8f);
+            player.setDeltaMovement(0, 0, 0.5);
+            Grapple.State state = new Grapple.State();
+
+            Grapple.swing(player, hook, state);
+            Vec3 first = player.getDeltaMovement();
+            helper.assertTrue(first.x > 0 && first.y > 0, "pulled toward the tip, got " + first);
+            helper.assertTrue(Math.abs(first.z) < 0.5, "sideways drift fades, got " + first);
+
+            for (int i = 0; i < 20; i++) Grapple.swing(player, hook, state);
+            Vec3 later = player.getDeltaMovement();
+            double alongLine = later.subtract(0, player.getGravity(), 0).dot(hook.position().subtract(eye).normalize());
+            helper.assertTrue(alongLine > first.length() && alongLine <= 0.8 + 1.0E-6,
+                    "speeds up to the pull speed, got " + alongLine);
+            helper.assertTrue(player.fallDistance == 0, "being pulled forgives the fall");
+
+            hook.stopPulling();
+            player.setDeltaMovement(0, -0.5, 0);
+            Grapple.swing(player, hook, state);
+            helper.assertTrue(player.getDeltaMovement().y < 0, "once it stops pulling the line only holds, got "
+                    + player.getDeltaMovement());
         } finally {
             hook.discard();
             cleanUp(helper, player);

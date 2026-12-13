@@ -1,12 +1,12 @@
 package com.benjaamonti.ripperdoc.client;
 
-import com.benjaamonti.ripperdoc.cannon.ArmCannon;
+import com.benjaamonti.ripperdoc.cannon.ArmWeapon;
 import com.benjaamonti.ripperdoc.cannon.ArmCannonMenu;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
-/** The arm cannon's magazine, with the selected slot lit. */
+/** The magazine of the arm cannon or the arm machine gun, with the selected slot lit. */
 public class ArmCannonScreen extends MachineScreen<ArmCannonMenu> {
     private static final int SELECTED = 0xFFE08A20;
 
@@ -17,7 +17,9 @@ public class ArmCannonScreen extends MachineScreen<ArmCannonMenu> {
     @Override
     protected void renderExtras(GuiGraphics graphics, int x, int y) {
         if (minecraft == null || minecraft.player == null) return;
-        int slot = ArmCannon.selected(ArmCannon.installed(minecraft.player));
+        ArmWeapon weapon = ArmWeapon.of(minecraft.player);
+        if (weapon == null) return;
+        int slot = ArmWeapon.selected(weapon.installed(minecraft.player));
         int sx = x + 44 + slot * 18;
         int sy = y + 20;
         graphics.fill(sx - 2, sy - 2, sx + 18, sy - 1, SELECTED);

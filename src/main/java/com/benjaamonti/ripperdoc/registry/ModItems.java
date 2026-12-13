@@ -75,6 +75,7 @@ public final class ModItems {
     private static final ResourceLocation RETRACTABLE_CLAWS_ID = Ripperdoc.id("retractable_claws");
     private static final ResourceLocation REINFORCED_FIST_ID = Ripperdoc.id("reinforced_fist");
     private static final ResourceLocation ARM_CANNON_ID = Ripperdoc.id("arm_cannon");
+    private static final ResourceLocation ARC_CANNON_ID = Ripperdoc.id("arc_cannon");
     /**
      * Everything that takes over the main hand: only one of them fits. Each item lists the others,
      * and the check runs both ways, so listing them once per item is enough.
@@ -88,6 +89,10 @@ public final class ModItems {
 
     public static final DeferredItem<Item> RAW_TITANIUM = ITEMS.registerSimpleItem("raw_titanium", new Item.Properties());
     public static final DeferredItem<Item> TITANIUM_INGOT = ITEMS.registerSimpleItem("titanium_ingot", new Item.Properties());
+    /** Ammo for the arm cannon: a guided rocket that blows up on impact. */
+    public static final DeferredItem<Item> MISSILE = ITEMS.registerSimpleItem("missile", new Item.Properties().stacksTo(16));
+    /** Ammo for the arm machine gun: a small rocket with a small blast. */
+    public static final DeferredItem<Item> MINI_MISSILE = ITEMS.registerSimpleItem("mini_missile", new Item.Properties());
     /** Only the icon of the Ripperdoc creative tab: it has no recipe and is left out of the tab itself. */
     public static final DeferredItem<Item> TAB_ICON = ITEMS.registerSimpleItem("tab_icon", new Item.Properties());
 
@@ -618,10 +623,17 @@ public final class ModItems {
             .humanity(4)
             .mountedIn(CYBERARM_IDS));
 
-    /** A cannon built into a cyberarm that fires nuggets, arrows, charges, rockets and TNT from its magazine. */
+    /** A cannon built into a cyberarm that fires missiles, nuggets, charges, rockets and TNT from its magazine. */
     public static final DeferredItem<ImplantItem> ARM_CANNON = implant("arm_cannon", BodySlot.ARM, b -> b
             .humanity(7)
             .mountedIn(CYBERARM_IDS));
+
+    /** A rotary gun in the forearm that fires arrows and mini missiles as fast as they feed in. */
+    public static final DeferredItem<ImplantItem> ARM_MACHINE_GUN = implant("arm_machine_gun", BodySlot.ARM, b -> b
+            .humanity(8)
+            .mountedIn(CYBERARM_IDS)
+            .incompatibleWith(ARM_CANNON_ID)
+            .incompatibleWith(ARC_CANNON_ID));
 
     public static final DeferredItem<ImplantItem> REINFORCED_FIST = implant("reinforced_fist", BodySlot.HAND, b -> b
             .humanity(1)

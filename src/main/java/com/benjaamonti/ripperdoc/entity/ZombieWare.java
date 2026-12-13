@@ -35,7 +35,7 @@ public final class ZombieWare {
         w(UNCOMMON, "subdermal_spikes", "synthetic_skin", "wired_reflexes", "bonelacing", "marrow_battery",
                 "implanted_spurs", "deployable_wheels", "linear_frame");
         w(RARE, "immunosuppressant", "myomer_muscle", "citrate_enhancement", "quickdraw_flywheels", "fine_manipulators",
-                "retractable_claws", "monowire", "arm_cannon", "reinforced_fist", "linear_actuators", "fall_bracers", "aquatic_propulsion",
+                "retractable_claws", "monowire", "arm_cannon", "arm_machine_gun", "reinforced_fist", "linear_actuators", "fall_bracers", "aquatic_propulsion",
                 "flexible_titanium_skeleton", "titanium_skull", "drill_fist", "firestarter", "pneumatic_wrist", "ripper_claw",
                 "arc_cannon", "heavy_knuckles", "copper_mantis_blade", "iron_mantis_blade", "titanium_mantis_blade", "metal_detector",
                 "ocelot_paws", "neural_processor", "kerenzikov", "berserk", "eye_of_defender", "idem");

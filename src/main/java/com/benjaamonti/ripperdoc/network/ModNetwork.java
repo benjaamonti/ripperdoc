@@ -3,6 +3,8 @@ package com.benjaamonti.ripperdoc.network;
 import com.benjaamonti.ripperdoc.Ripperdoc;
 import com.benjaamonti.ripperdoc.cannon.ArcCannon;
 import com.benjaamonti.ripperdoc.cannon.ArmCannon;
+import com.benjaamonti.ripperdoc.cannon.ArmWeapon;
+import com.benjaamonti.ripperdoc.cannon.MachineGun;
 import com.benjaamonti.ripperdoc.cyberware.BodySlot;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareManager;
 import com.benjaamonti.ripperdoc.grapple.Grapple;
@@ -50,9 +52,11 @@ public final class ModNetwork {
             ARM_CANNON_FIRE,
             /** Right-click with an empty hand: fire the arc cannon. */
             ARC_CANNON_FIRE,
-            /** Select the next loaded magazine slot. */
+            /** Right-click held with an empty hand: fire one round from the arm machine gun. */
+            MACHINE_GUN_FIRE,
+            /** Select the next loaded magazine slot of the arm cannon or machine gun. */
             ARM_CANNON_CYCLE,
-            /** Open the arm cannon's magazine. */
+            /** Open the magazine of the arm cannon or machine gun. */
             ARM_CANNON_MAGAZINE,
             /** Switch the Sandevistan on or off. */
             SANDEVISTAN_TOGGLE;
@@ -140,8 +144,9 @@ public final class ModNetwork {
             case MONOWIRE_RELEASE -> Grapple.release(player);
             case ARM_CANNON_FIRE -> ArmCannon.fire(player);
             case ARC_CANNON_FIRE -> ArcCannon.fire(player);
-            case ARM_CANNON_CYCLE -> ArmCannon.cycle(player);
-            case ARM_CANNON_MAGAZINE -> ArmCannon.openMagazine(player);
+            case MACHINE_GUN_FIRE -> MachineGun.fire(player);
+            case ARM_CANNON_CYCLE -> ArmWeapon.cycle(player);
+            case ARM_CANNON_MAGAZINE -> ArmWeapon.openMagazine(player);
             case SANDEVISTAN_TOGGLE -> Sandevistan.toggle(player);
         }
     }

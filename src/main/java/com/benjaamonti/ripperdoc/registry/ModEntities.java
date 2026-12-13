@@ -66,6 +66,13 @@ public final class ModEntities {
                     .noSummon()
                     .build(Ripperdoc.MOD_ID + ":monowire_hook"));
 
+    public static final Supplier<EntityType<com.benjaamonti.ripperdoc.cannon.Missile>> MISSILE = ENTITIES.register("missile",
+            () -> EntityType.Builder.<com.benjaamonti.ripperdoc.cannon.Missile>of(com.benjaamonti.ripperdoc.cannon.Missile::new, MobCategory.MISC)
+                    .sized(0.3f, 0.3f)
+                    .clientTrackingRange(8)
+                    .updateInterval(2)
+                    .build(Ripperdoc.MOD_ID + ":missile"));
+
     /** The wandering street doctor. */
     public static final Supplier<EntityType<com.benjaamonti.ripperdoc.entity.Cyberpsycho>> CYBERPSYCHO = ENTITIES.register("cyberpsycho",
             () -> EntityType.Builder.<com.benjaamonti.ripperdoc.entity.Cyberpsycho>of(com.benjaamonti.ripperdoc.entity.Cyberpsycho::new, MobCategory.MONSTER)

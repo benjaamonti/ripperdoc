@@ -13,31 +13,39 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
-/** The arm cannon's magazine. Every change is written straight back to the installed cannon. */
+/** The magazine of the arm cannon or the arm machine gun. Every change is written straight back to the installed implant. */
 public class ArmCannonMenu extends SlotMenu {
     @Nullable
     private final ItemStack cannon;
+    @Nullable
+    private final ArmWeapon weapon;
 
     /** Client side. */
     public ArmCannonMenu(int id, Inventory inventory) {
-        this(id, inventory, new SimpleContainer(ArmCannon.SLOTS), null);
+        this(id, inventory, new SimpleContainer(ArmWeapon.SLOTS), null, ArmWeapon.of(inventory.player));
     }
 
     public ArmCannonMenu(int id, Inventory inventory, ServerPlayer player) {
-        this(id, inventory, load(ArmCannon.installed(player)), ArmCannon.installed(player));
+        this(id, inventory, ArmWeapon.of(player), player);
     }
 
-    private ArmCannonMenu(int id, Inventory inventory, SimpleContainer magazine, @Nullable ItemStack cannon) {
+    private ArmCannonMenu(int id, Inventory inventory, @Nullable ArmWeapon weapon, ServerPlayer player) {
+        this(id, inventory, load(weapon == null ? ItemStack.EMPTY : weapon.installed(player)),
+                weapon == null ? null : weapon.installed(player), weapon);
+    }
+
+    private ArmCannonMenu(int id, Inventory inventory, SimpleContainer magazine, @Nullable ItemStack cannon, @Nullable ArmWeapon weapon) {
         super(ModMenus.ARM_CANNON.get(), id);
         this.cannon = cannon;
+        this.weapon = weapon;
         if (cannon != null && inventory.player instanceof ServerPlayer player) {
             magazine.addListener(container -> save(player, (SimpleContainer) container));
         }
-        for (int i = 0; i < ArmCannon.SLOTS; i++) {
+        for (int i = 0; i < ArmWeapon.SLOTS; i++) {
             addSlot(new Slot(magazine, i, 44 + i * 18, 20) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return ArmCannon.isAmmo(stack);
+                    return weapon != null && weapon.isAmmo(stack);
                 }
             });
         }
@@ -45,23 +53,23 @@ public class ArmCannonMenu extends SlotMenu {
     }
 
     private static SimpleContainer load(ItemStack cannon) {
-        SimpleContainer magazine = new SimpleContainer(ArmCannon.SLOTS);
-        List<ItemStack> items = ArmCannon.magazine(cannon);
-        for (int i = 0; i < ArmCannon.SLOTS; i++) magazine.setItem(i, items.get(i));
+        SimpleContainer magazine = new SimpleContainer(ArmWeapon.SLOTS);
+        List<ItemStack> items = ArmWeapon.magazine(cannon);
+        for (int i = 0; i < ArmWeapon.SLOTS; i++) magazine.setItem(i, items.get(i));
         return magazine;
     }
 
     private void save(ServerPlayer player, SimpleContainer magazine) {
-        if (cannon == null || ArmCannon.installed(player) != cannon) return;
-        List<ItemStack> items = new ArrayList<>(ArmCannon.SLOTS);
-        for (int i = 0; i < ArmCannon.SLOTS; i++) items.add(magazine.getItem(i));
-        ArmCannon.setMagazine(cannon, items);
+        if (cannon == null || weapon == null || weapon.installed(player) != cannon) return;
+        List<ItemStack> items = new ArrayList<>(ArmWeapon.SLOTS);
+        for (int i = 0; i < ArmWeapon.SLOTS; i++) items.add(magazine.getItem(i));
+        ArmWeapon.storeMagazine(cannon, items);
         player.syncData(ModAttachments.CYBERWARE);
     }
 
     @Override
     public boolean stillValid(Player player) {
         // Closes if the cannon is taken out while the magazine is open, so nothing is written to a stale stack.
-        return cannon == null || (player.isAlive() && ArmCannon.installed(player) == cannon);
+        return cannon == null || (player.isAlive() && weapon != null && weapon.installed(player) == cannon);
     }
 }

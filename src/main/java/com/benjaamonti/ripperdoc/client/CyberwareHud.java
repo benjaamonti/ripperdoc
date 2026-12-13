@@ -1,6 +1,6 @@
 package com.benjaamonti.ripperdoc.client;
 
-import com.benjaamonti.ripperdoc.cannon.ArmCannon;
+import com.benjaamonti.ripperdoc.cannon.ArmWeapon;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareData;
 import com.benjaamonti.ripperdoc.implant.Implants;
 import com.benjaamonti.ripperdoc.netrun.Netrunning;
@@ -47,7 +47,7 @@ public final class CyberwareHud {
         NetrunClient.renderHud(graphics, font);
         if (!HudLayout.shown(HudLayout.Element.STATUS)) return;
 
-        // Top to bottom: notifications, arm cannon, RAM, humanity, energy.
+        // Top to bottom: notifications, arm cannon or machine gun, RAM, humanity, energy.
         List<Row> rows = new ArrayList<>();
         boolean hud = hasHud(player);
         if (hud) {
@@ -56,12 +56,13 @@ public final class CyberwareHud {
             Collections.reverse(notes);
             for (HudNotifications.Notification note : notes) rows.add(Row.text(note.text(), note.color()));
         }
-        ItemStack cannon = ArmCannon.installed(player);
-        if (!cannon.isEmpty()) {
-            ItemStack ammo = ArmCannon.selectedAmmo(cannon);
+        ArmWeapon weapon = ArmWeapon.of(player);
+        if (weapon != null) {
+            String key = weapon == ArmWeapon.CANNON ? "ripperdoc.hud.arm_cannon" : "ripperdoc.hud.arm_machine_gun";
+            ItemStack ammo = ArmWeapon.selectedAmmo(weapon.installed(player));
             rows.add(Row.text(ammo.isEmpty()
-                    ? Component.translatable("ripperdoc.hud.arm_cannon.empty")
-                    : Component.translatable("ripperdoc.hud.arm_cannon", ammo.getHoverName(), ammo.getCount()), CANNON_COLOR));
+                    ? Component.translatable(key + ".empty")
+                    : Component.translatable(key, ammo.getHoverName(), ammo.getCount()), CANNON_COLOR));
         }
         ItemStack deck = Netrunning.deck(player);
         if (!deck.isEmpty()) {

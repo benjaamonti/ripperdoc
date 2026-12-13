@@ -22,6 +22,9 @@ import org.jetbrains.annotations.Nullable;
 /**
  * The monowire grapple: fire the line from the wrist, swing on it, reel in or out, and jump to let go.
  *
+ * <p>When the tip catches, the line first pulls the player toward it, then holds them there to swing.
+ * Jumping during the pull lets go and keeps the speed, to fling yourself; reeling out stops the pull.
+ *
  * <p>The rope physics (a stiff line that only pulls, a small boost to the swing, reeling in and the
  * jump off) are adapted from Yori3o's Grappling Hooks by yori3o (MIT). Here they run from the player
  * tick instead of a mixin, and the line is powered by the implant's energy instead of an item.
@@ -36,6 +39,12 @@ public final class Grapple {
     public static final double DESCEND_SPEED = CLIMB_SPEED * 1.5;
     /** Shortest the line gets when reeling in. */
     public static final double MIN_LENGTH = 0.4;
+    /** How much faster the pull gets each tick until it reaches full speed, in blocks per tick. */
+    public static final double PULL_ACCELERATION = 0.12;
+    /** The pull stops this close to the tip, measured from the eyes, and the line holds from there. */
+    public static final double PULL_STOP_DISTANCE = 1.6;
+    /** The pull gives up after this many ticks without getting closer, e.g. against a wall. */
+    public static final int PULL_STUCK_TICKS = 8;
 
     /** Per-player grapple state, on both sides. Never saved. */
     public static final class State {
@@ -81,7 +90,7 @@ public final class Grapple {
             return;
         }
         MonowireHook hook = new MonowireHook(player.level(), player, RipperdocConfig.MONOWIRE_RANGE.get(),
-                RipperdocConfig.MONOWIRE_DAMAGE.get().floatValue());
+                RipperdocConfig.MONOWIRE_DAMAGE.get().floatValue(), RipperdocConfig.MONOWIRE_PULL_SPEED.get().floatValue());
         player.level().addFreshEntity(hook);
         player.level().playSound(null, player.getX(), player.getEyeY(), player.getZ(),
                 SoundEvents.CROSSBOW_SHOOT, SoundSource.PLAYERS, 0.6f, 1.7f);
@@ -116,6 +125,7 @@ public final class Grapple {
             hook.setLength((float) Math.max(MIN_LENGTH, hook.length() - CLIMB_SPEED));
             player.causeFoodExhaustion(0.015f);
         } else {
+            hook.stopPulling();
             if (hook.length() >= hook.range() - 2) return;
             hook.setLength((float) (hook.length() + DESCEND_SPEED));
         }
@@ -147,6 +157,12 @@ public final class Grapple {
         Vec3 velocity = player.getDeltaMovement();
         double radial = velocity.dot(unit);
         Vec3 tangential = velocity.subtract(unit.scale(radial));
+
+        if (hook.isPulling() && distance > PULL_STOP_DISTANCE) {
+            pull(player, hook, unit, radial, tangential);
+            if (player.level().isClientSide()) state.jumpAllowed = unit.y > -0.15;
+            return;
+        }
         double swingBoost = 1.01;
 
         if (distance > maxLength) {
@@ -170,6 +186,17 @@ public final class Grapple {
         } else if (!player.onGround() && distance + 0.6 > maxLength && unit.y > -0.15) {
             player.resetFallDistance();
         }
+    }
+
+    /**
+     * Drags the player straight at the tip, speeding up to the pull speed. Sideways drift fades,
+     * and gravity is cancelled so the line stays straight.
+     */
+    private static void pull(Player player, MonowireHook hook, Vec3 unit, double radial, Vec3 tangential) {
+        double speed = Math.min(hook.pullSpeed(), Math.max(radial, 0.0) + PULL_ACCELERATION);
+        Vec3 sideways = tangential.scale(0.8);
+        player.setDeltaMovement(unit.scale(speed).add(sideways).add(0.0, player.getGravity(), 0.0));
+        player.resetFallDistance();
     }
 
     /** The push a player gets when they jump off the line, looking where they want to go. */
