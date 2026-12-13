@@ -47,15 +47,20 @@ crafted from a book and redstone dust.
 - **Body slots.** Implants go in a body slot (eyes, brain, heart, lungs, lower organs,
   skin, muscles, bones, and each arm, hand, leg and foot). Some slots hold an
   essential part (your eyes, heart, a cyberarm in place of an arm): take it out
-  without a replacement and you'll go blind, stop breathing, lose that hand or die.
+  without a replacement and you'll go blind, stop breathing, lose that hand or die. A
+  hand with no arm can still use a Surgery Chamber and deal with a ripperdoc, so you can
+  always get an arm put back.
 - **Energy.** Some implants produce energy (metabolic generator, solarskin,
   cardiovascular coupler), some store it (internal battery, marrow batteries,
   ultradense capacitor) and some need it to work. Implants without power stop giving
-  their bonuses. Parts that keep you alive, like the cyberheart, get energy before any
-  upgrade, and after a respawn you have 60 seconds of emergency power to get it flowing
-  again. A **Cyberware Charger** fed with FE tops you up while you stand on it, and a
-  **Combustion Generator** (iron, copper, a furnace and redstone) burns coal, wood or
-  lava into FE and hands it to the blocks around it, so a charger needs no other mod.
+  their bonuses. Cyberlimbs without power still move, so you can always eat, open things
+  and reach a charger, but an arm mines at a third of the speed and hits for half (both
+  set in the server config), and a leg drags. Parts that keep you alive, like the
+  cyberheart, get energy before any upgrade, and after a respawn you have 60 seconds of
+  emergency power to get it flowing again. A **Cyberware Charger** fed with FE tops you
+  up while you stand on it, and a **Combustion Generator** (iron, copper, a furnace and
+  redstone) burns coal, wood or lava into FE and hands it to the blocks around it, so a
+  charger needs no other mod.
 - **Power sources.** The **Internal Reactor**, rebuilt from a metabolic generator and
   a whole iridium block at the Iridium Forge, gives up to 150 energy a second, enough
   for a body full of chrome. It burns **Iridium Fuel Cells** (360k energy each, two at a

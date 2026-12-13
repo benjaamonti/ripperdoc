@@ -25,6 +25,8 @@ public final class RipperdocConfig {
     public static final ModConfigSpec.IntValue REJECTION_INTERVAL;
 
     public static final ModConfigSpec.IntValue BASE_ENERGY_CAPACITY;
+    public static final ModConfigSpec.DoubleValue UNPOWERED_ARM_MINING;
+    public static final ModConfigSpec.DoubleValue UNPOWERED_ARM_DAMAGE;
 
     public static final ModConfigSpec.ConfigValue<List<? extends String>> DISABLED_IMPLANTS;
 
@@ -157,6 +159,15 @@ public final class RipperdocConfig {
         BASE_ENERGY_CAPACITY = builder
                 .comment("Energy a body can hold without any battery implant.")
                 .defineInRange("baseCapacity", 0, 0, 1_000_000);
+        builder.comment("A cyberarm without power still moves, so you can always eat, open things and get to a charger,",
+                "but slowly and weakly, and none of its upgrades work.").push("unpoweredArms");
+        UNPOWERED_ARM_MINING = builder
+                .comment("Mining speed of a hand on a cyberarm without power, as a fraction of normal.")
+                .defineInRange("miningSpeed", 0.3, 0.0, 1.0);
+        UNPOWERED_ARM_DAMAGE = builder
+                .comment("Melee damage dealt with a cyberarm without power, as a fraction of normal.")
+                .defineInRange("attackDamage", 0.5, 0.0, 1.0);
+        builder.pop();
         builder.pop();
 
         builder.push("implants");

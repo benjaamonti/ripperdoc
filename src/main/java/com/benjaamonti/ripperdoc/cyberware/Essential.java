@@ -32,6 +32,11 @@ public enum Essential {
         return slot;
     }
 
+    /** True for the arms and legs, the parts a cyberlimb takes the place of. */
+    public boolean isLimb() {
+        return slot == BodySlot.ARM || slot == BodySlot.LEG;
+    }
+
     public String id() {
         return name;
     }

@@ -251,6 +251,9 @@ public final class CyberwareManager {
         if (powerChanged) {
             applyAttributes(player, data, entries);
             changed = true;
+            if (deadLimbs(data, entries, energy.powered()) && !deadLimbs(data, entries, before)) {
+                player.sendSystemMessage(Component.translatable("ripperdoc.limbs.unpowered").withStyle(ChatFormatting.GOLD));
+            }
         }
 
         for (int i = 0; i < entries.size(); i++) {
@@ -275,6 +278,17 @@ public final class CyberwareManager {
         if (changed) {
             player.syncData(ModAttachments.CYBERWARE);
         }
+    }
+
+    /** True if a cyberarm or cyberleg is installed but gets no power. */
+    private static boolean deadLimbs(CyberwareData data, List<CyberwareData.Entry> entries, boolean[] powered) {
+        for (int i = 0; i < entries.size() && i < powered.length; i++) {
+            if (!powered[i] && entries.get(i).stack().getItem() instanceof ImplantItem implant && !implant.isNatural()
+                    && implant.essential() != null && implant.essential().isLimb()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Lets quickhacked implants count down a second. Returns true if one came back on. */
@@ -376,6 +390,8 @@ public final class CyberwareManager {
     private static final ResourceLocation LEFT_LEG_PENALTY = Ripperdoc.id("missing_left_leg");
     private static final ResourceLocation RIGHT_LEG_PENALTY = Ripperdoc.id("missing_right_leg");
     private static final ResourceLocation NO_LEGS_JUMP = Ripperdoc.id("missing_legs_jump");
+    /** How much jump two cyberlegs without power lose: what's left still clears a block. */
+    public static final double UNPOWERED_LEGS_JUMP_LOSS = 0.1;
 
     private static void applyAttributes(ServerPlayer player, CyberwareData data, List<CyberwareData.Entry> entries) {
         for (CyberwareData.AppliedModifier applied : data.appliedModifiers()) {
@@ -400,12 +416,17 @@ public final class CyberwareManager {
             }
         }
 
-        // A missing (or unpowered) leg slows you down a lot; with none at all you can't walk or jump.
+        // A missing (or unpowered) leg slows you down a lot. With no legs at all you can't jump; on two
+        // dead cyberlegs you still clear one block, so you can always climb out of a hole.
         boolean left = data.hasWorkingEssential(Essential.LEFT_LEG);
         boolean right = data.hasWorkingEssential(Essential.RIGHT_LEG);
         if (!left) addTracked(player, data, Attributes.MOVEMENT_SPEED, LEFT_LEG_PENALTY, -0.5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         if (!right) addTracked(player, data, Attributes.MOVEMENT_SPEED, RIGHT_LEG_PENALTY, -0.5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        if (!left && !right) addTracked(player, data, Attributes.JUMP_STRENGTH, NO_LEGS_JUMP, -1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        if (!left && !right) {
+            boolean noLegs = data.findEssential(Essential.LEFT_LEG) == null && data.findEssential(Essential.RIGHT_LEG) == null;
+            addTracked(player, data, Attributes.JUMP_STRENGTH, NO_LEGS_JUMP, noLegs ? -1.0 : -UNPOWERED_LEGS_JUMP_LOSS,
+                    AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        }
 
         if (player.getHealth() > player.getMaxHealth()) {
             player.setHealth(player.getMaxHealth());
@@ -505,13 +526,36 @@ public final class CyberwareManager {
         player.hurt(ModDamageTypes.source(player.level(), type), Float.MAX_VALUE);
     }
 
-    /** Whether the given hand has a working arm behind it. */
-    public static boolean canUseHand(Player player, boolean mainHand) {
-        CyberwareData data = data(player);
-        if (!data.isInitialized()) return true;
+    /** How well a hand works, going by the arm behind it. */
+    public enum Grip {
+        /** A flesh arm, or a cyberarm with power. */
+        FULL,
+        /** A cyberarm without power: it still moves, but slowly and weakly, and its upgrades are off. */
+        WEAK,
+        /** No arm at all: the hand can't do anything. */
+        NONE
+    }
+
+    /** The arm on the side of the given hand. */
+    public static Essential arm(Player player, boolean mainHand) {
         boolean rightHanded = player.getMainArm() == HumanoidArm.RIGHT;
-        Essential arm = mainHand == rightHanded ? Essential.RIGHT_ARM : Essential.LEFT_ARM;
-        return data.hasWorkingEssential(arm);
+        return mainHand == rightHanded ? Essential.RIGHT_ARM : Essential.LEFT_ARM;
+    }
+
+    public static Grip grip(Player player, boolean mainHand) {
+        CyberwareData data = data(player);
+        if (!data.isInitialized()) return Grip.FULL;
+        Essential arm = arm(player, mainHand);
+        if (data.findEssential(arm) == null) return Grip.NONE;
+        return data.hasWorkingEssential(arm) ? Grip.FULL : Grip.WEAK;
+    }
+
+    /**
+     * Whether the given hand has an arm behind it. A cyberarm without power still counts: it never
+     * leaves you unable to eat, open a door or get to a charger, only slower and weaker.
+     */
+    public static boolean canUseHand(Player player, boolean mainHand) {
+        return grip(player, mainHand) != Grip.NONE;
     }
 
     // ---- Helpers ----
