@@ -29,7 +29,7 @@ public class ItemStackHandler implements IItemHandlerModifiable {
     public void setStackInSlot(int slot, ItemStack stack) {
         validateSlotIndex(slot);
         stacks.set(slot, stack);
-        onContentsChanged(slot);
+        changed(slot);
     }
 
     @Override
@@ -59,7 +59,7 @@ public class ItemStackHandler implements IItemHandlerModifiable {
         if (!simulate) {
             if (existing.isEmpty()) stacks.set(slot, reachedLimit ? stack.copyWithCount(limit) : stack);
             else existing.grow(reachedLimit ? limit : stack.getCount());
-            onContentsChanged(slot);
+            changed(slot);
         }
         return reachedLimit ? stack.copyWithCount(stack.getCount() - limit) : ItemStack.EMPTY;
     }
@@ -74,12 +74,12 @@ public class ItemStackHandler implements IItemHandlerModifiable {
         if (existing.getCount() <= toExtract) {
             if (simulate) return existing.copy();
             stacks.set(slot, ItemStack.EMPTY);
-            onContentsChanged(slot);
+            changed(slot);
             return existing;
         }
         if (!simulate) {
             stacks.set(slot, existing.copyWithCount(existing.getCount() - toExtract));
-            onContentsChanged(slot);
+            changed(slot);
         }
         return existing.copyWithCount(toExtract);
     }
@@ -118,6 +118,17 @@ public class ItemStackHandler implements IItemHandlerModifiable {
         if (slot < 0 || slot >= stacks.size()) {
             throw new RuntimeException("Slot " + slot + " not in valid range - [0," + stacks.size() + ")");
         }
+    }
+
+    // While quiet, changes aren't reported: a transaction reports them once it's committed.
+    private boolean quiet;
+
+    void setQuiet(boolean quiet) {
+        this.quiet = quiet;
+    }
+
+    private void changed(int slot) {
+        if (!quiet) onContentsChanged(slot);
     }
 
     protected void onLoad() {}

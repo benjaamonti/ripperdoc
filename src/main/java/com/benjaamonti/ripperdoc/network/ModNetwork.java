@@ -15,6 +15,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -142,13 +143,20 @@ public final class ModNetwork {
             case OPEN_CRAFTING -> LimbEffects.openPortableCrafting(player);
             case MONOWIRE_FIRE -> Grapple.fireOrRetract(player);
             case MONOWIRE_RELEASE -> Grapple.release(player);
-            case ARM_CANNON_FIRE -> ArmCannon.fire(player);
-            case ARC_CANNON_FIRE -> ArcCannon.fire(player);
-            case MACHINE_GUN_FIRE -> MachineGun.fire(player);
+            case ARM_CANNON_FIRE -> swingIfFired(player, ArmCannon.fire(player) == ArmCannon.Shot.FIRED);
+            case ARC_CANNON_FIRE -> swingIfFired(player, ArcCannon.fire(player) == ArcCannon.Shot.FIRED);
+            case MACHINE_GUN_FIRE -> swingIfFired(player, MachineGun.fire(player) == ArmCannon.Shot.FIRED);
             case ARM_CANNON_CYCLE -> ArmWeapon.cycle(player);
             case ARM_CANNON_MAGAZINE -> ArmWeapon.openMagazine(player);
             case SANDEVISTAN_TOGGLE -> Sandevistan.toggle(player);
         }
+    }
+
+    /** On 26.3 the client keeps its own swing to itself, so the server swings the arm for everyone else to see. */
+    private static void swingIfFired(ServerPlayer player, boolean fired) {
+        //? if >=26.3 {
+        /*if (fired) player.swing(InteractionHand.MAIN_HAND);
+        *///?}
     }
 
     /** Sends a message only if the player's client knows this mod's channel. */

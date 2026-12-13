@@ -18,6 +18,11 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.items.IItemHandler;
+//? if >=26.3 {
+/*import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+*///?}
 
 @GameTestHolder(Ripperdoc.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -119,4 +124,25 @@ public final class ScrapperGameTests {
         helper.assertFalse(scrapper.isWorking(), "and doesn't start");
         helper.succeed();
     }
+
+    //? if >=26.3 {
+    /*@GameTest(template = "empty")
+    public static void pipesThatBackOutLeaveTheScrapperAsItWas(GameTestHelper helper) {
+        ScrapperBlockEntity scrapper = scrapper(helper);
+        ResourceHandler<ItemResource> pipe = helper.getLevel().getCapability(Capabilities.Item.BLOCK, helper.absolutePos(POS), Direction.UP);
+        helper.assertTrue(pipe != null, "hoppers and pipes can reach it");
+        ItemResource hudjack = ItemResource.of(ModItems.HUDJACK.get());
+        try (Transaction transaction = Transaction.openRoot()) {
+            helper.assertValueEqual(pipe.insert(ScrapperBlockEntity.INPUT, hudjack, 2, transaction), 2, "a pipe can offer implants");
+            helper.assertValueEqual(pipe.insert(ScrapperBlockEntity.INPUT, ItemResource.of(Items.DIRT), 1, transaction), 0, "but not dirt");
+        }
+        helper.assertTrue(scrapper.items().getStackInSlot(ScrapperBlockEntity.INPUT).isEmpty(), "a pipe that backs out leaves nothing behind");
+        try (Transaction transaction = Transaction.openRoot()) {
+            pipe.insert(ScrapperBlockEntity.INPUT, hudjack, 2, transaction);
+            transaction.commit();
+        }
+        helper.assertValueEqual(scrapper.items().getStackInSlot(ScrapperBlockEntity.INPUT).getCount(), 2, "a pipe that goes through leaves them in");
+        helper.succeed();
+    }
+    *///?}
 }

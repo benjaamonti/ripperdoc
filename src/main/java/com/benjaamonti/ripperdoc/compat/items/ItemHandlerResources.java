@@ -11,12 +11,13 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 // Shows a machine's slots to hoppers and pipes through NeoForge's transfer API. The rules (what goes
 // in, what may come out) come from the view; the slots themselves are saved before each change so a
-// transaction that's rolled back puts them back as they were.
+// transaction that's rolled back puts them back as they were. The machine only hears about the slots
+// that really changed, once the whole transaction is committed.
 public class ItemHandlerResources extends SnapshotJournal<List<ItemStack>> implements ResourceHandler<ItemResource> {
     private final IItemHandler view;
-    private final IItemHandlerModifiable slots;
+    private final ItemStackHandler slots;
 
-    public ItemHandlerResources(IItemHandler view, IItemHandlerModifiable slots) {
+    public ItemHandlerResources(IItemHandler view, ItemStackHandler slots) {
         this.view = view;
         this.slots = slots;
     }
@@ -54,7 +55,12 @@ public class ItemHandlerResources extends SnapshotJournal<List<ItemStack>> imple
         int fits = amount - view.insertItem(index, stack, true).getCount();
         if (fits <= 0) return 0;
         updateSnapshots(transaction);
-        return fits - view.insertItem(index, resource.toStack(fits), false).getCount();
+        slots.setQuiet(true);
+        try {
+            return fits - view.insertItem(index, resource.toStack(fits), false).getCount();
+        } finally {
+            slots.setQuiet(false);
+        }
     }
 
     @Override
@@ -63,7 +69,12 @@ public class ItemHandlerResources extends SnapshotJournal<List<ItemStack>> imple
         int out = view.extractItem(index, amount, true).getCount();
         if (out <= 0) return 0;
         updateSnapshots(transaction);
-        return view.extractItem(index, out, false).getCount();
+        slots.setQuiet(true);
+        try {
+            return view.extractItem(index, out, false).getCount();
+        } finally {
+            slots.setQuiet(false);
+        }
     }
 
     @Override
@@ -75,7 +86,19 @@ public class ItemHandlerResources extends SnapshotJournal<List<ItemStack>> imple
 
     @Override
     protected void revertToSnapshot(List<ItemStack> snapshot) {
-        for (int i = 0; i < snapshot.size(); i++) slots.setStackInSlot(i, snapshot.get(i));
+        slots.setQuiet(true);
+        try {
+            for (int i = 0; i < snapshot.size(); i++) slots.setStackInSlot(i, snapshot.get(i));
+        } finally {
+            slots.setQuiet(false);
+        }
+    }
+
+    @Override
+    protected void onRootCommit(List<ItemStack> before) {
+        for (int i = 0; i < before.size(); i++) {
+            if (!ItemStack.matches(before.get(i), slots.getStackInSlot(i))) slots.onContentsChanged(i);
+        }
     }
 }
 *///?}

@@ -139,7 +139,12 @@ public class CombustionGeneratorBlockEntity extends MachineBlockEntity {
 
     @Override
     public boolean isItemValid(int slot, ItemStack stack) {
+        //? if >=26.3 {
+        /*// The server knows the real burn time, so it turns away fuel that wouldn't burn here.
+        return slot == FUEL && isFuel(stack) && (!(level instanceof ServerLevel) || burnTime(stack) > 0);
+        *///?} else {
         return slot == FUEL && isFuel(stack);
+        //?}
     }
 
     /** What hoppers and pipes see: fuel goes in, and only what's left of it (empty buckets) comes out. */

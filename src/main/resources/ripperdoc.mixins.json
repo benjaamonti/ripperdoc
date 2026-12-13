@@ -4,6 +4,7 @@
   "package": "com.benjaamonti.ripperdoc.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "FoodDataAccessor",
     "PlayerAccessor"
   ],
   "client": [

@@ -64,9 +64,7 @@ public final class VisionEffects {
     @SubscribeEvent
     public static void onScreenEffect(RenderBlockScreenEffectEvent event) {
         if (event.getOverlayType() == RenderBlockScreenEffectEvent.OverlayType.WATER && seesThroughLiquid(event.getPlayer())) {
-            //? if <26.3 {
             event.setCanceled(true);
-            //?}
         }
     }
 }

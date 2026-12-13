@@ -4,6 +4,7 @@ import com.benjaamonti.ripperdoc.Ripperdoc;
 import com.benjaamonti.ripperdoc.RipperdocConfig;
 import com.benjaamonti.ripperdoc.cyberware.BodySlot;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareManager;
+import com.benjaamonti.ripperdoc.mixin.FoodDataAccessor;
 import com.benjaamonti.ripperdoc.registry.ModAttachments;
 import com.benjaamonti.ripperdoc.registry.ModDamageTypes;
 import net.minecraft.ChatFormatting;
@@ -74,9 +75,7 @@ public final class FullBorg {
         if (isBorg(player)) {
             // Nothing left to feed: the hunger bar stays full, without the saturation that would heal fast.
             player.getFoodData().setFoodLevel(20);
-            //? if <26.3 {
-            player.getFoodData().setExhaustion(0);
-            //?}
+            ((FoodDataAccessor) player.getFoodData()).ripperdoc$setExhaustion(0);
         }
     }
 
