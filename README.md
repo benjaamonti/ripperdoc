@@ -97,7 +97,8 @@ any other content mod.
   the **Trajectory Calculator** traces where a drawn bow, charged crossbow, trident or
   anything thrown will land (red when it would hit someone), and the **Biomonitor**
   reads health, armor, hunger, effects and implants off whoever you look at within
-  32 blocks. The original's waypoint database for the navigation chip was left out.
+  32 blocks; on another player it also shows their humanity and whether they are
+  sliding into cyberpsychosis. The original's waypoint database for the navigation chip was left out.
 - **Arm weapons.** Hand tools that need a cyberarm behind them and an empty main hand,
   one to a hand. The **Drill Fist** mines anything at diamond pickaxe speed; the
   **Ripper Claw** hits harder, and cyberzombies killed with it give up their implants

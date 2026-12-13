@@ -415,7 +415,7 @@
   "item.ripperdoc.trajectory_calculator": "Trajectory Calculator Module",
   "item.ripperdoc.trajectory_calculator.desc": "Shows where a drawn bow, loaded crossbow, trident or thrown item will land. Needs cybereyes and a hudjack, or monovision.",
   "item.ripperdoc.biomonitor": "Biomonitor",
-  "item.ripperdoc.biomonitor.desc": "Shows the health, armor, effects and implants of whatever you look at. Needs cybereyes and a hudjack, or monovision.",
+  "item.ripperdoc.biomonitor.desc": "Shows the health, armor, effects and implants of whatever you look at, and the humanity of other players. Needs cybereyes and a hudjack, or monovision.",
   "ripperdoc.biomonitor.subject": "SUBJECT: %s",
   "ripperdoc.biomonitor.health": "HP: %s / %s",
   "ripperdoc.biomonitor.armor": "ARMOR: %s",
@@ -610,5 +610,11 @@
   "ripperdoc.surgery.patient_closes": "Only %s can close the door, to agree to the surgery",
   "ripperdoc.surgery.consent": "%1$s planned surgery on you: %2$s. Close the chamber door yourself to agree, or step out to refuse.",
   "ripperdoc.surgery.consent.put_in": "put in %s",
-  "ripperdoc.surgery.consent.take_out": "take out %s"
+  "ripperdoc.surgery.consent.take_out": "take out %s",
+  "ripperdoc.biomonitor.humanity": "HUMANITY: %s / %s",
+  "ripperdoc.biomonitor.mind": "MIND: %s",
+  "ripperdoc.biomonitor.mind.0": "STABLE",
+  "ripperdoc.biomonitor.mind.1": "UNSTABLE",
+  "ripperdoc.biomonitor.mind.2": "CYBERPSYCHOSIS",
+  "ripperdoc.biomonitor.mind.3": "CYBERPSYCHO: KEEP AWAY"
 }

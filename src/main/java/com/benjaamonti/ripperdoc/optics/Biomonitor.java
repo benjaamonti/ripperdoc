@@ -1,12 +1,15 @@
 package com.benjaamonti.ripperdoc.optics;
 
 import com.benjaamonti.ripperdoc.Ripperdoc;
+import com.benjaamonti.ripperdoc.cyberware.CyberwareData;
+import com.benjaamonti.ripperdoc.cyberware.CyberwareManager;
 import com.benjaamonti.ripperdoc.implant.Implants;
 import com.benjaamonti.ripperdoc.netrun.Netrunning;
 import com.benjaamonti.ripperdoc.registry.ModItems;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -28,7 +31,8 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 /**
  * The biomonitor reads whatever its user looks at. Health and armor are already known to the
  * client; hunger, effects and implants come from the server, which checks the biomonitor is
- * working and the target is in sight.
+ * working and the target is in sight. For players it also reads their humanity and how close
+ * they are to cyberpsychosis, so you can tell who is about to snap.
  */
 @EventBusSubscriber(modid = Ripperdoc.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public final class Biomonitor {
@@ -54,9 +58,19 @@ public final class Biomonitor {
                 ByteBufCodecs.INT, Effect::duration, Effect::new);
     }
 
-    /** A reading. Food and saturation are -1 for anything that isn't a player. */
-    public record Report(int entityId, int food, float saturation, List<Effect> effects, List<ItemStack> implants)
-            implements CustomPacketPayload {
+    /** A player's state of mind: humanity, its maximum and the cyberpsychosis level (0 when stable). */
+    public record Mind(int humanity, int maxHumanity, int psychosis) {
+        public static final StreamCodec<ByteBuf, Mind> CODEC = StreamCodec.composite(
+                ByteBufCodecs.INT, Mind::humanity, ByteBufCodecs.VAR_INT, Mind::maxHumanity,
+                ByteBufCodecs.VAR_INT, Mind::psychosis, Mind::new);
+    }
+
+    /**
+     * A reading. Food and saturation are -1 for anything that isn't a player, and only players
+     * have a mind to read.
+     */
+    public record Report(int entityId, int food, float saturation, List<Effect> effects, List<ItemStack> implants,
+            Optional<Mind> mind) implements CustomPacketPayload {
         public static final Type<Report> TYPE = new Type<>(Ripperdoc.id("biomonitor_report"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Report> CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, Report::entityId,
@@ -64,6 +78,7 @@ public final class Biomonitor {
                 ByteBufCodecs.FLOAT, Report::saturation,
                 Effect.CODEC.apply(ByteBufCodecs.list(64)), Report::effects,
                 ItemStack.OPTIONAL_LIST_STREAM_CODEC, Report::implants,
+                ByteBufCodecs.optional(Mind.CODEC), Report::mind,
                 Report::new);
 
         @Override
@@ -88,13 +103,16 @@ public final class Biomonitor {
         }
         int food = -1;
         float saturation = -1;
+        Optional<Mind> mind = Optional.empty();
         if (target instanceof Player other) {
             food = other.getFoodData().getFoodLevel();
             saturation = other.getFoodData().getSaturationLevel();
+            CyberwareData data = CyberwareManager.data(other);
+            mind = Optional.of(new Mind(data.humanity(), data.maxHumanity(), data.psychosisLevel()));
         }
         List<ItemStack> implants = new ArrayList<>();
         for (ItemStack stack : Netrunning.implants(target)) implants.add(stack.copyWithCount(1));
-        return new Report(target.getId(), food, saturation, effects, implants);
+        return new Report(target.getId(), food, saturation, effects, implants, mind);
     }
 
     @SubscribeEvent

@@ -112,12 +112,41 @@ public final class OpticsGameTests {
         helper.assertTrue(report.effects().stream().anyMatch(e -> e.id().equals("minecraft:slowness") && e.amplifier() == 1),
                 "the slowness shows up: " + report.effects());
         helper.assertTrue(report.implants().isEmpty(), "a plain zombie has no implants");
+        helper.assertTrue(report.mind().isEmpty(), "zombies have no humanity to read");
 
         // A wall in between blocks the reading.
         helper.setBlock(new BlockPos(1, 1, 1), Blocks.STONE);
         helper.setBlock(new BlockPos(1, 2, 1), Blocks.STONE);
         helper.assertTrue(Biomonitor.read(watcher, zombie) == null, "no reading through a wall");
         cleanUp(watcher);
+        helper.succeed();
+    }
+
+    @GameTest(template = "shaft")
+    public static void biomonitorReadsAnotherPlayersHumanity(GameTestHelper helper) {
+        clearShaft(helper);
+        ServerPlayer watcher = player(helper);
+        install(watcher, ModItems.CYBEREYES);
+        install(watcher, ModItems.HUDJACK);
+        install(watcher, ModItems.BIOMONITOR);
+        Vec3 at = helper.absoluteVec(new Vec3(1.5, 1, 0.5));
+        watcher.moveTo(at.x, at.y, at.z, 0, 0);
+
+        ServerPlayer subject = player(helper);
+        install(subject, ModItems.CYBEREYES);
+        install(subject, ModItems.HUDJACK);
+        Vec3 there = helper.absoluteVec(new Vec3(1.5, 1, 2.5));
+        subject.moveTo(there.x, there.y, there.z, 180, 0);
+
+        Biomonitor.Report report = Biomonitor.read(watcher, subject);
+        helper.assertTrue(report != null && report.mind().isPresent(), "players have a mind to read");
+        Biomonitor.Mind mind = report.mind().get();
+        var data = CyberwareManager.data(subject);
+        helper.assertValueEqual(mind.humanity(), data.humanity(), "the subject's humanity");
+        helper.assertValueEqual(mind.maxHumanity(), data.maxHumanity(), "the subject's maximum humanity");
+        helper.assertValueEqual(mind.psychosis(), data.psychosisLevel(), "the subject's psychosis level");
+        helper.assertTrue(mind.humanity() < mind.maxHumanity(), "chrome cost the subject some humanity");
+        cleanUp(watcher, subject);
         helper.succeed();
     }
 
