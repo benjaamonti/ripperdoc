@@ -330,7 +330,8 @@ public final class CyberwareGameTests {
         try {
             withPlayer(helper, player -> {
                 CyberwareManager.install(player, stack(ModItems.CORTICAL_STACK.get()));
-                player.giveExperienceLevels(5);
+                player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                player.giveExperiencePoints(160);
                 player.die(player.damageSources().generic());
 
                 var area = player.getBoundingBox().inflate(4);
