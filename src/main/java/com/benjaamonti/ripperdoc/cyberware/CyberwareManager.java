@@ -200,7 +200,7 @@ public final class CyberwareManager {
 
     /**
      * Puts a body planned by {@link com.benjaamonti.ripperdoc.surgery.SurgeryPlan} in place and hands
-     * the player whatever came out of it. Used by the robosurgeon and by ripperdocs.
+     * the player whatever came out of it. Used by the surgery chamber and by ripperdocs.
      */
     public static void applySurgery(ServerPlayer player, CyberwareData body, List<ItemStack> givenBack) {
         ensureInitialized(player).setInstalledFrom(body);

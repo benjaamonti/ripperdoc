@@ -21,7 +21,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The final surgery: a neural core goes in, and for a minute the Robosurgeon rewires the whole body
+ * The final surgery: a neural core goes in, and for a minute the Surgery Chamber rewires the whole body
  * on the patient's own power. If the battery runs dry the patient dies; if it holds, the psychosis
  * trial begins. The chamber drives the timing; this class holds the rules.
  */
@@ -160,7 +160,7 @@ public final class FinalSurgery {
 
     /**
      * The surgery stopped for a reason that isn't the patient's fault (the server stopped, the
-     * Robosurgeon was broken). Nothing happened to the body, so the core comes back.
+     * chamber was broken, something attacked the patient). Nothing happened to the body, so the core comes back.
      */
     public static void abort(ServerPlayer player) {
         BorgState state = state(player);

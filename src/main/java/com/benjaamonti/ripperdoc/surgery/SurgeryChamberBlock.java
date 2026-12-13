@@ -1,5 +1,6 @@
 package com.benjaamonti.ripperdoc.surgery;
 
+import com.benjaamonti.ripperdoc.registry.ModBlockEntities;
 import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -16,8 +17,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
@@ -29,15 +34,16 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * A robotic operating room, three blocks wide, high and long. The patient lies down on the
- * table and a Robosurgeon placed against any side of the machine carries out the planned
- * operation.
+ * A robotic operating room, three blocks wide, high and long. The surgery is planned on the
+ * screens of the monitor tower, and the robot arms over the table carry it out once the patient
+ * lies down. The plan and the operation live in a {@link SurgeryChamberBlockEntity} on the foot
+ * of the table, the machine's core part; the other parts have none.
  *
  * <p>Every block of the machine is a part, numbered by {@link #PART_X} across (left to right,
  * seen from the foot), {@link #PART_Y} up and {@link #PART_Z} along the table, from the foot
  * to the head. {@link #FACING} points from the foot to the head.
  */
-public class SurgeryChamberBlock extends HorizontalDirectionalBlock {
+public class SurgeryChamberBlock extends HorizontalDirectionalBlock implements EntityBlock {
     public static final MapCodec<SurgeryChamberBlock> CODEC = simpleCodec(SurgeryChamberBlock::new);
     public static final IntegerProperty PART_X = IntegerProperty.create("part_x", 0, 2);
     public static final IntegerProperty PART_Y = IntegerProperty.create("part_y", 0, 2);
@@ -151,20 +157,10 @@ public class SurgeryChamberBlock extends HorizontalDirectionalBlock {
                     && state.getValue(PART_X) == x && state.getValue(PART_Y) == y && state.getValue(PART_Z) == z;
         }
 
-        /** A Robosurgeon touching any part of the machine. */
+        /** The block entity that runs the machine, made if it's missing. */
         @Nullable
-        public RobosurgeonBlockEntity robosurgeon(Level level) {
-            for (int x = 0; x < 3; x++) {
-                for (int y = 0; y < 3; y++) {
-                    for (int z = 0; z < 3; z++) {
-                        BlockPos pos = part(x, y, z);
-                        for (Direction side : Direction.values()) {
-                            if (level.getBlockEntity(pos.relative(side)) instanceof RobosurgeonBlockEntity surgeon) return surgeon;
-                        }
-                    }
-                }
-            }
-            return null;
+        public SurgeryChamberBlockEntity core(Level level) {
+            return level.getBlockEntity(foot) instanceof SurgeryChamberBlockEntity core ? core : null;
         }
     }
 
@@ -175,6 +171,31 @@ public class SurgeryChamberBlock extends HorizontalDirectionalBlock {
                 .below(state.getValue(PART_Y))
                 .relative(facing, -state.getValue(PART_Z));
         return new Machine(foot.immutable(), facing);
+    }
+
+    /** True for the part that holds the machine's block entity: the foot of the table. */
+    public static boolean isCore(BlockState state) {
+        return state.getValue(PART_X) == 1 && state.getValue(PART_Y) == 0 && state.getValue(PART_Z) == 0;
+    }
+
+    /** True for the parts of the monitor tower, whose screens plan the surgery. */
+    public static boolean isScreen(BlockState state) {
+        return state.getValue(PART_X) == 2 && state.getValue(PART_Z) == 0;
+    }
+
+    // ---- Block entity ----
+
+    @Nullable
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return isCore(state) ? new SurgeryChamberBlockEntity(pos, state) : null;
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        if (level.isClientSide || !isCore(state) || type != ModBlockEntities.SURGERY_CHAMBER.get()) return null;
+        return (lvl, pos, st, be) -> SurgeryChamberBlockEntity.serverTick(lvl, pos, st, (SurgeryChamberBlockEntity) be);
     }
 
     // ---- Placing and breaking ----
@@ -220,6 +241,9 @@ public class SurgeryChamberBlock extends HorizontalDirectionalBlock {
         if (!state.is(newState.getBlock())) {
             // One part gone takes the whole machine with it; only the broken part drops the item.
             Machine machine = machine(state, pos);
+            if (!level.isClientSide && level.getBlockEntity(machine.foot()) instanceof SurgeryChamberBlockEntity core) {
+                core.dropContents();
+            }
             for (int x = 0; x < 3; x++) {
                 for (int y = 0; y < 3; y++) {
                     for (int z = 0; z < 3; z++) {
@@ -239,12 +263,13 @@ public class SurgeryChamberBlock extends HorizontalDirectionalBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.isClientSide || !(player instanceof ServerPlayer serverPlayer)) return InteractionResult.SUCCESS;
-        Machine machine = machine(state, pos);
-        RobosurgeonBlockEntity surgeon = machine.robosurgeon(level);
-        if (surgeon == null) {
-            player.displayClientMessage(Component.translatable("ripperdoc.surgery.no_robosurgeon"), true);
+        SurgeryChamberBlockEntity core = machine(state, pos).core(level);
+        if (core == null) return InteractionResult.CONSUME;
+        // The screens plan the surgery; anywhere else on the machine, you lie down for it.
+        if (isScreen(state)) {
+            core.open(serverPlayer);
         } else {
-            surgeon.onPatientLay(machine, serverPlayer);
+            core.onPatientLay(serverPlayer);
         }
         return InteractionResult.CONSUME;
     }
@@ -261,6 +286,6 @@ public class SurgeryChamberBlock extends HorizontalDirectionalBlock {
 
     @Override
     public void setBedOccupied(BlockState state, Level level, BlockPos pos, LivingEntity sleeper, boolean occupied) {
-        // Nothing to show: the Robosurgeon keeps track of who is on the table.
+        // Nothing to show: the chamber keeps track of who is on the table.
     }
 }

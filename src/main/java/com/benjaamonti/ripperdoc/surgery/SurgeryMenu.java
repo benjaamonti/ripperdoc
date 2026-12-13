@@ -22,7 +22,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
 
 /**
- * The Robosurgeon's screen: nine slots for implants to put in, and the patient's body, where
+ * The Surgery Chamber's planning screen: nine slots for implants to put in, and the patient's body, where
  * installed implants can be marked to come out. Marks travel to the client as bits. When the
  * patient is someone else, the client gets a copy of their body as it was when the screen opened.
  */
@@ -40,14 +40,14 @@ public class SurgeryMenu extends AbstractContainerMenu {
     private final ContainerData markBits;
     private final BlockPos pos;
     @Nullable
-    private final RobosurgeonBlockEntity surgeon;
+    private final SurgeryChamberBlockEntity surgeon;
     /** Client side: the body of someone else being operated on, or null for the player's own. */
     @Nullable
     private final CyberwareData otherPatient;
 
     /** Client side. */
     public SurgeryMenu(int id, Inventory inventory, RegistryFriendlyByteBuf buf) {
-        this(id, inventory, buf.readBlockPos(), new ItemStackHandler(RobosurgeonBlockEntity.STAGED_SLOTS) {
+        this(id, inventory, buf.readBlockPos(), new ItemStackHandler(SurgeryChamberBlockEntity.STAGED_SLOTS) {
             @Override
             public boolean isItemValid(int slot, ItemStack stack) {
                 return isImplant(stack);
@@ -56,12 +56,12 @@ public class SurgeryMenu extends AbstractContainerMenu {
     }
 
     /** Server side. */
-    public SurgeryMenu(int id, Inventory inventory, RobosurgeonBlockEntity surgeon) {
+    public SurgeryMenu(int id, Inventory inventory, SurgeryChamberBlockEntity surgeon) {
         this(id, inventory, surgeon.getBlockPos(), surgeon.staged(), new MarkBits(surgeon, inventory.player), surgeon, null);
     }
 
     private SurgeryMenu(int id, Inventory inventory, BlockPos pos, ItemStackHandler staged, ContainerData markBits,
-                        @Nullable RobosurgeonBlockEntity surgeon, @Nullable CyberwareData otherPatient) {
+                        @Nullable SurgeryChamberBlockEntity surgeon, @Nullable CyberwareData otherPatient) {
         super(ModMenus.SURGERY.get(), id);
         this.pos = pos;
         this.surgeon = surgeon;
@@ -69,7 +69,7 @@ public class SurgeryMenu extends AbstractContainerMenu {
         this.markBits = markBits;
         this.access = ContainerLevelAccess.create(inventory.player.level(), pos);
 
-        for (int i = 0; i < RobosurgeonBlockEntity.STAGED_SLOTS; i++) {
+        for (int i = 0; i < SurgeryChamberBlockEntity.STAGED_SLOTS; i++) {
             addSlot(new SlotItemHandler(staged, i, STAGED_X + i * 18, STAGED_Y));
         }
         for (int row = 0; row < 3; row++) {
@@ -117,7 +117,7 @@ public class SurgeryMenu extends AbstractContainerMenu {
         if (!slot.hasItem()) return ItemStack.EMPTY;
         ItemStack stack = slot.getItem();
         ItemStack original = stack.copy();
-        int staged = RobosurgeonBlockEntity.STAGED_SLOTS;
+        int staged = SurgeryChamberBlockEntity.STAGED_SLOTS;
         if (index < staged) {
             if (!moveItemStackTo(stack, staged, slots.size(), true)) return ItemStack.EMPTY;
         } else if (isImplant(stack)) {
@@ -132,7 +132,7 @@ public class SurgeryMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return stillValid(access, player, ModBlocks.ROBOSURGEON.get())
+        return stillValid(access, player, ModBlocks.SURGERY_CHAMBER.get())
                 && (surgeon == null || (surgeon.isPlanner(player) && !surgeon.isOperating()));
     }
 
@@ -143,7 +143,7 @@ public class SurgeryMenu extends AbstractContainerMenu {
     }
 
     /** Packs the marks into shorts, in the order of the patient's body list. */
-    private record MarkBits(RobosurgeonBlockEntity surgeon, Player player) implements ContainerData {
+    private record MarkBits(SurgeryChamberBlockEntity surgeon, Player player) implements ContainerData {
         @Override
         public int get(int word) {
             Player patient = surgeon.subject();

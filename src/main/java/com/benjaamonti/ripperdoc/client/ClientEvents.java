@@ -1,6 +1,7 @@
 package com.benjaamonti.ripperdoc.client;
 
 import com.benjaamonti.ripperdoc.Ripperdoc;
+import com.benjaamonti.ripperdoc.registry.ModBlockEntities;
 import com.benjaamonti.ripperdoc.registry.ModEntities;
 import com.benjaamonti.ripperdoc.registry.ModItems;
 import com.benjaamonti.ripperdoc.registry.ModMenus;
@@ -11,6 +12,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
@@ -46,6 +48,16 @@ public final class ClientEvents {
         event.registerEntityRenderer(ModEntities.CHROMED_WARDEN.get(), ImplantedMobRenderers.ChromedWardenRenderer::new);
         event.registerEntityRenderer(ModEntities.RIPPERDOC.get(), RipperdocRenderer::new);
         event.registerEntityRenderer(ModEntities.CYBERPSYCHO.get(), CyberpsychoRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void registerBlockEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(ModBlockEntities.SURGERY_CHAMBER.get(), SurgeryChamberRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void registerModels(ModelEvent.RegisterAdditional event) {
+        SurgeryChamberRenderer.registerModels(event);
     }
 
     @SubscribeEvent

@@ -6,7 +6,7 @@ import com.benjaamonti.ripperdoc.machine.ChargerBlock;
 import com.benjaamonti.ripperdoc.machine.RadioBeacons;
 import com.benjaamonti.ripperdoc.machine.RadioBlock;
 import com.benjaamonti.ripperdoc.machine.RadioPostBlock;
-import com.benjaamonti.ripperdoc.surgery.RobosurgeonBlock;
+import com.benjaamonti.ripperdoc.surgery.LegacyRobosurgeonBlock;
 import com.benjaamonti.ripperdoc.surgery.SurgeryChamberBlock;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -25,8 +25,9 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class ModBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Ripperdoc.MOD_ID);
 
-    public static final DeferredBlock<RobosurgeonBlock> ROBOSURGEON = BLOCKS.register("robosurgeon",
-            () -> new RobosurgeonBlock(machine()));
+    /** Only there so old worlds load: an old Robosurgeon empties itself and turns back into its item. */
+    public static final DeferredBlock<LegacyRobosurgeonBlock> LEGACY_ROBOSURGEON = BLOCKS.register("robosurgeon",
+            () -> new LegacyRobosurgeonBlock(machine().noLootTable()));
 
     public static final DeferredBlock<SurgeryChamberBlock> SURGERY_CHAMBER = BLOCKS.register("surgery_chamber",
             () -> new SurgeryChamberBlock(machine().noOcclusion().pushReaction(PushReaction.BLOCK)));
@@ -100,7 +101,8 @@ public final class ModBlocks {
     public static final DeferredItem<BlockItem> RAW_TITANIUM_BLOCK_ITEM = ModItems.ITEMS.registerSimpleBlockItem(RAW_TITANIUM_BLOCK);
     public static final DeferredItem<BlockItem> TITANIUM_BLOCK_ITEM = ModItems.ITEMS.registerSimpleBlockItem(TITANIUM_BLOCK);
 
-    public static final DeferredItem<BlockItem> ROBOSURGEON_ITEM = ModItems.ITEMS.registerSimpleBlockItem(ROBOSURGEON);
+    /** The robot that runs the Surgery Chamber. Found in Nether fortresses, and crafted into the chamber. */
+    public static final DeferredItem<Item> ROBOSURGEON_ITEM = ModItems.ITEMS.registerSimpleItem("robosurgeon", new Item.Properties());
 
     public static final DeferredItem<BlockItem> SURGERY_CHAMBER_ITEM = ModItems.ITEMS.register("surgery_chamber",
             () -> new BlockItem(SURGERY_CHAMBER.get(), new Item.Properties()));

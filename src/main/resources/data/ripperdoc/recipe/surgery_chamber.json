@@ -11,7 +11,7 @@
       "tag": "c:ingots/iron"
     },
     "B": {
-      "tag": "c:storage_blocks/iron"
+      "item": "ripperdoc:robosurgeon"
     },
     "D": {
       "item": "minecraft:iron_door"

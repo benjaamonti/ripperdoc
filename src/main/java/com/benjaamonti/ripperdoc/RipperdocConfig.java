@@ -292,7 +292,7 @@ public final class RipperdocConfig {
                 .defineInRange("chromedWardenChance", 10.0, 0.0, 100.0);
         builder.pop();
 
-        builder.comment("Going full borg: a cyberpsycho's neural core, a final surgery in the Robosurgeon and a",
+        builder.comment("Going full borg: a cyberpsycho's neural core, a final surgery in the Surgery Chamber and a",
                 "cyberpsychosis to live through, after which the body is all machine.").push("fullBorg");
         FULL_BORG = builder
                 .comment("Lets players go full borg. Off, the neural core can't be installed.")

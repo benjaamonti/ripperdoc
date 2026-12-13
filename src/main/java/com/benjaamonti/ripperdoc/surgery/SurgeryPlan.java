@@ -18,8 +18,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Works out what an operation would do to a body, without changing it. The Robosurgeon screen
- * uses this to preview the result, and the Robosurgeon itself uses it to carry the operation out.
+ * Works out what an operation would do to a body, without changing it. The Surgery Chamber's
+ * screens use this to preview the result, and the chamber uses it to carry the operation out.
  */
 public final class SurgeryPlan {
     /** Body parts nobody survives without. The chamber won't take one out without a replacement. */

@@ -7,19 +7,20 @@ import com.benjaamonti.ripperdoc.borg.FinalSurgery;
 import com.benjaamonti.ripperdoc.borg.FullBorg;
 import com.benjaamonti.ripperdoc.borg.Trial;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareData;
-import com.benjaamonti.ripperdoc.cyberware.CyberwareManager;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareManager.InstallResult;
+import com.benjaamonti.ripperdoc.cyberware.CyberwareManager;
 import com.benjaamonti.ripperdoc.cyberware.LimbTier;
 import com.benjaamonti.ripperdoc.cyberware.Wear;
 import com.benjaamonti.ripperdoc.entity.Cyberpsycho;
 import com.benjaamonti.ripperdoc.fabrication.Components;
 import com.benjaamonti.ripperdoc.forge.IridiumForge;
 import com.benjaamonti.ripperdoc.registry.ModBlocks;
+import com.benjaamonti.ripperdoc.registry.ModDamageTypes;
 import com.benjaamonti.ripperdoc.registry.ModDataComponents;
 import com.benjaamonti.ripperdoc.registry.ModEntities;
 import com.benjaamonti.ripperdoc.registry.ModItems;
-import com.benjaamonti.ripperdoc.surgery.RobosurgeonBlockEntity;
 import com.benjaamonti.ripperdoc.surgery.SurgeryChamberBlock;
+import com.benjaamonti.ripperdoc.surgery.SurgeryChamberBlockEntity;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
@@ -214,7 +215,6 @@ public final class BorgGameTests {
                 for (int z = 0; z < 3; z++) helper.setBlock(local.part(x, y, z), block.part(Direction.SOUTH, x, y, z));
             }
         }
-        helper.setBlock(new BlockPos(3, 1, 2), ModBlocks.ROBOSURGEON.get());
         helper.setBlock(new BlockPos(1, 1, -1), Blocks.AIR);
         helper.setBlock(new BlockPos(1, 2, -1), Blocks.AIR);
         return new SurgeryChamberBlock.Machine(helper.absolutePos(local.foot()), Direction.SOUTH);
@@ -222,7 +222,7 @@ public final class BorgGameTests {
 
     /** A player with the whole body the conversion asks for, standing at the foot of the table, the core planned. */
     @SuppressWarnings("removal")
-    private static ServerPlayer readyPatient(GameTestHelper helper, SurgeryChamberBlock.Machine machine, RobosurgeonBlockEntity surgeon) {
+    private static ServerPlayer readyPatient(GameTestHelper helper, SurgeryChamberBlock.Machine machine, SurgeryChamberBlockEntity surgeon) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         BlockPos exit = machine.exit();
         player.moveTo(exit.getX() + 0.5, exit.getY(), exit.getZ() + 0.5);
@@ -233,16 +233,16 @@ public final class BorgGameTests {
     }
 
     @GameTest(template = "empty", timeoutTicks = 200, batch = BATCH)
-    public static void robosurgeonRunsTheFinalSurgery(GameTestHelper helper) {
+    public static void theChamberRunsTheFinalSurgery(GameTestHelper helper) {
         int previousSeconds = RipperdocConfig.FULL_BORG_SURGERY_SECONDS.get();
         int previousHumanity = RipperdocConfig.FULL_BORG_MAX_HUMANITY.get();
         RipperdocConfig.FULL_BORG_SURGERY_SECONDS.set(2);
         RipperdocConfig.FULL_BORG_MAX_HUMANITY.set(RipperdocConfig.MAX_HUMANITY.get());
 
         SurgeryChamberBlock.Machine machine = buildChamber(helper);
-        RobosurgeonBlockEntity surgeon = helper.getBlockEntity(new BlockPos(3, 1, 2));
+        SurgeryChamberBlockEntity surgeon = helper.getBlockEntity(new BlockPos(1, 1, 0));
         ServerPlayer player = readyPatient(helper, machine, surgeon);
-        surgeon.onPatientLay(machine, player);
+        surgeon.onPatientLay(player);
         helper.assertTrue(surgeon.isOperating(), "the final surgery should start");
         helper.assertTrue(player.isSleeping(), "the patient lies on the table");
         helper.assertValueEqual(FinalSurgery.state(player).stage(), BorgState.Stage.SURGERY, "stage");
@@ -259,20 +259,31 @@ public final class BorgGameTests {
         });
     }
 
-    @GameTest(template = "empty", timeoutTicks = 200, batch = BATCH)
-    public static void gettingOffTheTableGivesTheCoreBack(GameTestHelper helper) {
+    @GameTest(template = "empty", timeoutTicks = 100, batch = BATCH)
+    public static void anAttackStopsTheFinalSurgeryAndGivesTheCoreBack(GameTestHelper helper) {
         int previousHumanity = RipperdocConfig.FULL_BORG_MAX_HUMANITY.get();
         RipperdocConfig.FULL_BORG_MAX_HUMANITY.set(RipperdocConfig.MAX_HUMANITY.get());
 
         SurgeryChamberBlock.Machine machine = buildChamber(helper);
-        RobosurgeonBlockEntity surgeon = helper.getBlockEntity(new BlockPos(3, 1, 2));
-        ServerPlayer player = readyPatient(helper, machine, surgeon);
-        surgeon.onPatientLay(machine, player);
+        SurgeryChamberBlockEntity surgeon = helper.getBlockEntity(new BlockPos(1, 1, 0));
+        ServerPlayer player = TestPlayers.survivor(helper);
+        BlockPos exit = machine.exit();
+        player.moveTo(exit.getX() + 0.5, exit.getY(), exit.getZ() + 0.5);
+        buildReadyBody(helper, player);
+        installAll(helper, player, ModItems.ULTRADENSE_CAPACITOR.get());
+        CyberwareManager.data(player).setStoredEnergy(60000);
+        surgeon.startPlan(player);
+        surgeon.staged().setStackInSlot(0, stack(ModItems.NEURAL_CORE.get()));
+        surgeon.onPatientLay(player);
         helper.assertTrue(surgeon.isOperating(), "the final surgery should start");
-        helper.runAfterDelay(5, () -> player.stopSleepInBed(false, true));
+        helper.runAfterDelay(5, () -> {
+            player.invulnerableTime = 0;
+            player.hurt(player.damageSources().onFire(), 1.0f);
+        });
 
         helper.succeedWhen(() -> {
             helper.assertFalse(surgeon.isOperating(), "the surgery stops");
+            helper.assertFalse(player.isSleeping(), "the patient is let go");
             helper.assertValueEqual(FinalSurgery.state(player).stage(), BorgState.Stage.NONE, "stage");
             helper.assertTrue(player.getInventory().contains(stack(ModItems.NEURAL_CORE.get())), "the core came back");
             RipperdocConfig.FULL_BORG_MAX_HUMANITY.set(previousHumanity);
@@ -286,7 +297,7 @@ public final class BorgGameTests {
         RipperdocConfig.FULL_BORG_MAX_HUMANITY.set(RipperdocConfig.MAX_HUMANITY.get());
 
         SurgeryChamberBlock.Machine machine = buildChamber(helper);
-        RobosurgeonBlockEntity surgeon = helper.getBlockEntity(new BlockPos(3, 1, 2));
+        SurgeryChamberBlockEntity surgeon = helper.getBlockEntity(new BlockPos(1, 1, 0));
         ServerPlayer player = TestPlayers.survivor(helper);
         BlockPos exit = machine.exit();
         player.moveTo(exit.getX() + 0.5, exit.getY(), exit.getZ() + 0.5);
@@ -295,19 +306,20 @@ public final class BorgGameTests {
         CyberwareManager.data(player).setStoredEnergy(60000);
         surgeon.startPlan(player);
         surgeon.staged().setStackInSlot(0, stack(ModItems.NEURAL_CORE.get()));
-        surgeon.onPatientLay(machine, player);
+        surgeon.onPatientLay(player);
         helper.assertTrue(surgeon.isOperating(), "the final surgery should start");
 
         helper.runAfterDelay(5, () -> {
             player.invulnerableTime = 0;
-            player.hurt(player.damageSources().generic(), 1.0f);
+            player.hurt(ModDamageTypes.rejection(helper.getLevel()), 1.0f);
         });
+        helper.runAfterDelay(8, () -> player.stopSleepInBed(false, true));
         helper.runAfterDelay(15, () -> {
-            helper.assertTrue(surgeon.isOperating(), "still operating after the hit");
+            helper.assertTrue(surgeon.isOperating(), "still operating after the hit and getting up");
             helper.assertTrue(player.isSleeping(), "back on the table");
             helper.assertValueEqual(FinalSurgery.state(player).stage(), BorgState.Stage.SURGERY, "stage");
             surgeon.cancel();
-            helper.assertTrue(player.getInventory().contains(stack(ModItems.NEURAL_CORE.get())), "taking the surgeon down gives the core back");
+            helper.assertTrue(player.getInventory().contains(stack(ModItems.NEURAL_CORE.get())), "taking the machine down gives the core back");
             RipperdocConfig.FULL_BORG_MAX_HUMANITY.set(previousHumanity);
             player.getServer().getPlayerList().remove(player);
             helper.succeed();

@@ -8,7 +8,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 
 /**
- * A cyberpsycho's neural core. Staged alone in a Robosurgeon, it starts the final surgery that turns
+ * A cyberpsycho's neural core. Staged alone in a Surgery Chamber, it starts the final surgery that turns
  * the patient into a full borg.
  */
 public class NeuralCoreItem extends Item {

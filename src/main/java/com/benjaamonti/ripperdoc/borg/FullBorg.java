@@ -229,27 +229,6 @@ public final class FullBorg {
         player.syncData(ModAttachments.BORG);
     }
 
-    // ---- Sleeping through the night on the table ----
-
-    private static final java.util.Set<java.util.UUID> WOKEN_BY_MORNING = java.util.concurrent.ConcurrentHashMap.newKeySet();
-
-    /**
-     * The night was slept through: everyone in bed is woken, including a patient in the middle of
-     * the final surgery. They're strapped down, so the table puts them back instead of calling it off.
-     */
-    @SubscribeEvent
-    public static void onSleepFinished(net.neoforged.neoforge.event.level.SleepFinishedTimeEvent event) {
-        if (!(event.getLevel() instanceof net.minecraft.server.level.ServerLevel level)) return;
-        for (ServerPlayer player : level.players()) {
-            if (FinalSurgery.state(player).stage() == BorgState.Stage.SURGERY) WOKEN_BY_MORNING.add(player.getUUID());
-        }
-    }
-
-    /** True once if the morning just woke this patient off the operating table. */
-    public static boolean wokenByMorning(Player player) {
-        return WOKEN_BY_MORNING.remove(player.getUUID());
-    }
-
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;

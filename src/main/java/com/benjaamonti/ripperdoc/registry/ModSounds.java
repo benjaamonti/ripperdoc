@@ -19,7 +19,7 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> SANDEVISTAN_OFF = SOUNDS.register("sandevistan_off",
             () -> SoundEvent.createVariableRangeEvent(Ripperdoc.id("sandevistan_off")));
 
-    /** The robosurgeon: arms locking in, each cut, a finished operation and one cut short. */
+    /** The surgery chamber: arms locking in, each cut, a finished operation and one cut short. */
     public static final DeferredHolder<SoundEvent, SoundEvent> SURGERY_START = register("surgery_start");
     public static final DeferredHolder<SoundEvent, SoundEvent> SURGERY_CUT = register("surgery_cut");
     public static final DeferredHolder<SoundEvent, SoundEvent> SURGERY_DONE = register("surgery_done");

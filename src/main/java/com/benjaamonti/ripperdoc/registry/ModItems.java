@@ -101,7 +101,7 @@ public final class ModItems {
     /** The metal of the last upgrade: titanium parts made over in it never wear. */
     public static final DeferredItem<Item> IRIDIUM_INGOT = ITEMS.registerSimpleItem("iridium_ingot",
             new Item.Properties().fireResistant().rarity(Rarity.UNCOMMON));
-    /** A cyberpsycho's neural core. Installed in a Robosurgeon, it starts the conversion to full borg. */
+    /** A cyberpsycho's neural core. Staged in a Surgery Chamber, it starts the conversion to full borg. */
     public static final DeferredItem<com.benjaamonti.ripperdoc.borg.NeuralCoreItem> NEURAL_CORE = ITEMS.register("neural_core",
             () -> new com.benjaamonti.ripperdoc.borg.NeuralCoreItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
     /** Only the icon of the Ripperdoc creative tab: it has no recipe and is left out of the tab itself. */
