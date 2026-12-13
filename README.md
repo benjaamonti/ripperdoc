@@ -168,6 +168,13 @@ crafted from a book and redstone dust.
   you. Pay and it goes in on the spot, no surgery table needed, though you'll be dizzy and
   slow for a while. They won't put in broken parts or anything the surgery table would
   refuse. A spawn egg is in the creative tab.
+- **Clinics.** Some plains, meadows, forests, taigas, snowy plains, savannas and deserts
+  have a ripperdoc's clinic: one concrete room behind an iron door, with a surgery
+  chamber and robosurgeon, an engineering table, a parts box, a recovery bed and a chest
+  of components, neuropozyne and sometimes a scavenged implant. Its ripperdoc lives there
+  for good and restocks every day. `/locate structure ripperdoc:clinic` finds one; a
+  datapack can change where they appear (`data/ripperdoc/tags/worldgen/biome/has_structure/clinic.json`)
+  or how far apart (`data/ripperdoc/worldgen/structure_set/clinic.json`).
 - **Titanium.** The premium metal. Titanium ore generates in the Overworld from
   y 32 down to bedrock, most of it around y -16, so you'll find it in deepslate more
   often than in stone. It needs an iron pickaxe and drops raw titanium (more with

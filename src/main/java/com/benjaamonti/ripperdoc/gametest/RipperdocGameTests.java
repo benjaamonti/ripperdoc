@@ -13,6 +13,8 @@ import com.benjaamonti.ripperdoc.registry.ModEntities;
 import com.benjaamonti.ripperdoc.registry.ModItems;
 import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -124,6 +126,42 @@ public final class RipperdocGameTests {
         helper.assertValueEqual(npc.despawnDelay(), RipperdocVisits.STAY, "a visit lasts two days");
         helper.assertFalse(npc.isResident(), "a visitor isn't resident");
         npc.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void residentRipperdocStaysHomeAndRestocks(GameTestHelper helper) {
+        RipperdocNpc npc = helper.spawn(ModEntities.RIPPERDOC.get(), new BlockPos(0, 1, 0));
+        BlockPos home = helper.absolutePos(new BlockPos(0, 1, 0));
+        npc.settle(home);
+        helper.assertTrue(npc.isResident(), "settled");
+        helper.assertTrue(npc.isPersistenceRequired(), "a resident never despawns");
+        helper.assertValueEqual(npc.getRestrictCenter(), home, "stays near home");
+
+        MerchantOffer first = npc.getOffers().get(0);
+        while (!first.isOutOfStock()) first.increaseUses();
+        npc.restock();
+        helper.assertFalse(first.isOutOfStock(), "restocked");
+
+        CompoundTag tag = npc.saveWithoutId(new CompoundTag());
+        RipperdocNpc loaded = ModEntities.RIPPERDOC.get().create(helper.getLevel());
+        loaded.load(tag);
+        helper.assertTrue(loaded.isResident(), "still resident after loading");
+        helper.assertValueEqual(loaded.home(), home, "home saved");
+        helper.assertValueEqual(loaded.getRestrictCenter(), home, "still kept near home after loading");
+        npc.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void clinicIsInTheWorldgen(GameTestHelper helper) {
+        var access = helper.getLevel().registryAccess();
+        var id = Ripperdoc.id("clinic");
+        helper.assertTrue(access.registryOrThrow(Registries.STRUCTURE).containsKey(id), "clinic structure");
+        helper.assertTrue(access.registryOrThrow(Registries.STRUCTURE_SET).containsKey(id), "clinic structure set");
+        var biomes = access.registryOrThrow(Registries.BIOME)
+                .getTag(TagKey.create(Registries.BIOME, Ripperdoc.id("has_structure/clinic")));
+        helper.assertTrue(biomes.isPresent() && biomes.get().size() > 0, "clinic biomes");
         helper.succeed();
     }
 }
