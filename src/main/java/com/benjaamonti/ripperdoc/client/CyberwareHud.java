@@ -63,7 +63,7 @@ public final class CyberwareHud {
         }
         ItemStack deck = Netrunning.deck(player);
         if (!deck.isEmpty()) {
-            graphics.drawString(font, Component.translatable("ripperdoc.hud.ram", Netrunning.ram(deck), Netrunning.maxRam()),
+            graphics.drawString(font, Component.translatable("ripperdoc.hud.ram", Netrunning.ram(player), Netrunning.maxRam(player)),
                     x, ny, RAM_COLOR, true);
             ny -= 10;
         }

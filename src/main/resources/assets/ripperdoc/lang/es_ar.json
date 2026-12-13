@@ -461,5 +461,20 @@
   "item.ripperdoc.metal_detector.desc": "Pita cuando caminás sobre minerales o bloques de metal hasta 15 bloques abajo. Cuanto más cerca, más fuerte.",
   "item.ripperdoc.ocelot_paws": "Patas de ocelote",
   "item.ripperdoc.ocelot_paws.desc": "Con dos ciberpiernas, tus pasos y caídas no hacen ruido ni activan el sculk ni a los wardens.",
-  "subtitles.ripperdoc.metal_detector_beeps": "Pita el detector de metales"
+  "subtitles.ripperdoc.metal_detector_beeps": "Pita el detector de metales",
+  "item.ripperdoc.ramdeck": "Ramdeck",
+  "item.ripperdoc.ramdeck.desc": "Suma 4 de RAM a tu ciberdeck y, con energía, acelera la recuperación de RAM. Hasta tres.",
+  "item.ripperdoc.neural_processor": "Procesador neural",
+  "item.ripperdoc.neural_processor.desc": "Golpes más rápidos, un 50% más de experiencia de los orbes y 2 de RAM extra para un ciberdeck.",
+  "item.ripperdoc.kerenzikov": "Kerenzikov",
+  "item.ripperdoc.kerenzikov.desc": "A veces esquiva un golpe o un disparo y te saca de la línea de ataque de un salto.",
+  "item.ripperdoc.berserk": "Berserk",
+  "item.ripperdoc.berserk.desc": "Cuando bajás a un cuarto de tu vida, te da Fuerza II y Velocidad II por 30 segundos. Gasta energía mientras dura y necesita 4 minutos para recargarse.",
+  "item.ripperdoc.eye_of_defender": "Ojo del defensor",
+  "item.ripperdoc.eye_of_defender.desc": "Te teletransporta como un enderman lejos de flechas y otros proyectiles que están por pegarte.",
+  "item.ripperdoc.idem": "IDEM",
+  "item.ripperdoc.idem.desc": "Un golpe que te dejaría muy herido te manda al Nether (o de vuelta al mundo normal) y 15 segundos después volvés a donde estabas. Usa 50 de energía; 30 segundos para recargarse.",
+  "ripperdoc.berserk.start": "¡Berserk!",
+  "ripperdoc.idem.out": "El IDEM te sacó del peligro",
+  "ripperdoc.idem.back": "El IDEM te trajo de vuelta"
 }

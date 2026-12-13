@@ -1,0 +1,24 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:eye_of_defender"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:fiber_optics",
+      "count": 2
+    },
+    {
+      "id": "ripperdoc:solid_state_circuitry",
+      "count": 2
+    },
+    {
+      "id": "minecraft:ender_pearl",
+      "count": 2
+    },
+    {
+      "id": "minecraft:gold_ingot",
+      "count": 1
+    }
+  ]
+}

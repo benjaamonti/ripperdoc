@@ -48,6 +48,9 @@ public final class ModItems {
     private static final ResourceLocation FIREWALL_ID = Ripperdoc.id("firewall");
     private static final ResourceLocation MILITARY_ICE_ID = Ripperdoc.id("military_ice");
     private static final ResourceLocation BLACK_ICE_ID = Ripperdoc.id("black_ice");
+    private static final ResourceLocation CYBERDECK_ID = Ripperdoc.id("cyberdeck");
+    private static final ResourceLocation KERENZIKOV_ID = Ripperdoc.id("kerenzikov");
+    private static final ResourceLocation BERSERK_ID = Ripperdoc.id("berserk");
     private static final ResourceLocation INTERNAL_BATTERY_ID = Ripperdoc.id("internal_battery");
     private static final ResourceLocation ULTRADENSE_CAPACITOR_ID = Ripperdoc.id("ultradense_capacitor");
     private static final ResourceLocation BONELACING_ID = Ripperdoc.id("bonelacing");
@@ -258,6 +261,46 @@ public final class ModItems {
             .energyUse(3)
             .incompatibleWith(FIREWALL_ID)
             .incompatibleWith(MILITARY_ICE_ID));
+
+    /** Extra RAM for the cyberdeck, and faster RAM recovery while powered. */
+    public static final DeferredItem<ImplantItem> RAMDECK = implant("ramdeck", BodySlot.BRAIN, b -> b
+            .humanity(3)
+            .energyUse(1)
+            .maxInstalled(3)
+            .requiresAnyOf(CYBERDECK_ID));
+
+    // Brain upgrades adapted from Cybernetics.
+
+    /** Faster thinking: quicker swings, more experience from orbs and a little extra RAM. */
+    public static final DeferredItem<ImplantItem> NEURAL_PROCESSOR = implant("neural_processor", BodySlot.BRAIN, b -> b
+            .humanity(6)
+            .energyUse(3)
+            .attribute(Attributes.ATTACK_SPEED, 0.5, Operation.ADD_VALUE));
+
+    /** Reflex booster: sometimes sidesteps a blow and dashes out of the way. */
+    public static final DeferredItem<ImplantItem> KERENZIKOV = implant("kerenzikov", BodySlot.BRAIN, b -> b
+            .humanity(8)
+            .energyUse(4)
+            .incompatibleWith(BERSERK_ID));
+
+    /** When badly hurt, floods the body with strength and speed for a while. */
+    public static final DeferredItem<ImplantItem> BERSERK = implant("berserk", BodySlot.BRAIN, b -> b
+            .humanity(10)
+            .energyUse(1)
+            .incompatibleWith(KERENZIKOV_ID)
+            .onSecond(com.benjaamonti.ripperdoc.implant.BrainUpgrades::berserkTick));
+
+    /** Blinks you away from incoming arrows and other projectiles. */
+    public static final DeferredItem<ImplantItem> EYE_OF_DEFENDER = implant("eye_of_defender", BodySlot.BRAIN, b -> b
+            .humanity(6)
+            .energyUse(5)
+            .toggleable());
+
+    /** Shifts you to another dimension instead of taking a hit, then brings you back. */
+    public static final DeferredItem<ImplantItem> IDEM = implant("idem", BodySlot.BRAIN, b -> b
+            .humanity(12)
+            .energyUse(1)
+            .toggleable());
 
     // ---- Heart ----
 
