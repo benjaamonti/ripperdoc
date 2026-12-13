@@ -5,7 +5,7 @@ import com.benjaamonti.ripperdoc.cyberware.BodySlot;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareData;
 import com.benjaamonti.ripperdoc.cyberware.Essential;
 import com.benjaamonti.ripperdoc.registry.ModAttachments;
-import com.benjaamonti.ripperdoc.surgery.RobosurgeonBlockEntity;
+import com.benjaamonti.ripperdoc.surgery.SurgeryChamberBlockEntity;
 import com.benjaamonti.ripperdoc.surgery.SurgeryMenu;
 import com.benjaamonti.ripperdoc.surgery.SurgeryPlan;
 import java.util.ArrayList;
@@ -108,7 +108,7 @@ public class SurgeryScreen extends AbstractContainerScreen<SurgeryMenu> {
             }
         }
         List<ItemStack> staged = new ArrayList<>();
-        for (int i = 0; i < RobosurgeonBlockEntity.STAGED_SLOTS; i++) staged.add(menu.slots.get(i).getItem().copy());
+        for (int i = 0; i < SurgeryChamberBlockEntity.STAGED_SLOTS; i++) staged.add(menu.slots.get(i).getItem().copy());
         return SurgeryPlan.simulate(data, marks, staged, data.maxHumanity());
     }
 

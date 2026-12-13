@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "ripperdoc:robosurgeon"
+          "name": "ripperdoc:combustion_generator"
         }
       ],
       "conditions": [
@@ -16,5 +16,5 @@
       ]
     }
   ],
-  "random_sequence": "ripperdoc:blocks/robosurgeon"
+  "random_sequence": "ripperdoc:blocks/combustion_generator"
 }

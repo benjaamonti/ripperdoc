@@ -3,6 +3,9 @@
   "minVersion": "0.8",
   "package": "com.benjaamonti.ripperdoc.mixin",
   "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "PlayerAccessor"
+  ],
   "client": [
     "client.GuiMixin",
     "client.LevelRendererMixin",

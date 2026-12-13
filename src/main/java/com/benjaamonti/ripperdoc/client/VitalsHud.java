@@ -4,6 +4,7 @@ import com.benjaamonti.ripperdoc.Ripperdoc;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareData;
 import com.benjaamonti.ripperdoc.cyberware.VitalsMath;
 import com.benjaamonti.ripperdoc.registry.ModAttachments;
+import com.benjaamonti.ripperdoc.registry.ModEffects;
 //? if <26.3 {
 import com.mojang.blaze3d.systems.RenderSystem;
 //?}
@@ -21,7 +22,7 @@ import net.minecraft.world.entity.player.Player;
 
 /**
  * Humanity and energy as part of the vanilla HUD. Lost humanity turns the health hearts to chrome, one heart at
- * a time. Stored energy is a row of charges just above the food bar, drawn the way vanilla draws food and air, and a
+ * a time, and a spent internal reactor's poisoning turns them to iridium. Stored energy is a row of charges just above the food bar, drawn the way vanilla draws food and air, and a
  * full borg, who no longer eats, sees batteries where the food was instead.
  */
 public final class VitalsHud {
@@ -31,6 +32,11 @@ public final class VitalsHud {
     private static final ResourceLocation HEART_FULL_BLINKING = sprite("cyber_heart/full_blinking");
     private static final ResourceLocation HEART_HALF = sprite("cyber_heart/half");
     private static final ResourceLocation HEART_HALF_BLINKING = sprite("cyber_heart/half_blinking");
+
+    private static final ResourceLocation POISONED_FULL = sprite("iridium_heart/full");
+    private static final ResourceLocation POISONED_FULL_BLINKING = sprite("iridium_heart/full_blinking");
+    private static final ResourceLocation POISONED_HALF = sprite("iridium_heart/half");
+    private static final ResourceLocation POISONED_HALF_BLINKING = sprite("iridium_heart/half_blinking");
 
     private static final Icons CHARGES = new Icons("energy");
     private static final Icons BATTERIES = new Icons("battery");
@@ -42,6 +48,7 @@ public final class VitalsHud {
     private static int nextHeart;
     private static int healthHearts;
     private static int chromeHearts;
+    private static boolean poisoned;
 
     private VitalsHud() {}
 
@@ -71,7 +78,8 @@ public final class VitalsHud {
         } else {
             chromeHearts = VitalsMath.cyberHearts(data.humanity(), data.maxHumanity(), healthHearts, data.isBorg());
         }
-        drawingHearts = chromeHearts > 0;
+        poisoned = player.hasEffect(ModEffects.IRIDIUM_POISONING);
+        drawingHearts = chromeHearts > 0 || poisoned;
     }
 
     public static void endHearts() {
@@ -82,7 +90,21 @@ public final class VitalsHud {
     public static boolean drawHeart(GuiGraphics graphics, Gui.HeartType type, int x, int y, boolean blinking, boolean half) {
         if (!drawingHearts) return false;
         if (type == Gui.HeartType.CONTAINER) nextHeart--;
-        if (nextHeart < 0 || nextHeart >= healthHearts || nextHeart >= chromeHearts) return false;
+        if (nextHeart < 0 || nextHeart >= healthHearts) return false;
+        // A spent reactor's poisoning shows on every health heart, the way vanilla's poison and wither do.
+        if (poisoned && type == Gui.HeartType.NORMAL) {
+            ResourceLocation sprite = half ? (blinking ? POISONED_HALF_BLINKING : POISONED_HALF)
+                    : (blinking ? POISONED_FULL_BLINKING : POISONED_FULL);
+            //? if <26.3 {
+            RenderSystem.enableBlend();
+            //?}
+            graphics.blitSprite(sprite, x, y, 9, 9);
+            //? if <26.3 {
+            RenderSystem.disableBlend();
+            //?}
+            return true;
+        }
+        if (nextHeart >= chromeHearts) return false;
         ResourceLocation sprite;
         if (type == Gui.HeartType.CONTAINER) {
             sprite = blinking ? HEART_CONTAINER_BLINKING : HEART_CONTAINER;

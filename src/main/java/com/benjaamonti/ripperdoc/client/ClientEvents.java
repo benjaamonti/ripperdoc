@@ -1,6 +1,7 @@
 package com.benjaamonti.ripperdoc.client;
 
 import com.benjaamonti.ripperdoc.Ripperdoc;
+import com.benjaamonti.ripperdoc.registry.ModBlockEntities;
 import com.benjaamonti.ripperdoc.registry.ModEntities;
 import com.benjaamonti.ripperdoc.registry.ModItems;
 import com.benjaamonti.ripperdoc.registry.ModMenus;
@@ -13,6 +14,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
@@ -52,6 +54,16 @@ public final class ClientEvents {
 
     //? if <26.3 {
     @SubscribeEvent
+    public static void registerBlockEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(ModBlockEntities.SURGERY_CHAMBER.get(), SurgeryChamberRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void registerModels(ModelEvent.RegisterAdditional event) {
+        SurgeryChamberRenderer.registerModels(event);
+    }
+
+    @SubscribeEvent
     public static void itemColors(RegisterColorHandlersEvent.Item event) {
         event.register((stack, tint) -> tint == 0
                         ? FastColor.ARGB32.opaque(DyedItemColor.getOrDefault(stack, ModItems.TRENCH_COAT_COLOR)) : -1,
@@ -67,5 +79,6 @@ public final class ClientEvents {
         event.register(ModMenus.STORAGE.get(), StorageScreen::new);
         event.register(ModMenus.ARM_CANNON.get(), ArmCannonScreen::new);
         event.register(ModMenus.IRIDIUM_FORGE.get(), IridiumForgeScreen::new);
+        event.register(ModMenus.COMBUSTION_GENERATOR.get(), CombustionGeneratorScreen::new);
     }
 }

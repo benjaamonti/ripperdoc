@@ -20,6 +20,7 @@ public final class ModDamageTypes {
     public static final ResourceKey<DamageType> SHORT_CIRCUIT = key("short_circuit");
     public static final ResourceKey<DamageType> BLACK_ICE = key("black_ice");
     public static final ResourceKey<DamageType> CYBERPSYCHOSIS = key("cyberpsychosis");
+    public static final ResourceKey<DamageType> IRIDIUM_POISONING = key("iridium_poisoning");
 
     private static ResourceKey<DamageType> key(String name) {
         return ResourceKey.create(Registries.DAMAGE_TYPE, Ripperdoc.id(name));

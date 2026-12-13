@@ -4,6 +4,7 @@ import com.benjaamonti.ripperdoc.Ripperdoc;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -18,10 +19,33 @@ public final class ModEffects {
     public static final DeferredHolder<MobEffect, MobEffect> REJECTION = EFFECTS.register("rejection",
             () -> new SimpleEffect(MobEffectCategory.HARMFUL, 0x8B1E1E));
 
+    /** A spent internal reactor poisoning the body: hurts like wither, and the hearts turn to iridium. */
+    public static final DeferredHolder<MobEffect, MobEffect> IRIDIUM_POISONING = EFFECTS.register("iridium_poisoning",
+            () -> new IridiumPoisoning(MobEffectCategory.HARMFUL, 0x8A5CC8));
+
     /** A marker effect: the work is done by whoever checks for it. */
     private static final class SimpleEffect extends MobEffect {
         SimpleEffect(MobEffectCategory category, int color) {
             super(category, color);
+        }
+    }
+
+    /** Hurts every two seconds at level I and every second at level II, like wither, and can kill. */
+    private static final class IridiumPoisoning extends MobEffect {
+        IridiumPoisoning(MobEffectCategory category, int color) {
+            super(category, color);
+        }
+
+        @Override
+        public boolean applyEffectTick(LivingEntity entity, int amplifier) {
+            if (!entity.level().isClientSide()) entity.hurt(ModDamageTypes.source(entity.level(), ModDamageTypes.IRIDIUM_POISONING), 1.0f);
+            return true;
+        }
+
+        @Override
+        public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
+            int interval = 40 >> amplifier;
+            return interval <= 0 || duration % interval == 0;
         }
     }
 

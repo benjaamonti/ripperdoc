@@ -36,7 +36,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
- * The clinic: one room behind an iron door, with a surgery chamber and robosurgeon at the back,
+ * The clinic: one room behind an iron door, with a surgery chamber at the back,
  * a workbench, a recovery bed and a chest of parts, and the ripperdoc who lives there.
  *
  * <p>Local coordinates: x runs 0 to 10 across the front, z runs from the porch (0) through the
@@ -128,18 +128,21 @@ public class ClinicPiece extends ScatteredFeaturePiece {
             for (int z : new int[] {3, 7}) placeBlock(level, light, x, 5, z, box);
         }
 
-        // The operating corner: the surgery machine along the left wall, its head at the back,
-        // with the robosurgeon against its side. The machine points into the building (+z here)
-        // and its parts run across to the left (-x here).
+        // The operating corner: the surgery machine along the left wall, its head at the back.
+        // The machine points into the building (+z here) and its parts run across to the left
+        // (-x here).
         SurgeryChamberBlock chamber = ModBlocks.SURGERY_CHAMBER.get();
         for (int px = 0; px < 3; px++) {
             for (int py = 0; py < 3; py++) {
                 for (int pz = 0; pz < 3; pz++) {
-                    placeBlock(level, chamber.part(Direction.NORTH, px, py, pz), 3 - px, 1 + py, 6 + pz, box);
+                    BlockState part = chamber.part(Direction.NORTH, px, py, pz);
+                    placeBlock(level, part, 3 - px, 1 + py, 6 + pz, box);
+                    // Only the core part keeps a block entity; worldgen marks every part for one.
+                    BlockPos at = getWorldPos(3 - px, 1 + py, 6 + pz);
+                    if (!SurgeryChamberBlock.isCore(part) && box.isInside(at)) level.getChunk(at).removeBlockEntity(at);
                 }
             }
         }
-        placeBlock(level, facing(ModBlocks.ROBOSURGEON.get(), Direction.SOUTH), 4, 1, 8, box);
         placeBlock(level, Blocks.CAULDRON.defaultBlockState(), 5, 1, 8, box);
 
         // The bench: engineering table, parts box and the chest.

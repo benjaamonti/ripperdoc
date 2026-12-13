@@ -27,6 +27,9 @@ public final class ModMenus {
     public static final Supplier<MenuType<StorageMenu>> STORAGE = MENUS.register("storage",
             () -> IMenuTypeExtension.create(StorageMenu::new));
 
+    public static final Supplier<MenuType<com.benjaamonti.ripperdoc.machine.CombustionGeneratorMenu>> COMBUSTION_GENERATOR = MENUS.register("combustion_generator",
+            () -> IMenuTypeExtension.create(com.benjaamonti.ripperdoc.machine.CombustionGeneratorMenu::new));
+
     public static final Supplier<MenuType<ArmCannonMenu>> ARM_CANNON = MENUS.register("arm_cannon",
             () -> new MenuType<>(ArmCannonMenu::new, net.minecraft.world.flag.FeatureFlags.VANILLA_SET));
 

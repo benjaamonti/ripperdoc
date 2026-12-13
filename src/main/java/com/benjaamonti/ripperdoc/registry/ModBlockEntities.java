@@ -6,7 +6,8 @@ import com.benjaamonti.ripperdoc.fabrication.ScannerBlockEntity;
 import com.benjaamonti.ripperdoc.fabrication.StorageBlockEntity;
 import com.benjaamonti.ripperdoc.machine.ChargerBlockEntity;
 import com.benjaamonti.ripperdoc.machine.RadioBlockEntity;
-import com.benjaamonti.ripperdoc.surgery.RobosurgeonBlockEntity;
+import com.benjaamonti.ripperdoc.surgery.LegacyRobosurgeonBlock;
+import com.benjaamonti.ripperdoc.surgery.SurgeryChamberBlockEntity;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -17,8 +18,12 @@ public final class ModBlockEntities {
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Ripperdoc.MOD_ID);
 
     @SuppressWarnings("DataFlowIssue")
-    public static final Supplier<BlockEntityType<RobosurgeonBlockEntity>> ROBOSURGEON = BLOCK_ENTITIES.register("robosurgeon",
-            () -> BlockEntityType.Builder.of(RobosurgeonBlockEntity::new, ModBlocks.ROBOSURGEON.get()).build(null));
+    public static final Supplier<BlockEntityType<SurgeryChamberBlockEntity>> SURGERY_CHAMBER = BLOCK_ENTITIES.register("surgery_chamber",
+            () -> BlockEntityType.Builder.of(SurgeryChamberBlockEntity::new, ModBlocks.SURGERY_CHAMBER.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<LegacyRobosurgeonBlock.Leftover>> LEGACY_ROBOSURGEON = BLOCK_ENTITIES.register("robosurgeon",
+            () -> BlockEntityType.Builder.of(LegacyRobosurgeonBlock.Leftover::new, ModBlocks.LEGACY_ROBOSURGEON.get()).build(null));
 
     @SuppressWarnings("DataFlowIssue")
     public static final Supplier<BlockEntityType<EngineeringTableBlockEntity>> ENGINEERING_TABLE = BLOCK_ENTITIES.register("engineering_table",
@@ -37,6 +42,10 @@ public final class ModBlockEntities {
             () -> BlockEntityType.Builder.of(StorageBlockEntity::componentBox, ModBlocks.COMPONENT_BOX.get()).build(null));
 
     @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<com.benjaamonti.ripperdoc.machine.CombustionGeneratorBlockEntity>> COMBUSTION_GENERATOR = BLOCK_ENTITIES.register("combustion_generator",
+            () -> BlockEntityType.Builder.of(com.benjaamonti.ripperdoc.machine.CombustionGeneratorBlockEntity::new,
+                    ModBlocks.COMBUSTION_GENERATOR.get()).build(null));
+
     public static final Supplier<BlockEntityType<ChargerBlockEntity>> CHARGER = BLOCK_ENTITIES.register("charger",
             () -> BlockEntityType.Builder.of(ChargerBlockEntity::new, ModBlocks.CHARGER.get()).build(null));
 

@@ -26,16 +26,21 @@ crafted from a book and redstone dust.
    Archive** and spare parts in a **Component Box**.
 4. **Go under the knife.** Put down a **Surgery Chamber**: a robotic operating
    room, three blocks wide, high and long, that stretches out ahead of you from the
-   block you click. Place a **Robosurgeon** against it and open the Robosurgeon to
-   pick, for each body slot, what to install, remove or replace. Then lie down on
-   the table: the arms come down and the surgery runs. Getting off the table calls
-   it off. Parts you take out (natural ones included) go back to your inventory, and
-   you get up at the foot of the machine when it's done.
-5. **Operate on a friend.** Open the Robosurgeon while someone else is on the
+   block you click. Building one takes a **Robosurgeon**, a machine part only found
+   in Nether fortress chests (a Robosurgeon block placed in an older version turns
+   back into the item and drops anything it held). Click the screens at the foot of the chamber to pick,
+   for each body slot, what to install, remove or replace. Then lie down on the
+   table: the arms come down and the surgery runs. The table isn't a bed: it doesn't
+   set your spawn point or skip the night, and you can't get off halfway. Only
+   something serious stops it: an attack, fire, an explosion, drowning, freezing,
+   dying, leaving the game or the machine breaking. Pain from the surgery itself
+   (rejection, psychosis) doesn't. Parts you take out (natural ones included) go
+   back to your inventory, and you get up at the foot of the machine when it's done.
+5. **Operate on a friend.** Click the screens while someone else is on the
    table and the plan is for their body. They agree by lying down themselves; if
    you try to start it, they get a message with what you planned. What comes out of
    their body goes to them, and the parts you brought but didn't use stay in the
-   Robosurgeon for you to take back.
+   chamber for you to take back. Breaking the chamber drops them.
 
 ## How it works
 
@@ -48,7 +53,18 @@ crafted from a book and redstone dust.
   ultradense capacitor) and some need it to work. Implants without power stop giving
   their bonuses. Parts that keep you alive, like the cyberheart, get energy before any
   upgrade, and after a respawn you have 60 seconds of emergency power to get it flowing
-  again. A **Cyberware Charger** fed with FE tops you up while you stand on it.
+  again. A **Cyberware Charger** fed with FE tops you up while you stand on it, and a
+  **Combustion Generator** (iron, copper, a furnace and redstone) burns coal, wood or
+  lava into FE and hands it to the blocks around it, so a charger needs no other mod.
+- **Power sources.** The **Internal Reactor**, rebuilt from a metabolic generator and
+  a whole iridium block at the Iridium Forge, gives up to 150 energy a second, enough
+  for a body full of chrome. It burns **Iridium Fuel Cells** (360k energy each, two at a
+  time) by the energy you draw from it, not by the clock; once the last one is spent it
+  stops and **iridium poisoning** turns your hearts purple and hurts you until you load
+  another. A full borg's reactor is part of the body, so it needs no cells and never
+  poisons you. The **Iridium Arterial Turbine**,
+  rebuilt from an arterial turbine with an ingot, makes nothing standing still, 4 a
+  second walking, 8 running, swimming, climbing or jumping and 14 while fighting.
 - **Humanity.** Every implant costs humanity, and scavenged implants cost more.
   Upgrades mounted in a cyberarm or cyberleg cost no extra humanity, since the limb
   already paid for them. A rare **Memory Engram**, found in ancient city, end city,
@@ -186,7 +202,7 @@ crafted from a book and redstone dust.
   refuse. A spawn egg is in the creative tab.
 - **Clinics.** Some plains, meadows, forests, taigas, snowy plains, savannas and deserts
   have a ripperdoc's clinic: one concrete room behind an iron door, with a robotic
-  surgery chamber and robosurgeon, an engineering table, a parts box, a recovery bed and a chest
+  surgery chamber, an engineering table, a parts box, a recovery bed and a chest
   of components, neuropozyne and sometimes a scavenged implant. Its ripperdoc lives there
   for good and restocks every day. `/locate structure ripperdoc:clinic` finds one; a
   datapack can change where they appear (`data/ripperdoc/tags/worldgen/biome/has_structure/clinic.json`)
@@ -220,11 +236,11 @@ crafted from a book and redstone dust.
 - **Full borg.** Past the last of your humanity there's a way out: losing the rest of
   it. Every cyberpsycho drops a **Neural Core**. With a cyberheart, cybereyes, both
   cyberarms and cyberlegs, a titanium (or iridium) skull and flexible skeleton, and 20
-  humanity or less, put the core alone in a robosurgeon's plan and lie down on the table.
+  humanity or less, put the core alone in the surgery chamber's plan and lie down on the table.
   The final surgery takes 60 seconds and draws 100 energy a second from your own
   batteries, so you'll want an ultradense capacitor; if they run dry, you die on the
-  table, the core is lost and half your wearable chrome burns out. Getting off
-  the table before it's done calls it off and gives you the core back. Then comes the
+  table, the core is lost and half your wearable chrome burns out. Something serious
+  (an attack, fire, an explosion) calls it off and gives you the core back. Then comes the
   **psychosis trial**: five minutes of a mind coming apart, while four waves of
   containment squads come for you, each bigger than the last, the final one led by a
   lesser cyberpsycho. Die and the core is spent; log out and the clock waits for you.

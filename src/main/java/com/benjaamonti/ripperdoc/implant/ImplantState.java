@@ -23,6 +23,12 @@ public final class ImplantState {
     /** Game time of the last hit taken, for wired reflexes. */
     public long lastHurtTime = Long.MIN_VALUE / 2;
 
+    /** Game time the player last hit something or was hit, and last jumped, for the iridium arterial turbine. */
+    public long lastCombatTime = Long.MIN_VALUE / 2;
+    public long lastJumpTime = Long.MIN_VALUE / 2;
+    /** Energy made in the last second that neither went into an implant nor fit in storage. */
+    public int lastWastedEnergy;
+
     /** True once the adrenaline pump fired, until health goes back up. */
     public boolean adrenalineSpent;
 

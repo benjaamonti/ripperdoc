@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GRG",
+    "GIG",
+    "GRG"
+  ],
+  "key": {
+    "G": {
+      "tag": "c:glass_blocks/colorless"
+    },
+    "R": {
+      "tag": "c:dusts/glowstone"
+    },
+    "I": {
+      "item": "ripperdoc:iridium_ingot"
+    }
+  },
+  "result": {
+    "id": "ripperdoc:iridium_fuel_cell",
+    "count": 1
+  }
+}
