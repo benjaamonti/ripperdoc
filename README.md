@@ -260,7 +260,7 @@ drawn on the player, in first person too.
 | `/ripperdoc clear <players>` | Removes every implant |
 | `/ripperdoc reset <players>` | Gets a stuck player out of trouble: natural body back, implants to the inventory, effects cleared, full health |
 | `/ripperdoc energy <players> <amount>` | Sets stored energy |
-| `/ripperdoc humanity <players> <bonus>` | Sets the maximum humanity gained from engrams |
+| `/ripperdoc humanity [players] <bonus>` | Sets the maximum humanity gained from engrams (yourself if no players are given); the server's `humanityCap` still applies |
 
 All of them except `info` on yourself need operator permissions.
 

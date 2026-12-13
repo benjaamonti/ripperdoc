@@ -185,4 +185,31 @@ public final class HumanityGameTests {
             player.getServer().getPlayerList().remove(player);
         }
     }
+
+    private static void run(ServerPlayer player, String command) {
+        try {
+            player.getServer().getCommands().getDispatcher().execute(command,
+                    player.createCommandSourceStack().withPermission(4).withSuppressedOutput());
+        } catch (Exception e) {
+            throw new IllegalStateException("/" + command + " failed: " + e.getMessage(), e);
+        }
+    }
+
+    // A bare number used to be read as a player's name, so "/ripperdoc humanity 30" didn't run at all.
+    @GameTest(template = "empty")
+    public static void humanityCommandSetsTheBonus(GameTestHelper helper) {
+        withPlayer(helper, true, () -> {
+            RipperdocConfig.MAX_HUMANITY.set(100);
+            RipperdocConfig.HUMANITY_CAP.set(150);
+        }, player -> {
+            run(player, "ripperdoc humanity 30");
+            helper.assertValueEqual(CyberwareManager.data(player).maxHumanity(), 130, "for whoever runs it");
+            run(player, "ripperdoc humanity @s 20");
+            helper.assertValueEqual(CyberwareManager.data(player).maxHumanity(), 120, "for the players named");
+            run(player, "ripperdoc humanity 100");
+            helper.assertValueEqual(CyberwareManager.data(player).maxHumanity(), 150, "no further than the cap");
+            run(player, "ripperdoc humanity 0");
+            helper.assertValueEqual(CyberwareManager.data(player).maxHumanity(), 100, "back to the base");
+        });
+    }
 }

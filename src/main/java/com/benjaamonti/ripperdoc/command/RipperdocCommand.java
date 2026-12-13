@@ -1,5 +1,7 @@
 package com.benjaamonti.ripperdoc.command;
 
+import com.benjaamonti.ripperdoc.RipperdocConfig;
+import com.benjaamonti.ripperdoc.cyberware.Humanity;
 import com.benjaamonti.ripperdoc.cyberware.BodySlot;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareData;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareManager;
@@ -82,6 +84,11 @@ public final class RipperdocCommand {
                                 .executes(c -> reset(c.getSource(), EntityArgument.getPlayers(c, "targets")))))
                 .then(Commands.literal("humanity")
                         .requires(s -> s.hasPermission(2))
+                        // Without players it's for whoever runs it, like info. Listed first so a bare number isn't
+                        // read as a player's name.
+                        .then(Commands.argument("bonus", IntegerArgumentType.integer(0))
+                                .executes(c -> setBonusHumanity(c.getSource(), List.of(c.getSource().getPlayerOrException()),
+                                        IntegerArgumentType.getInteger(c, "bonus"))))
                         .then(Commands.argument("targets", EntityArgument.players())
                                 .then(Commands.argument("bonus", IntegerArgumentType.integer(0))
                                         .executes(c -> setBonusHumanity(c.getSource(), EntityArgument.getPlayers(c, "targets"),
@@ -217,7 +224,14 @@ public final class RipperdocCommand {
             CyberwareManager.data(player).setBonusHumanity(bonus);
             CyberwareManager.refresh(player);
         }
-        source.sendSuccess(() -> Component.translatable("ripperdoc.command.humanity_set", bonus, targets.size()), true);
+        int base = RipperdocConfig.MAX_HUMANITY.getAsInt();
+        int cap = RipperdocConfig.HUMANITY_CAP.getAsInt();
+        int max = Humanity.max(base, cap, bonus);
+        source.sendSuccess(() -> Component.translatable("ripperdoc.command.humanity_set", bonus, targets.size(), max), true);
+        if (base + bonus > max) {
+            source.sendSuccess(() -> Component.translatable("ripperdoc.command.humanity_capped", max)
+                    .withStyle(ChatFormatting.YELLOW), false);
+        }
         return targets.size();
     }
 
