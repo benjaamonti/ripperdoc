@@ -71,6 +71,7 @@ public final class ArmUpgrades {
     /** The build of the mantis blade out over the main hand, or null if none is. */
     @Nullable
     public static LimbTier mantisBlade(Player player) {
+        if (inHand(player, ModItems.IRIDIUM_MANTIS_BLADE)) return LimbTier.IRIDIUM;
         if (inHand(player, ModItems.TITANIUM_MANTIS_BLADE)) return LimbTier.TITANIUM;
         if (inHand(player, ModItems.IRON_MANTIS_BLADE)) return LimbTier.IRON;
         if (inHand(player, ModItems.COPPER_MANTIS_BLADE)) return LimbTier.COPPER;
@@ -82,11 +83,12 @@ public final class ArmUpgrades {
             case COPPER -> 2.0;
             case IRON -> 3.0;
             case TITANIUM -> 4.0;
+            case IRIDIUM -> 5.0;
         };
     }
 
     public static double bladeSpeed(LimbTier tier) {
-        return tier == LimbTier.TITANIUM ? 0.8 : 0.6;
+        return tier == LimbTier.TITANIUM || tier == LimbTier.IRIDIUM ? 0.8 : 0.6;
     }
 
     /** Extra percent chance of salvaging an implant from a cyberzombie this killer gets. */
@@ -198,7 +200,8 @@ public final class ArmUpgrades {
         }
 
         LimbTier blade = mantisBlade(attacker);
-        if (blade == LimbTier.TITANIUM && target.getHealth() <= target.getMaxHealth() / 2f) {
+        // Titanium and iridium blades finish off what's already hurt.
+        if ((blade == LimbTier.TITANIUM || blade == LimbTier.IRIDIUM) && target.getHealth() <= target.getMaxHealth() / 2f) {
             event.setAmount(event.getAmount() + TITANIUM_BLADE_EXECUTE);
         }
         if (blade == LimbTier.IRON && target instanceof Player defender && defender.isBlocking()) {

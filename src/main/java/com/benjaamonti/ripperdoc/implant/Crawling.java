@@ -26,7 +26,8 @@ public final class Crawling {
         Player player = event.getEntity();
         if (player.isSpectator()) return;
         boolean crawling = player.getForcedPose() == Pose.SWIMMING;
-        boolean skeleton = Implants.isInstalled(player, ModItems.FLEXIBLE_TITANIUM_SKELETON);
+        boolean skeleton = Implants.isInstalled(player, ModItems.FLEXIBLE_TITANIUM_SKELETON)
+                || Implants.isInstalled(player, ModItems.FLEXIBLE_IRIDIUM_SKELETON);
 
         if (crawling) {
             // Keep crawling while there's no room to crouch, or while still squeezing into a gap.

@@ -33,6 +33,10 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<Integer>> WEAR = COMPONENTS.registerComponentType("wear",
             b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    /** Coated in iridium at the iridium forge: the implant no longer wears. */
+    public static final Supplier<DataComponentType<Boolean>> IRIDIUM_COATED = COMPONENTS.registerComponentType("iridium_coated",
+            b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+
     /** Air stored in a compressed oxygen implant, in ticks. */
     public static final Supplier<DataComponentType<Integer>> STORED_AIR = COMPONENTS.registerComponentType("stored_air",
             b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));

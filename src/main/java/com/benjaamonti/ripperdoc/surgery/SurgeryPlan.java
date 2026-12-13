@@ -90,6 +90,8 @@ public final class SurgeryPlan {
         List<Failure> failures = new ArrayList<>();
         for (int i = 0; i < staged.size(); i++) {
             ItemStack stack = staged.get(i);
+            // The neural core isn't installed like an implant: it starts the final surgery instead.
+            if (stack.getItem() instanceof com.benjaamonti.ripperdoc.borg.NeuralCoreItem) continue;
             for (int n = 0; n < stack.getCount(); n++) {
                 ItemStack single = stack.copyWithCount(1);
                 InstallResult result = CyberwareManager.canInstall(body, single, true);

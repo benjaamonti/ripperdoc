@@ -115,7 +115,8 @@ public final class ImplantTickers {
 
     /** Without power, the suppressed immune system turns on the body. */
     public static void immunosuppressant(ServerPlayer player, ItemStack stack, boolean active) {
-        if (active || player.getAbilities().invulnerable || player.hasEffect(ModEffects.NEUROPOZYNE)) return;
+        if (active || player.getAbilities().invulnerable || player.hasEffect(ModEffects.NEUROPOZYNE)
+                || com.benjaamonti.ripperdoc.cyberware.CyberwareManager.data(player).isBorg()) return;
         if ((player.tickCount / 20) % 5 == 0) {
             player.hurt(ModDamageTypes.rejection(player.level()), 2.0f);
         }

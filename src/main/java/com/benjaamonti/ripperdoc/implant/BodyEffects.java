@@ -82,7 +82,8 @@ public final class BodyEffects {
     public static void onFall(LivingFallEvent event) {
         if (event.getEntity() instanceof Player player
                 && (Implants.isInstalled(player, ModItems.CITRATE_ENHANCEMENT)
-                || Implants.isInstalled(player, ModItems.FLEXIBLE_TITANIUM_SKELETON))) {
+                || Implants.isInstalled(player, ModItems.FLEXIBLE_TITANIUM_SKELETON)
+                || Implants.isInstalled(player, ModItems.FLEXIBLE_IRIDIUM_SKELETON))) {
             event.setDamageMultiplier(event.getDamageMultiplier() / 3.0f);
         }
     }
@@ -90,7 +91,8 @@ public final class BodyEffects {
     /** Titanium skull: flying into a wall does nothing, and falling blocks hurt half as much. */
     @SubscribeEvent
     public static void onHeadHit(LivingIncomingDamageEvent event) {
-        if (!(event.getEntity() instanceof Player player) || !Implants.isActive(player, ModItems.TITANIUM_SKULL)) return;
+        if (!(event.getEntity() instanceof Player player) || !(Implants.isActive(player, ModItems.TITANIUM_SKULL)
+                || Implants.isActive(player, ModItems.IRIDIUM_SKULL))) return;
         DamageSource source = event.getSource();
         if (source.is(DamageTypes.FLY_INTO_WALL)) {
             event.setCanceled(true);

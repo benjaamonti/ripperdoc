@@ -201,6 +201,7 @@ public final class LimbAttachments {
     }
 
     private static LimbTier installedBlade(AbstractClientPlayer player) {
+        if (Implants.isInstalled(player, ModItems.IRIDIUM_MANTIS_BLADE)) return LimbTier.IRIDIUM;
         if (Implants.isInstalled(player, ModItems.TITANIUM_MANTIS_BLADE)) return LimbTier.TITANIUM;
         if (Implants.isInstalled(player, ModItems.IRON_MANTIS_BLADE)) return LimbTier.IRON;
         if (Implants.isInstalled(player, ModItems.COPPER_MANTIS_BLADE)) return LimbTier.COPPER;

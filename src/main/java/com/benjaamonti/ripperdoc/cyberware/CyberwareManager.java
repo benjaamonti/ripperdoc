@@ -107,7 +107,7 @@ public final class CyberwareManager {
         if (occupant != null && !replaceEssential) return InstallResult.ESSENTIAL_OCCUPIED;
 
         int inSlot = data.get(implant.slot()).size() - (occupant != null && occupant.slot() == implant.slot() ? 1 : 0);
-        if (inSlot >= BodySlot.CAPACITY) return InstallResult.SLOT_FULL;
+        if (inSlot >= data.slotCapacity()) return InstallResult.SLOT_FULL;
         if (data.countInstalled(implant) >= implant.maxInstalled()) return InstallResult.LIMIT_REACHED;
         if (!requirementsMet(data, implant)) return InstallResult.MISSING_REQUIREMENT;
         for (CyberwareData.Entry entry : data.entries()) {
@@ -328,7 +328,8 @@ public final class CyberwareManager {
                 data.bonusHumanity());
         int humanity = Humanity.compute(maxHumanity, stats);
         // Only implants bring it on: a body with none stays sane however low the server sets humanity.
-        int level = Psychosis.mode() != RipperdocConfig.PsychosisMode.OFF && !data.hasNoCyberware()
+        // A full borg has nothing human left to lose: no cyberpsychosis, whatever the humanity.
+        int level = Psychosis.mode() != RipperdocConfig.PsychosisMode.OFF && !data.hasNoCyberware() && !data.isBorg()
                 ? Humanity.psychosisLevel(humanity,
                         RipperdocConfig.LEVEL_1_BELOW.getAsInt(),
                         RipperdocConfig.LEVEL_2_BELOW.getAsInt(),
@@ -454,6 +455,14 @@ public final class CyberwareManager {
         }
 
         boolean emergencyPower = onEmergencyPower(player);
+        if (data.isBorg()) {
+            // A full borg doesn't die of an empty battery: it shuts down and reboots.
+            if (!emergencyPower && (!data.hasWorkingEssential(Essential.HEART) || !data.hasWorkingEssential(Essential.LUNGS)
+                    || !data.hasWorkingEssential(Essential.MUSCLE))) {
+                com.benjaamonti.ripperdoc.borg.FullBorg.shutDown(player);
+            }
+            return;
+        }
         if (!data.hasWorkingEssential(Essential.HEART) && !emergencyPower) {
             // A cyberheart without power stops pumping, and that's the end of it.
             kill(player, ModDamageTypes.HEARTLESS);

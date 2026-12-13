@@ -74,6 +74,8 @@ public class Cyberpsycho extends Monster implements Chromed {
     private boolean equipped;
     private boolean frenzy;
     private int lungeCooldown = 40;
+    /** A weaker one sent with a containment squad: half the health and nothing worth taking off it. */
+    private boolean lesser;
 
     public Cyberpsycho(EntityType<? extends Monster> type, Level level) {
         super(type, level);
@@ -106,6 +108,17 @@ public class Cyberpsycho extends Monster implements Chromed {
     @Override
     public List<ItemStack> implants() {
         return implants;
+    }
+
+    public boolean isLesser() {
+        return lesser;
+    }
+
+    /** Makes this a lesser cyberpsycho. Call before {@link #equip()}. */
+    public void makeLesser() {
+        lesser = true;
+        java.util.Objects.requireNonNull(getAttribute(Attributes.MAX_HEALTH)).setBaseValue(MAX_HEALTH / 2);
+        xpReward = 20;
     }
 
     public boolean isFrenzied() {
@@ -187,6 +200,9 @@ public class Cyberpsycho extends Monster implements Chromed {
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
         super.dropCustomDeathLoot(level, source, recentlyHit);
+        if (lesser) return;
+        // What's left of its mind: the way to the full borg conversion.
+        spawnAtLocation(new ItemStack(ModItems.NEURAL_CORE.get()));
         for (ItemStack stack : militaryDrops(random)) spawnAtLocation(stack);
         if (random.nextFloat() < PSYCHO_DRIVE_CHANCE) spawnAtLocation(new ItemStack(ModItems.PSYCHO_DRIVE.get()));
         spawnAtLocation(new ItemStack(Items.EMERALD, 4 + random.nextInt(7)));
@@ -274,6 +290,7 @@ public class Cyberpsycho extends Monster implements Chromed {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Equipped", equipped);
         tag.putBoolean("Frenzy", frenzy);
+        if (lesser) tag.putBoolean("Lesser", true);
         tag.put("Implants", ChromedMobs.save(implants, registryAccess()));
     }
 
@@ -282,6 +299,7 @@ public class Cyberpsycho extends Monster implements Chromed {
         super.readAdditionalSaveData(tag);
         equipped = tag.getBoolean("Equipped");
         frenzy = tag.getBoolean("Frenzy");
+        lesser = tag.getBoolean("Lesser");
         implants = ChromedMobs.load(tag, "Implants", registryAccess());
         if (hasCustomName()) bossBar.setName(getDisplayName());
     }

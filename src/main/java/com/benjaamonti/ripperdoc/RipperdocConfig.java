@@ -86,6 +86,17 @@ public final class RipperdocConfig {
     public static final ModConfigSpec.IntValue CYBERDECK_RAM;
     public static final ModConfigSpec.IntValue RAM_REGEN_SECONDS;
 
+    public static final ModConfigSpec.BooleanValue FULL_BORG;
+    public static final ModConfigSpec.IntValue FULL_BORG_MAX_HUMANITY;
+    public static final ModConfigSpec.IntValue FULL_BORG_SURGERY_SECONDS;
+    public static final ModConfigSpec.IntValue FULL_BORG_SURGERY_ENERGY;
+    public static final ModConfigSpec.IntValue FULL_BORG_BREAK_PERCENT;
+    public static final ModConfigSpec.IntValue FULL_BORG_TRIAL_SECONDS;
+    public static final ModConfigSpec.IntValue FULL_BORG_TRIAL_WAVES;
+    public static final ModConfigSpec.IntValue FULL_BORG_SLOT_CAPACITY;
+    public static final ModConfigSpec.IntValue FULL_BORG_POTION_PERCENT;
+    public static final ModConfigSpec.IntValue FULL_BORG_SHUTDOWN_SECONDS;
+
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 
@@ -279,6 +290,42 @@ public final class RipperdocConfig {
         CHROMED_WARDEN_CHANCE = builder
                 .comment("Percent chance a warden summoned by a sculk shrieker is a Chromed Warden instead.")
                 .defineInRange("chromedWardenChance", 10.0, 0.0, 100.0);
+        builder.pop();
+
+        builder.comment("Going full borg: a cyberpsycho's neural core, a final surgery in the Robosurgeon and a",
+                "cyberpsychosis to live through, after which the body is all machine.").push("fullBorg");
+        FULL_BORG = builder
+                .comment("Lets players go full borg. Off, the neural core can't be installed.")
+                .define("enabled", true);
+        FULL_BORG_MAX_HUMANITY = builder
+                .comment("Most humanity a player can have left to undergo the final surgery.")
+                .defineInRange("maxHumanityForSurgery", 20, -10_000, 10_000);
+        FULL_BORG_SURGERY_SECONDS = builder
+                .comment("How long the final surgery takes, in seconds.")
+                .defineInRange("surgerySeconds", 60, 1, 3600);
+        FULL_BORG_SURGERY_ENERGY = builder
+                .comment("Energy the final surgery takes from the patient's own body each second, on top of what",
+                        "their implants use. Running out kills them.")
+                .defineInRange("surgeryEnergyPerSecond", 100, 0, 1_000_000);
+        FULL_BORG_BREAK_PERCENT = builder
+                .comment("Percent of the patient's implants (not the vital ones) that break when the final surgery fails.")
+                .defineInRange("failedSurgeryBreakPercent", 50, 0, 100);
+        FULL_BORG_TRIAL_SECONDS = builder
+                .comment("Seconds of cyberpsychosis to live through after the final surgery. Time stops while offline.")
+                .defineInRange("trialSeconds", 300, 10, 86_400);
+        FULL_BORG_TRIAL_WAVES = builder
+                .comment("Waves of containment squad sent after the patient during that time. The last one brings a",
+                        "lesser cyberpsycho.")
+                .defineInRange("trialWaves", 4, 0, 20);
+        FULL_BORG_SLOT_CAPACITY = builder
+                .comment("Implants each body slot takes once the body is all machine (10 before).")
+                .defineInRange("slotCapacity", 15, 10, 30);
+        FULL_BORG_POTION_PERCENT = builder
+                .comment("Percent of their normal length that potion effects last on a full borg, good and bad.")
+                .defineInRange("potionDurationPercent", 25, 0, 100);
+        FULL_BORG_SHUTDOWN_SECONDS = builder
+                .comment("Seconds a full borg shuts down for when their energy runs out, before restarting on emergency power.")
+                .defineInRange("shutdownSeconds", 30, 1, 3600);
         builder.pop();
 
         builder.comment("The Ripperdoc Field Manual, the in-game guide.").push("guide");

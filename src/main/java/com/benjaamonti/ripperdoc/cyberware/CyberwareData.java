@@ -31,6 +31,8 @@ public final class CyberwareData {
     private boolean initialized;
     private int bonusHumanity;
     private int breakdownSeconds;
+    /** Fully converted to a machine: no humanity limit, more room in every slot. */
+    private boolean borg;
 
     // Recomputed by the server, synced to clients.
     private int energyCapacity;
@@ -57,10 +59,11 @@ public final class CyberwareData {
     }
 
     private CyberwareData(Map<BodySlot, List<ItemStack>> installed, int storedEnergy, boolean initialized,
-            int bonusHumanity, int breakdownSeconds) {
+            int bonusHumanity, int breakdownSeconds, boolean borg) {
         this(installed, storedEnergy, initialized);
         this.bonusHumanity = bonusHumanity;
         this.breakdownSeconds = breakdownSeconds;
+        this.borg = borg;
     }
 
     // ---- Installed implants ----
@@ -96,6 +99,7 @@ public final class CyberwareData {
         });
         copy.maxHumanity = maxHumanity;
         copy.bonusHumanity = bonusHumanity;
+        copy.borg = borg;
         return copy;
     }
 
@@ -262,6 +266,20 @@ public final class CyberwareData {
         this.breakdownSeconds = Math.max(0, breakdownSeconds);
     }
 
+    /** True once the body has been fully converted to a machine. It never goes back. */
+    public boolean isBorg() {
+        return borg;
+    }
+
+    public void setBorg(boolean borg) {
+        this.borg = borg;
+    }
+
+    /** How many implants each body slot takes: more once the body is all machine. */
+    public int slotCapacity() {
+        return borg ? com.benjaamonti.ripperdoc.borg.FullBorg.slotCapacity() : BodySlot.CAPACITY;
+    }
+
     /** Stores freshly computed values. Returns true if anything a client can see changed. */
     boolean updateStatus(int capacity, int production, int demand, int humanity, int maxHumanity, int psychosisLevel) {
         boolean changed = capacity != this.energyCapacity || production != this.energyProduction
@@ -299,7 +317,8 @@ public final class CyberwareData {
             Codec.INT.optionalFieldOf("energy", 0).forGetter(data -> data.storedEnergy),
             Codec.BOOL.optionalFieldOf("initialized", false).forGetter(data -> data.initialized),
             Codec.INT.optionalFieldOf("bonus_humanity", 0).forGetter(data -> data.bonusHumanity),
-            Codec.INT.optionalFieldOf("breakdown", 0).forGetter(data -> data.breakdownSeconds)
+            Codec.INT.optionalFieldOf("breakdown", 0).forGetter(data -> data.breakdownSeconds),
+            Codec.BOOL.optionalFieldOf("borg", false).forGetter(data -> data.borg)
     ).apply(instance, CyberwareData::new));
 
     private static final StreamCodec<RegistryFriendlyByteBuf, Map<BodySlot, List<ItemStack>>> INSTALLED_STREAM_CODEC =
@@ -310,6 +329,7 @@ public final class CyberwareData {
                 INSTALLED_STREAM_CODEC.encode(buf, data.installed);
                 buf.writeVarInt(data.storedEnergy);
                 buf.writeBoolean(data.initialized);
+                buf.writeBoolean(data.borg);
                 buf.writeVarInt(data.energyCapacity);
                 buf.writeVarInt(data.energyProduction);
                 buf.writeVarInt(data.energyDemand);
@@ -321,6 +341,7 @@ public final class CyberwareData {
             },
             buf -> {
                 CyberwareData data = new CyberwareData(INSTALLED_STREAM_CODEC.decode(buf), buf.readVarInt(), buf.readBoolean());
+                data.borg = buf.readBoolean();
                 data.energyCapacity = buf.readVarInt();
                 data.energyProduction = buf.readVarInt();
                 data.energyDemand = buf.readVarInt();

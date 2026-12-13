@@ -19,6 +19,7 @@ public final class CyberwareEvents {
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer player && player.tickCount % 20 == 0) {
             CyberwareManager.tickSecond(player);
+            com.benjaamonti.ripperdoc.borg.FullBorg.tickSecond(player);
         }
     }
 

@@ -32,6 +32,7 @@ public final class CyberwareHud {
     private static final int BAR_BACKGROUND = 0xA0101418;
     private static final int CANNON_COLOR = 0xFFE0A040;
     private static final int RAM_COLOR = 0xFF60E0A0;
+    private static final int BORG_COLOR = 0xFF60D0FF;
 
     private CyberwareHud() {}
 
@@ -73,8 +74,13 @@ public final class CyberwareHud {
         int humanityColor = level > 0 ? PSYCHOSIS_COLORS[Math.min(level, 3) - 1] : HUMANITY_COLOR;
         // A glitching mind can't read its own numbers.
         int shownHumanity = Hallucinations.glitching() ? player.getRandom().nextInt(1000) - 500 : data.humanity();
-        rows.add(Row.bar(Component.translatable("ripperdoc.hud.humanity", shownHumanity, data.maxHumanity()),
-                humanityColor, data.humanity(), data.maxHumanity(), rows.isEmpty() ? 0 : 2));
+        if (data.isBorg()) {
+            // Nothing human left to count.
+            rows.add(Row.text(Component.translatable("ripperdoc.hud.full_borg"), BORG_COLOR));
+        } else {
+            rows.add(Row.bar(Component.translatable("ripperdoc.hud.humanity", shownHumanity, data.maxHumanity()),
+                    humanityColor, data.humanity(), data.maxHumanity(), rows.isEmpty() ? 0 : 2));
+        }
 
         if (hud && (data.energyCapacity() > 0 || data.energyDemand() > 0 || data.energyProduction() > 0)) {
             boolean starving = data.energyDemand() > data.energyProduction() + data.storedEnergy();

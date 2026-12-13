@@ -5,13 +5,15 @@ import net.minecraft.world.item.Item;
 
 /**
  * How well a cyberlimb is built. Copper limbs are cheap and crude; iron ones are the standard;
- * titanium ones are stronger, faster, lightly armored and cost less humanity.
+ * titanium ones are stronger, faster, lightly armored and cost less humanity; iridium ones, made over
+ * from titanium in the iridium forge, go further on every count.
  * Arm bonuses: attack damage and mining speed. Leg bonuses: movement speed and jump strength.
  */
 public enum LimbTier {
     COPPER(30, 10, 0, 0, 0, 0, 0),
     IRON(25, 10, 0.5, 0.25, 0.05, 0.025, 0),
-    TITANIUM(20, 10, 1.0, 0.5, 0.08, 0.05, 1);
+    TITANIUM(20, 10, 1.0, 0.5, 0.08, 0.05, 1),
+    IRIDIUM(15, 10, 1.5, 0.75, 0.11, 0.075, 2);
 
     private final int humanity;
     private final int energyUse;
@@ -31,11 +33,12 @@ public enum LimbTier {
         this.armor = armor;
     }
 
-    /** The build of a cyberlimb item, read from its id: copper_..., titanium_... or plain (iron). */
+    /** The build of a cyberlimb item, read from its id: copper_..., titanium_..., iridium_... or plain (iron). */
     public static LimbTier of(Item item) {
         String path = BuiltInRegistries.ITEM.getKey(item).getPath();
         if (path.startsWith("copper_")) return COPPER;
         if (path.startsWith("titanium_")) return TITANIUM;
+        if (path.startsWith("iridium_")) return IRIDIUM;
         return IRON;
     }
 

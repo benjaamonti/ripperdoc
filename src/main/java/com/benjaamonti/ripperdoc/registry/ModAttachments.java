@@ -41,5 +41,14 @@ public final class ModAttachments {
                             com.benjaamonti.ripperdoc.pet.PetCyberware.STREAM_CODEC)
                     .build());
 
+    /** Progress towards going full borg, and shutdowns once there. Saved, kept on death and synced. */
+    public static final Supplier<AttachmentType<com.benjaamonti.ripperdoc.borg.BorgState>> BORG = ATTACHMENTS.register("borg",
+            () -> AttachmentType.builder(com.benjaamonti.ripperdoc.borg.BorgState::new)
+                    .serialize(com.benjaamonti.ripperdoc.borg.BorgState.CODEC)
+                    .copyOnDeath()
+                    .sync((holder, to) -> to.connection != null && to.connection.hasChannel(SYNC_CHANNEL),
+                            com.benjaamonti.ripperdoc.borg.BorgState.STREAM_CODEC)
+                    .build());
+
     private ModAttachments() {}
 }

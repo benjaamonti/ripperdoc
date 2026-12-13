@@ -27,6 +27,8 @@ public enum BodySlot implements StringRepresentable {
 
     /** How many implants fit in one body slot. */
     public static final int CAPACITY = 10;
+    /** The most a slot can ever be set to take, once the body is all machine. */
+    public static final int MAX_CAPACITY = 30;
 
     public static final Codec<BodySlot> CODEC = StringRepresentable.fromEnum(BodySlot::values);
     public static final StreamCodec<ByteBuf, BodySlot> STREAM_CODEC =

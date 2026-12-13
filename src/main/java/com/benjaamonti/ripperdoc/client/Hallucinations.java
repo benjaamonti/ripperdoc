@@ -65,6 +65,9 @@ public final class Hallucinations {
 
         CyberwareData data = player.getData(ModAttachments.CYBERWARE);
         int level = player.isSpectator() || player.isCreative() ? 0 : data.psychosisLevel();
+        // The psychosis trial of the borg conversion: the worst it gets, and the glitches come thick.
+        boolean trial = player.getData(ModAttachments.BORG).stage() == com.benjaamonti.ripperdoc.borg.BorgState.Stage.TRIAL;
+        if (trial) level = 3;
         if (level <= 0) {
             glitchTicks = 0;
             if (phantom != null) vanish(mc.level, false);
@@ -72,7 +75,7 @@ public final class Hallucinations {
         }
 
         RandomSource random = player.getRandom();
-        if (glitchTicks == 0 && random.nextInt(900 / level) == 0) {
+        if (glitchTicks == 0 && random.nextInt(trial ? 60 : 900 / level) == 0) {
             glitchTicks = 4 + random.nextInt(9);
             glitchSeed = random.nextLong();
         }

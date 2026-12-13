@@ -30,6 +30,7 @@ public final class ClientEvents {
         event.registerAbove(VanillaGuiLayers.HOTBAR, Ripperdoc.id("navigation_map"), NavigationHud::render);
         event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, Ripperdoc.id("sandevistan"), SandevistanClient::renderScreen);
         event.registerAboveAll(Ripperdoc.id("psychosis_glitch"), Hallucinations::render);
+        event.registerAboveAll(Ripperdoc.id("full_borg"), BorgClient::render);
     }
 
     @SubscribeEvent

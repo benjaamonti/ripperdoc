@@ -39,6 +39,7 @@ public final class CyberlimbRendering {
     public static final ResourceLocation TEXTURE = Ripperdoc.id("textures/entity/cyberlimbs.png");
     public static final ResourceLocation COPPER_TEXTURE = Ripperdoc.id("textures/entity/cyberlimbs_copper.png");
     public static final ResourceLocation TITANIUM_TEXTURE = Ripperdoc.id("textures/entity/cyberlimbs_titanium.png");
+    public static final ResourceLocation IRIDIUM_TEXTURE = Ripperdoc.id("textures/entity/cyberlimbs_iridium.png");
     public static final ModelLayerLocation WIDE = new ModelLayerLocation(Ripperdoc.id("cyberlimbs"), "main");
     public static final ModelLayerLocation SLIM = new ModelLayerLocation(Ripperdoc.id("cyberlimbs_slim"), "main");
 
@@ -70,6 +71,7 @@ public final class CyberlimbRendering {
             case COPPER -> COPPER_TEXTURE;
             case IRON -> TEXTURE;
             case TITANIUM -> TITANIUM_TEXTURE;
+            case IRIDIUM -> IRIDIUM_TEXTURE;
         };
     }
 

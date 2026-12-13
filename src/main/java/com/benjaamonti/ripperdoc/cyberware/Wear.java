@@ -30,7 +30,15 @@ public final class Wear {
     private Wear() {}
 
     public static boolean canWear(ItemStack stack) {
-        return stack.getItem() instanceof ImplantItem implant && !implant.isNatural() && implant.essential() == null;
+        return stack.getItem() instanceof ImplantItem implant && !implant.isNatural() && implant.essential() == null
+                && !isIridium(stack);
+    }
+
+    /** Iridium parts, and anything coated in iridium at the forge, never wear. */
+    public static boolean isIridium(ItemStack stack) {
+        return Boolean.TRUE.equals(stack.get(com.benjaamonti.ripperdoc.registry.ModDataComponents.IRIDIUM_COATED.get()))
+                || net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().startsWith("iridium_")
+                || net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().equals("flexible_iridium_skeleton");
     }
 
     public static int get(ItemStack stack) {

@@ -71,6 +71,9 @@ public final class ModItems {
 
     private static final ResourceLocation LINEAR_FRAME_ID = Ripperdoc.id("linear_frame");
     private static final ResourceLocation FLEXIBLE_SKELETON_ID = Ripperdoc.id("flexible_titanium_skeleton");
+    private static final ResourceLocation FLEXIBLE_IRIDIUM_SKELETON_ID = Ripperdoc.id("flexible_iridium_skeleton");
+    private static final ResourceLocation TITANIUM_SKULL_ID = Ripperdoc.id("titanium_skull");
+    private static final ResourceLocation IRIDIUM_SKULL_ID = Ripperdoc.id("iridium_skull");
     private static final ResourceLocation FINE_MANIPULATORS_ID = Ripperdoc.id("fine_manipulators");
     private static final ResourceLocation RETRACTABLE_CLAWS_ID = Ripperdoc.id("retractable_claws");
     private static final ResourceLocation REINFORCED_FIST_ID = Ripperdoc.id("reinforced_fist");
@@ -83,7 +86,7 @@ public final class ModItems {
     private static final ResourceLocation[] HAND_TOOL_IDS = {
             FINE_MANIPULATORS_ID, RETRACTABLE_CLAWS_ID, REINFORCED_FIST_ID, Ripperdoc.id("drill_fist"),
             Ripperdoc.id("ripper_claw"), Ripperdoc.id("heavy_knuckles"), Ripperdoc.id("copper_mantis_blade"),
-            Ripperdoc.id("iron_mantis_blade"), Ripperdoc.id("titanium_mantis_blade")};
+            Ripperdoc.id("iron_mantis_blade"), Ripperdoc.id("titanium_mantis_blade"), Ripperdoc.id("iridium_mantis_blade")};
 
     // ---- Materials and consumables ----
 
@@ -93,6 +96,14 @@ public final class ModItems {
     public static final DeferredItem<Item> MISSILE = ITEMS.registerSimpleItem("missile", new Item.Properties().stacksTo(16));
     /** Ammo for the arm machine gun: a small rocket with a small blast. */
     public static final DeferredItem<Item> MINI_MISSILE = ITEMS.registerSimpleItem("mini_missile", new Item.Properties());
+    /** What iridium ore smelts into. Four of it and four titanium ingots make an iridium ingot. */
+    public static final DeferredItem<Item> IRIDIUM_SCRAP = ITEMS.registerSimpleItem("iridium_scrap", new Item.Properties().fireResistant());
+    /** The metal of the last upgrade: titanium parts made over in it never wear. */
+    public static final DeferredItem<Item> IRIDIUM_INGOT = ITEMS.registerSimpleItem("iridium_ingot",
+            new Item.Properties().fireResistant().rarity(Rarity.UNCOMMON));
+    /** A cyberpsycho's neural core. Installed in a Robosurgeon, it starts the conversion to full borg. */
+    public static final DeferredItem<com.benjaamonti.ripperdoc.borg.NeuralCoreItem> NEURAL_CORE = ITEMS.register("neural_core",
+            () -> new com.benjaamonti.ripperdoc.borg.NeuralCoreItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
     /** Only the icon of the Ripperdoc creative tab: it has no recipe and is left out of the tab itself. */
     public static final DeferredItem<Item> TAB_ICON = ITEMS.registerSimpleItem("tab_icon", new Item.Properties());
 
@@ -586,11 +597,27 @@ public final class ModItems {
             .incompatibleWith(LINEAR_FRAME_ID)
             .incompatibleWith(CITRATE_ENHANCEMENT_ID));
 
+    /** The flexible skeleton made over in iridium: sturdier, and it never wears. */
+    public static final DeferredItem<ImplantItem> FLEXIBLE_IRIDIUM_SKELETON = implant("flexible_iridium_skeleton", BodySlot.BONE, b -> b
+            .humanity(10)
+            .attribute(Attributes.MAX_HEALTH, 4.0, Operation.ADD_VALUE)
+            .incompatibleWith(LINEAR_FRAME_ID)
+            .incompatibleWith(CITRATE_ENHANCEMENT_ID)
+            .incompatibleWith(FLEXIBLE_SKELETON_ID));
+
     /** A titanium skull: crashing into walls with an elytra does nothing, falling blocks hurt half as much. */
     public static final DeferredItem<ImplantItem> TITANIUM_SKULL = implant("titanium_skull", BodySlot.BONE, b -> b
             .humanity(10)
             .attribute(Attributes.ARMOR, 2.0, Operation.ADD_VALUE)
-            .requiresAnyOf(LINEAR_FRAME_ID, FLEXIBLE_SKELETON_ID));
+            .requiresAnyOf(LINEAR_FRAME_ID, FLEXIBLE_SKELETON_ID, FLEXIBLE_IRIDIUM_SKELETON_ID));
+
+    /** The titanium skull made over in iridium: harder still, and it never wears. */
+    public static final DeferredItem<ImplantItem> IRIDIUM_SKULL = implant("iridium_skull", BodySlot.BONE, b -> b
+            .humanity(8)
+            .attribute(Attributes.ARMOR, 3.0, Operation.ADD_VALUE)
+            .attribute(Attributes.ARMOR_TOUGHNESS, 1.0, Operation.ADD_VALUE)
+            .requiresAnyOf(LINEAR_FRAME_ID, FLEXIBLE_SKELETON_ID, FLEXIBLE_IRIDIUM_SKELETON_ID)
+            .incompatibleWith(TITANIUM_SKULL_ID));
 
     // ---- Arms and hands ----
 
@@ -600,6 +627,8 @@ public final class ModItems {
     public static final DeferredItem<ImplantItem> COPPER_CYBERARM_RIGHT = cyberlimb("copper_cyberarm_right", BodySlot.ARM, Essential.RIGHT_ARM, LimbTier.COPPER);
     public static final DeferredItem<ImplantItem> TITANIUM_CYBERARM_LEFT = cyberlimb("titanium_cyberarm_left", BodySlot.ARM, Essential.LEFT_ARM, LimbTier.TITANIUM);
     public static final DeferredItem<ImplantItem> TITANIUM_CYBERARM_RIGHT = cyberlimb("titanium_cyberarm_right", BodySlot.ARM, Essential.RIGHT_ARM, LimbTier.TITANIUM);
+    public static final DeferredItem<ImplantItem> IRIDIUM_CYBERARM_LEFT = cyberlimb("iridium_cyberarm_left", BodySlot.ARM, Essential.LEFT_ARM, LimbTier.IRIDIUM);
+    public static final DeferredItem<ImplantItem> IRIDIUM_CYBERARM_RIGHT = cyberlimb("iridium_cyberarm_right", BodySlot.ARM, Essential.RIGHT_ARM, LimbTier.IRIDIUM);
 
     public static final DeferredItem<ImplantItem> QUICKDRAW_FLYWHEELS = implant("quickdraw_flywheels", BodySlot.ARM, b -> b
             .humanity(3)
@@ -684,6 +713,7 @@ public final class ModItems {
     public static final DeferredItem<ImplantItem> COPPER_MANTIS_BLADE = mantisBlade("copper_mantis_blade", 7);
     public static final DeferredItem<ImplantItem> IRON_MANTIS_BLADE = mantisBlade("iron_mantis_blade", 6);
     public static final DeferredItem<ImplantItem> TITANIUM_MANTIS_BLADE = mantisBlade("titanium_mantis_blade", 5);
+    public static final DeferredItem<ImplantItem> IRIDIUM_MANTIS_BLADE = mantisBlade("iridium_mantis_blade", 4);
 
     // ---- Legs and feet ----
 
@@ -693,6 +723,8 @@ public final class ModItems {
     public static final DeferredItem<ImplantItem> COPPER_CYBERLEG_RIGHT = cyberlimb("copper_cyberleg_right", BodySlot.LEG, Essential.RIGHT_LEG, LimbTier.COPPER);
     public static final DeferredItem<ImplantItem> TITANIUM_CYBERLEG_LEFT = cyberlimb("titanium_cyberleg_left", BodySlot.LEG, Essential.LEFT_LEG, LimbTier.TITANIUM);
     public static final DeferredItem<ImplantItem> TITANIUM_CYBERLEG_RIGHT = cyberlimb("titanium_cyberleg_right", BodySlot.LEG, Essential.RIGHT_LEG, LimbTier.TITANIUM);
+    public static final DeferredItem<ImplantItem> IRIDIUM_CYBERLEG_LEFT = cyberlimb("iridium_cyberleg_left", BodySlot.LEG, Essential.LEFT_LEG, LimbTier.IRIDIUM);
+    public static final DeferredItem<ImplantItem> IRIDIUM_CYBERLEG_RIGHT = cyberlimb("iridium_cyberleg_right", BodySlot.LEG, Essential.RIGHT_LEG, LimbTier.IRIDIUM);
 
     public static final DeferredItem<ImplantItem> LINEAR_ACTUATORS = implant("linear_actuators", BodySlot.LEG, b -> b
             .humanity(3)
@@ -752,7 +784,7 @@ public final class ModItems {
 
     /**
      * A cyberarm or cyberleg. Copper ones are cheap and crude, iron ones the standard, titanium ones
-     * stronger, faster and kinder to the body.
+     * stronger, faster and kinder to the body, and iridium ones the best there is.
      */
     private static DeferredItem<ImplantItem> cyberlimb(String name, BodySlot slot, Essential side, LimbTier tier) {
         return implant(name, slot, b -> {
@@ -781,7 +813,8 @@ public final class ModItems {
         return new ResourceLocation[] {
                 Ripperdoc.id(limb + "_left"), Ripperdoc.id(limb + "_right"),
                 Ripperdoc.id("copper_" + limb + "_left"), Ripperdoc.id("copper_" + limb + "_right"),
-                Ripperdoc.id("titanium_" + limb + "_left"), Ripperdoc.id("titanium_" + limb + "_right")};
+                Ripperdoc.id("titanium_" + limb + "_left"), Ripperdoc.id("titanium_" + limb + "_right"),
+                Ripperdoc.id("iridium_" + limb + "_left"), Ripperdoc.id("iridium_" + limb + "_right")};
     }
 
     private static Item.Properties implantProperties() {

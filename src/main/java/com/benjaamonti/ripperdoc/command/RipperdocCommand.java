@@ -60,7 +60,7 @@ public final class RipperdocCommand {
                         .then(Commands.argument("target", EntityArgument.player())
                                 .then(Commands.argument("slot", StringArgumentType.word())
                                         .suggests(SLOTS)
-                                        .then(Commands.argument("number", IntegerArgumentType.integer(1, BodySlot.CAPACITY))
+                                        .then(Commands.argument("number", IntegerArgumentType.integer(1, BodySlot.MAX_CAPACITY))
                                                 .executes(c -> remove(c.getSource(), EntityArgument.getPlayer(c, "target"),
                                                         slot(StringArgumentType.getString(c, "slot")),
                                                         IntegerArgumentType.getInteger(c, "number") - 1))))))
@@ -68,7 +68,7 @@ public final class RipperdocCommand {
                 .then(Commands.literal("toggle")
                         .then(Commands.argument("slot", StringArgumentType.word())
                                 .suggests(SLOTS)
-                                .then(Commands.argument("number", IntegerArgumentType.integer(1, BodySlot.CAPACITY))
+                                .then(Commands.argument("number", IntegerArgumentType.integer(1, BodySlot.MAX_CAPACITY))
                                         .executes(c -> toggle(c.getSource(), c.getSource().getPlayerOrException(),
                                                 slot(StringArgumentType.getString(c, "slot")),
                                                 IntegerArgumentType.getInteger(c, "number") - 1)))))
@@ -98,7 +98,32 @@ public final class RipperdocCommand {
                         .then(Commands.argument("targets", EntityArgument.players())
                                 .then(Commands.argument("amount", IntegerArgumentType.integer(0))
                                         .executes(c -> setEnergy(c.getSource(), EntityArgument.getPlayers(c, "targets"),
-                                                IntegerArgumentType.getInteger(c, "amount")))))));
+                                                IntegerArgumentType.getInteger(c, "amount"))))))
+                .then(Commands.literal("borg")
+                        .requires(s -> s.hasPermission(2))
+                        .then(Commands.argument("targets", EntityArgument.players())
+                                .then(Commands.literal("on")
+                                        .executes(c -> borg(c.getSource(), EntityArgument.getPlayers(c, "targets"), "on")))
+                                .then(Commands.literal("off")
+                                        .executes(c -> borg(c.getSource(), EntityArgument.getPlayers(c, "targets"), "off")))
+                                .then(Commands.literal("trial")
+                                        .executes(c -> borg(c.getSource(), EntityArgument.getPlayers(c, "targets"), "trial"))))));
+    }
+
+    /** Makes players full borgs, turns them back, or starts the psychosis trial. For testing and admins. */
+    private static int borg(CommandSourceStack source, Collection<ServerPlayer> targets, String mode) {
+        for (ServerPlayer player : targets) {
+            switch (mode) {
+                case "on" -> com.benjaamonti.ripperdoc.borg.Trial.complete(player);
+                case "off" -> {
+                    CyberwareManager.ensureInitialized(player).setBorg(false);
+                    CyberwareManager.refresh(player);
+                }
+                default -> com.benjaamonti.ripperdoc.borg.Trial.start(player);
+            }
+        }
+        source.sendSuccess(() -> Component.translatable("ripperdoc.command.borg_" + mode, targets.size()), true);
+        return targets.size();
     }
 
     private static BodySlot slot(String name) throws CommandSyntaxException {

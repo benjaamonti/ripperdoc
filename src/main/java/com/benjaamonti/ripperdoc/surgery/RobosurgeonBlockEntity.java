@@ -1,5 +1,7 @@
 package com.benjaamonti.ripperdoc.surgery;
 
+import com.benjaamonti.ripperdoc.borg.FinalSurgery;
+import com.benjaamonti.ripperdoc.borg.FullBorg;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareData;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareManager;
 import com.benjaamonti.ripperdoc.registry.ModBlockEntities;
@@ -73,6 +75,8 @@ public class RobosurgeonBlockEntity extends BlockEntity {
     @Nullable
     private SurgeryChamberBlock.Machine chamber;
     private int cooldown;
+    /** True while the operation under way is the final surgery, driven by a neural core. */
+    private boolean finalSurgery;
 
     public RobosurgeonBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.ROBOSURGEON.get(), pos, state);
@@ -245,6 +249,10 @@ public class RobosurgeonBlockEntity extends BlockEntity {
             }
             return;
         }
+        if (FinalSurgery.hasCore(stagedStacks())) {
+            startFinalSurgery(serverLevel, machine, player);
+            return;
+        }
         SurgeryPlan.Outcome outcome = preview(player);
         if (outcome.fatal()) {
             player.displayClientMessage(Component.translatable("ripperdoc.surgery.would_kill"), true);
@@ -277,6 +285,87 @@ public class RobosurgeonBlockEntity extends BlockEntity {
         return chamber != null && player.isSleeping() && player.getSleepingPos().filter(chamber.bed()::equals).isPresent();
     }
 
+    /** The neural core is staged: everything else waits until the conversion is done. */
+    private void startFinalSurgery(ServerLevel serverLevel, SurgeryChamberBlock.Machine machine, ServerPlayer player) {
+        if (!FinalSurgery.isCorePlan(stagedStacks(), !marks.isEmpty())) {
+            player.displayClientMessage(Component.translatable("ripperdoc.borg.core_alone"), false);
+            return;
+        }
+        Component refusal = FinalSurgery.refusal(player);
+        if (refusal != null) {
+            player.displayClientMessage(refusal.copy().withStyle(net.minecraft.ChatFormatting.RED), false);
+            return;
+        }
+        BlockPos bed = machine.bed();
+        if (!serverLevel.getEntitiesOfClass(LivingEntity.class, machine.box(),
+                e -> e != player && e.getSleepingPos().filter(bed::equals).isPresent()).isEmpty()) {
+            player.displayClientMessage(Component.translatable("ripperdoc.surgery.table_taken"), true);
+            return;
+        }
+        // The core is spent the moment the work starts: it doesn't come back if the patient doesn't.
+        for (int i = 0; i < staged.getSlots(); i++) staged.setStackInSlot(i, ItemStack.EMPTY);
+        subject = null;
+        planner = null;
+        setChanged();
+
+        player.startSleeping(bed);
+        patient = player;
+        chamber = machine;
+        progress = 0;
+        finalSurgery = true;
+        FinalSurgery.begin(player, bed);
+        serverLevel.playSound(null, worldPosition, ModSounds.SURGERY_START.get(), SoundSource.BLOCKS, 1.0f, 0.7f);
+    }
+
+    /** One tick of the final surgery: hold the patient, and every second take the power it costs. */
+    private void tickFinalSurgery() {
+        if (patient == null || chamber == null || patient.hasDisconnected() || patient.isRemoved() && !patient.isDeadOrDying()) {
+            // Logged out: the surgery is undone when they're back.
+            finish(false);
+            return;
+        }
+        if (!patient.isAlive()) {
+            finish(false);
+            return;
+        }
+        BlockPos bed = chamber.bed();
+        boolean morning = FullBorg.wokenByMorning(patient);
+        if (patient.level() == level && !lyingOnTable(patient) && morning && chamber.table().intersects(patient.getBoundingBox())) {
+            // The night ended for everyone, but the patient is strapped down: back onto the table.
+            patient.startSleeping(bed);
+        }
+        if (patient.level() != level || !lyingOnTable(patient)) {
+            // Got off the table: nothing was done yet, so the core comes back.
+            FinalSurgery.abort(patient);
+            finish(false);
+            return;
+        }
+        Vec3 center = Vec3.atBottomCenterOf(bed);
+        if (progress % 15 == 0) {
+            level.playSound(null, bed, ModSounds.SURGERY_CUT.get(), SoundSource.BLOCKS, 0.7f,
+                    0.6f + level.random.nextFloat() * 0.3f);
+        }
+        if (level instanceof ServerLevel serverLevel && progress % 5 == 0) {
+            serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
+                    center.x, center.y + 0.8, center.z, 6, 0.3, 0.4, 0.6, 0.05);
+        }
+        if (++progress % 20 != 0) return;
+        switch (FinalSurgery.second(patient)) {
+            case DONE -> {
+                ServerPlayer survivor = patient;
+                finish(true);
+                FinalSurgery.succeed(survivor);
+            }
+            case OUT_OF_POWER -> {
+                ServerPlayer lost = patient;
+                finish(false);
+                FinalSurgery.fail(lost);
+            }
+            case GOING -> {
+            }
+        }
+    }
+
     /** Tells the patient who planned what for their body. */
     private Component consentRequest(ServerPlayer patient) {
         Player doctor = level.getPlayerByUUID(planner);
@@ -306,6 +395,10 @@ public class RobosurgeonBlockEntity extends BlockEntity {
     private void tick() {
         if (cooldown > 0) cooldown--;
         if (progress < 0) return;
+        if (finalSurgery) {
+            tickFinalSurgery();
+            return;
+        }
 
         // Getting up from the table (or being knocked off it) calls the operation off.
         if (patient == null || chamber == null || !patient.isAlive() || patient.isRemoved() || patient.level() != level
@@ -380,9 +473,10 @@ public class RobosurgeonBlockEntity extends BlockEntity {
             level.playSound(null, worldPosition, (success ? ModSounds.SURGERY_DONE : ModSounds.SURGERY_ABORTED).get(),
                     SoundSource.BLOCKS, 1.0f, 1.0f);
         }
-        if (success && patient != null) {
+        if (success && patient != null && !finalSurgery) {
             patient.displayClientMessage(Component.translatable("ripperdoc.surgery.done"), true);
         }
+        finalSurgery = false;
         progress = -1;
         patient = null;
         chamber = null;
@@ -410,6 +504,11 @@ public class RobosurgeonBlockEntity extends BlockEntity {
 
     public void dropContents() {
         if (level == null) return;
+        if (finalSurgery && patient != null && patient.isAlive()) {
+            // Torn out mid-conversion: nothing was done yet, so the core goes back to the patient.
+            FinalSurgery.abort(patient);
+            finish(false);
+        }
         for (int i = 0; i < staged.getSlots(); i++) {
             Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), staged.getStackInSlot(i));
             staged.setStackInSlot(i, ItemStack.EMPTY);

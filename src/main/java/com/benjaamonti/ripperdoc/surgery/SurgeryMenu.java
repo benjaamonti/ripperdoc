@@ -84,7 +84,7 @@ public class SurgeryMenu extends AbstractContainerMenu {
     }
 
     public static boolean isImplant(ItemStack stack) {
-        return stack.getItem() instanceof ImplantItem;
+        return stack.getItem() instanceof ImplantItem || stack.getItem() instanceof com.benjaamonti.ripperdoc.borg.NeuralCoreItem;
     }
 
     public BlockPos pos() {
