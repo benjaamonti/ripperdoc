@@ -1,0 +1,24 @@
+{
+  "values": [
+    "#c:ores/iron",
+    "#c:ores/gold",
+    "#c:ores/copper",
+    "#c:ores/netherite_scrap",
+    {"id": "#c:ores/titanium", "required": false},
+    {"id": "#c:ores/zinc", "required": false},
+    {"id": "#c:ores/tin", "required": false},
+    {"id": "#c:ores/lead", "required": false},
+    {"id": "#c:ores/silver", "required": false},
+    {"id": "#c:ores/nickel", "required": false},
+    {"id": "#c:ores/aluminum", "required": false},
+    "#c:storage_blocks/iron",
+    "#c:storage_blocks/gold",
+    "#c:storage_blocks/copper",
+    "#c:storage_blocks/netherite",
+    "#c:storage_blocks/raw_iron",
+    "#c:storage_blocks/raw_gold",
+    "#c:storage_blocks/raw_copper",
+    {"id": "#c:storage_blocks/titanium", "required": false},
+    {"id": "#c:storage_blocks/raw_titanium", "required": false}
+  ]
+}

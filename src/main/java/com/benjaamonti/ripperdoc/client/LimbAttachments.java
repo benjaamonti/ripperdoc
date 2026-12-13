@@ -34,29 +34,32 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 /**
- * Draws the arm weapons on the cyberarm of the main hand: drill fist, ripper claw, mantis blade and the
- * prongs of the arc cannon. The models, their textures and their placement on the arm are taken from
- * Cybernetics by Perigrine33 (MIT), models by Artistic VoidK.
+ * Draws implants that show on the cyberlimbs: on the main arm the drill fist, ripper claw, mantis blade,
+ * the prongs of the arc cannon and the heavy knuckles; under the cyberlegs the ocelot paws. The models,
+ * their textures and their placement are taken from Cybernetics by Perigrine33 (MIT), models by Artistic VoidK.
  */
 @EventBusSubscriber(modid = Ripperdoc.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
-public final class ArmAttachments {
-    private ArmAttachments() {}
+public final class LimbAttachments {
+    private LimbAttachments() {}
 
     public static final ModelLayerLocation DRILL = new ModelLayerLocation(Ripperdoc.id("drill_fist"), "main");
     public static final ModelLayerLocation CLAW = new ModelLayerLocation(Ripperdoc.id("ripper_claw"), "main");
     public static final ModelLayerLocation BLADE = new ModelLayerLocation(Ripperdoc.id("mantis_blade"), "main");
     public static final ModelLayerLocation PRONGS = new ModelLayerLocation(Ripperdoc.id("arc_cannon_prongs"), "main");
+    public static final ModelLayerLocation PAWS = new ModelLayerLocation(Ripperdoc.id("ocelot_paws"), "main");
 
     private static final ResourceLocation DRILL_TEXTURE = texture("drill_fist");
     private static final ResourceLocation CLAW_TEXTURE = texture("ripper_claw");
     private static final ResourceLocation PRONGS_TEXTURE = texture("arc_cannon_prongs");
     private static final ResourceLocation BLADE_CLOSED = texture("mantis_blade_closed");
+    private static final ResourceLocation PAWS_TEXTURE = texture("ocelot_paws");
 
     private static ModelPart drill;
     private static ModelPart claw;
     private static ModelPart bladeHandle;
     private static ModelPart blade;
     private static ModelPart prongs;
+    private static ModelPart paws;
 
     private static ResourceLocation texture(String name) {
         return Ripperdoc.id("textures/entity/attachments/" + name + ".png");
@@ -73,10 +76,11 @@ public final class ArmAttachments {
 
     @SubscribeEvent
     public static void layerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
-        event.registerLayerDefinition(DRILL, ArmAttachments::drillLayer);
-        event.registerLayerDefinition(CLAW, ArmAttachments::clawLayer);
-        event.registerLayerDefinition(BLADE, ArmAttachments::bladeLayer);
-        event.registerLayerDefinition(PRONGS, ArmAttachments::prongsLayer);
+        event.registerLayerDefinition(DRILL, LimbAttachments::drillLayer);
+        event.registerLayerDefinition(CLAW, LimbAttachments::clawLayer);
+        event.registerLayerDefinition(BLADE, LimbAttachments::bladeLayer);
+        event.registerLayerDefinition(PRONGS, LimbAttachments::prongsLayer);
+        event.registerLayerDefinition(PAWS, LimbAttachments::pawsLayer);
     }
 
     @SubscribeEvent
@@ -87,6 +91,7 @@ public final class ArmAttachments {
         bladeHandle = bladeRoot.getChild("handle");
         blade = bladeRoot.getChild("blade");
         prongs = event.getEntityModels().bakeLayer(PRONGS).getChild("bb_main");
+        paws = event.getEntityModels().bakeLayer(PAWS).getChild("pad");
         for (PlayerSkin.Model skin : event.getSkins()) {
             if (event.getSkin(skin) instanceof PlayerRenderer renderer) renderer.addLayer(new Layer(renderer));
         }
@@ -136,6 +141,17 @@ public final class ArmAttachments {
         MeshDefinition mesh = new MeshDefinition();
         mesh.getRoot().addOrReplaceChild("bb_main", CubeListBuilder.create().texOffs(1, 3).addBox(-6.0F, -13.0F, -2.5F, 0.0F, 3.0F, 5.0F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
+        return LayerDefinition.create(mesh, 16, 16);
+    }
+
+    private static LayerDefinition pawsLayer() {
+        MeshDefinition mesh = new MeshDefinition();
+        mesh.getRoot().addOrReplaceChild("pad", CubeListBuilder.create()
+                        .texOffs(0, 3).addBox(-1.8F, -0.5F, -1.75F, 1.0F, 1.0F, 1.0F)
+                        .texOffs(4, 3).addBox(-0.5F, -0.5F, -2.25F, 1.0F, 1.0F, 1.0F)
+                        .texOffs(0, 5).addBox(0.8F, -0.5F, -1.75F, 1.0F, 1.0F, 1.0F)
+                        .texOffs(0, 0).addBox(-1.0F, -0.5F, -1.0F, 2.0F, 1.0F, 2.0F),
+                PartPose.offset(0.0F, -0.425F, 0.5F));
         return LayerDefinition.create(mesh, 16, 16);
     }
 
@@ -217,6 +233,14 @@ public final class ArmAttachments {
         sleeve.visible = visible;
     }
 
+    /** The ocelot paw pad under the sole of a cyberleg. */
+    private static void paw(ModelPart leg, PoseStack pose, MultiBufferSource buffer, int light) {
+        draw(pose, buffer, PAWS_TEXTURE, light, p -> {
+            leg.translateAndRotate(p);
+            p.translate(0.0F, 0.77F, 0.0F);
+        }, paws);
+    }
+
     /** Draws the attachments on the player's model, following the arm's pose. */
     public static final class Layer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
         public Layer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent) {
@@ -227,6 +251,11 @@ public final class ArmAttachments {
         public void render(PoseStack pose, MultiBufferSource buffer, int light, AbstractClientPlayer player,
                            float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
             if (player.isInvisible()) return;
+            if (Implants.isActive(player, ModItems.OCELOT_PAWS)) {
+                var limbs = CyberlimbRendering.Limbs.of(player);
+                if (limbs.leftLeg() != null) paw(getParentModel().leftLeg, pose, buffer, light);
+                if (limbs.rightLeg() != null) paw(getParentModel().rightLeg, pose, buffer, light);
+            }
             HumanoidArm arm = player.getMainArm();
             if (!Implants.mainArmIsCyber(player)) return;
             boolean firstPersonSelf = player == Minecraft.getInstance().getCameraEntity()
@@ -237,7 +266,7 @@ public final class ArmAttachments {
             knuckles(player, arm, left ? getParentModel().leftSleeve : getParentModel().rightSleeve, pose, buffer, light);
             pose.pushPose();
             part.translateAndRotate(pose);
-            ArmAttachments.render(player, arm, pose, buffer, light, false);
+            LimbAttachments.render(player, arm, pose, buffer, light, false);
             pose.popPose();
         }
     }

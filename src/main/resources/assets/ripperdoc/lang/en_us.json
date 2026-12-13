@@ -456,5 +456,10 @@
   "item.ripperdoc.titanium_mantis_blade.desc": "A fast blade from the forearm while the hand is empty. Hits harder on wounded targets.",
   "ripperdoc.arc_cannon.charging": "The arc cannon is still charging",
   "ripperdoc.arc_cannon.no_energy": "Not enough energy to fire the arc cannon",
-  "ripperdoc.arc_cannon.no_target": "No target for the arc cannon"
+  "ripperdoc.arc_cannon.no_target": "No target for the arc cannon",
+  "item.ripperdoc.metal_detector": "Metal Detector",
+  "item.ripperdoc.metal_detector.desc": "Beeps when you walk over metal ore or metal blocks up to 15 blocks down. The nearer, the louder.",
+  "item.ripperdoc.ocelot_paws": "Ocelot Paws",
+  "item.ripperdoc.ocelot_paws.desc": "With two cyberlegs, your steps and landings make no sound and set off no sculk or wardens.",
+  "subtitles.ripperdoc.metal_detector_beeps": "Metal detector beeps"
 }
