@@ -36,7 +36,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * Server-side rules for installing cyberware and keeping the body running.
@@ -96,10 +95,6 @@ public final class CyberwareManager {
     }
 
     // ---- Installing and removing ----
-
-    public static InstallResult canInstall(Player player, ItemStack stack) {
-        return canInstall(ensureInitialized(player), stack, false);
-    }
 
     /**
      * @param replaceEssential if true, an essential part already filling the same role doesn't block the install
@@ -201,6 +196,19 @@ public final class CyberwareManager {
         }
         refresh(player);
         return removed;
+    }
+
+    /**
+     * Puts a body planned by {@link com.benjaamonti.ripperdoc.surgery.SurgeryPlan} in place and hands
+     * the player whatever came out of it. Used by the robosurgeon and by ripperdocs.
+     */
+    public static void applySurgery(ServerPlayer player, CyberwareData body, List<ItemStack> givenBack) {
+        ensureInitialized(player).setInstalledFrom(body);
+        refresh(player);
+        for (ItemStack stack : givenBack) {
+            ItemStack copy = stack.copy();
+            if (!copy.isEmpty() && !player.getInventory().add(copy)) player.drop(copy, false);
+        }
     }
 
     // ---- Updating ----
@@ -329,18 +337,34 @@ public final class CyberwareManager {
         return data.updateStatus(energy.capacity(), energy.production(), energy.demand(), humanity, maxHumanity, level);
     }
 
+    /** Humanity left with these implants. Both the body and the surgery preview count it here. */
+    public static int humanity(CyberwareData body, int maxHumanity) {
+        return Humanity.compute(maxHumanity, statsOf(body.entries(),
+                (implant, stack, copy) -> new ImplantStats(implant.humanityCost(stack, copy), 0, 0, 0)));
+    }
+
     private static List<ImplantStats> statsOf(Player player, List<CyberwareData.Entry> entries) {
-        List<ImplantStats> stats = new ArrayList<>(entries.size());
+        return statsOf(entries, (implant, stack, copy) -> implant.currentStats(player, stack, copy));
+    }
+
+    @FunctionalInterface
+    private interface CopyStats {
+        /** @param copy how many copies of this implant come before it, which can change what it costs */
+        ImplantStats of(ImplantItem implant, ItemStack stack, int copy);
+    }
+
+    private static List<ImplantStats> statsOf(List<CyberwareData.Entry> entries, CopyStats stats) {
+        List<ImplantStats> result = new ArrayList<>(entries.size());
         Map<Item, Integer> copies = new HashMap<>();
         for (CyberwareData.Entry entry : entries) {
             if (entry.stack().getItem() instanceof ImplantItem implant) {
                 int copy = copies.merge(implant, 1, Integer::sum) - 1;
-                stats.add(implant.currentStats(player, entry.stack(), copy));
+                result.add(stats.of(implant, entry.stack(), copy));
             } else {
-                stats.add(ImplantStats.NONE);
+                result.add(ImplantStats.NONE);
             }
         }
-        return stats;
+        return result;
     }
 
     // ---- Attributes ----
@@ -484,11 +508,6 @@ public final class CyberwareManager {
     public static boolean isProtected(Player player) {
         // Checks the abilities rather than the game mode, so test players in survival rules are affected too.
         return player.getAbilities().invulnerable || player.isSpectator();
-    }
-
-    /** Number of powered copies of an implant the entity has. Works on both sides. */
-    public static int active(@Nullable Player player, Item item) {
-        return player == null ? 0 : data(player).countActive(item);
     }
 
     public static boolean isDisabled(ImplantItem implant) {

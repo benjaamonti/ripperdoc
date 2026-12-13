@@ -11,9 +11,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
@@ -123,21 +121,8 @@ public final class SurgeryPlan {
             if (body.findEssential(essential) == null) missing.add(essential);
         }
 
-        return new Outcome(body, returned, consumed, failures, missing, stranded, humanity(body, maxHumanity), unpowered(body),
+        return new Outcome(body, returned, consumed, failures, missing, stranded, CyberwareManager.humanity(body, maxHumanity), unpowered(body),
                 changes);
-    }
-
-    /** Humanity left with these implants, counting stacked copies like the body does. */
-    public static int humanity(CyberwareData body, int maxHumanity) {
-        int humanity = maxHumanity;
-        Map<Item, Integer> copies = new HashMap<>();
-        for (CyberwareData.Entry entry : body.entries()) {
-            if (entry.stack().getItem() instanceof ImplantItem implant) {
-                int copy = copies.merge(implant, 1, Integer::sum) - 1;
-                humanity -= implant.humanityCost(entry.stack(), copy);
-            }
-        }
-        return humanity;
     }
 
     /** True if something needs power but nothing can make it, like the original's warning. */

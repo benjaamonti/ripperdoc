@@ -19,10 +19,6 @@ public class RadioBlockEntity extends BlockEntity {
         return (RadioBlock) getBlockState().getBlock();
     }
 
-    public boolean isOn() {
-        return on;
-    }
-
     public void serverTick() {
         if (!(level instanceof ServerLevel server) || server.getGameTime() % 20 != 0) return;
         boolean working = block().isWorking(server, worldPosition);

@@ -318,10 +318,6 @@ public class RobosurgeonBlockEntity extends BlockEntity {
             return false;
         }
 
-        CyberwareData data = CyberwareManager.ensureInitialized(player);
-        data.setInstalledFrom(outcome.body());
-        CyberwareManager.refresh(player);
-
         // What came out of the body goes to its owner.
         List<ItemStack> back = new ArrayList<>(outcome.returned());
         boolean ownBody = isPlanner(player);
@@ -338,9 +334,7 @@ public class RobosurgeonBlockEntity extends BlockEntity {
                 leftovers |= !left.isEmpty();
             }
         }
-        for (ItemStack stack : back) {
-            if (!stack.isEmpty() && !player.getInventory().add(stack)) player.drop(stack, false);
-        }
+        CyberwareManager.applySurgery(player, outcome.body(), back);
 
         marks.clear();
         subject = null;

@@ -6,6 +6,7 @@ import com.benjaamonti.ripperdoc.cyberware.CyberwareManager;
 import com.benjaamonti.ripperdoc.cyberware.ImplantItem;
 import com.benjaamonti.ripperdoc.entity.Cyberpsycho;
 import com.benjaamonti.ripperdoc.fabrication.Components;
+import com.benjaamonti.ripperdoc.implant.Implants;
 import com.benjaamonti.ripperdoc.npc.RipperdocNpc;
 import com.benjaamonti.ripperdoc.registry.ModEntities;
 import com.benjaamonti.ripperdoc.registry.ModItems;
@@ -102,7 +103,7 @@ public final class CyberpsychoGameTests {
                     InstallResult.SUCCESS, "generator install");
             helper.assertValueEqual(CyberwareManager.install(player, new ItemStack(ModItems.PSYCHO_DRIVE.get())),
                     InstallResult.SUCCESS, "psycho drive install");
-            helper.assertValueEqual(CyberwareManager.active(player, ModItems.PSYCHO_DRIVE.get()), 1, "the drive is powered");
+            helper.assertValueEqual(Implants.active(player, ModItems.PSYCHO_DRIVE), 1, "the drive is powered");
             player.setHealth(10);
 
             Pig pig = helper.spawn(EntityType.PIG, new BlockPos(1, 2, 1));

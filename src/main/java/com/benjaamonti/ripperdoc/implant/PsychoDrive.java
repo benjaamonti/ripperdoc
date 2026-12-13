@@ -1,7 +1,6 @@
 package com.benjaamonti.ripperdoc.implant;
 
 import com.benjaamonti.ripperdoc.Ripperdoc;
-import com.benjaamonti.ripperdoc.cyberware.CyberwareManager;
 import com.benjaamonti.ripperdoc.registry.ModItems;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -29,7 +28,7 @@ public final class PsychoDrive {
         if (!(event.getSource().getEntity() instanceof ServerPlayer player)) return;
         LivingEntity victim = event.getEntity();
         if (victim == player || !player.isAlive()) return;
-        if (CyberwareManager.active(player, ModItems.PSYCHO_DRIVE.get()) == 0) return;
+        if (!Implants.isActive(player, ModItems.PSYCHO_DRIVE)) return;
         rush(player);
     }
 

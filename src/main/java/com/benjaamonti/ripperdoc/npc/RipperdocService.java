@@ -158,14 +158,8 @@ public final class RipperdocService {
                     player.inventoryMenu.getCraftSlots());
         }
         Component name = held.getHoverName();
-        CyberwareData data = CyberwareManager.ensureInitialized(player);
-        data.setInstalledFrom(estimate.outcome().body());
-        CyberwareManager.refresh(player);
         held.shrink(1);
-        for (ItemStack back : estimate.returned()) {
-            ItemStack copy = back.copy();
-            if (!copy.isEmpty() && !player.getInventory().add(copy)) player.drop(copy, false);
-        }
+        CyberwareManager.applySurgery(player, estimate.outcome().body(), estimate.returned());
         npc.recordSale();
         player.containerMenu.broadcastChanges();
         player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 100));

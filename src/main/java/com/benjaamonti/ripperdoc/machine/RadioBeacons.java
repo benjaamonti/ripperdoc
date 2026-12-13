@@ -2,8 +2,8 @@ package com.benjaamonti.ripperdoc.machine;
 
 import com.benjaamonti.ripperdoc.Ripperdoc;
 import com.benjaamonti.ripperdoc.RipperdocConfig;
-import com.benjaamonti.ripperdoc.cyberware.CyberwareManager;
 import com.benjaamonti.ripperdoc.entity.CyberZombie;
+import com.benjaamonti.ripperdoc.implant.Implants;
 import com.benjaamonti.ripperdoc.registry.ModEntities;
 import com.benjaamonti.ripperdoc.registry.ModItems;
 import java.util.HashMap;
@@ -68,7 +68,7 @@ public final class RadioBeacons {
         if (best == null) {
             for (Player player : level.players()) {
                 if (inRange(player.getX(), player.getZ(), x, z, Tier.BROADCASTER.range)
-                        && CyberwareManager.active(player, ModItems.CRANIAL_BROADCASTER.get()) > 0) {
+                        && Implants.isActive(player, ModItems.CRANIAL_BROADCASTER)) {
                     return Tier.BROADCASTER;
                 }
             }
