@@ -268,6 +268,88 @@ sourceSets.main {
     }
 }
 
+// Minecraft 26.3 reads some resources in a newer format. Rather than keep a second copy of them,
+// the 26.3 build writes the new files from the ones in src/main/resources, and they take the place
+// of the old ones in the jar:
+//  - an items/<id>.json for every item model (the trench coat keeps its dye tint),
+//  - spawn eggs, which have no shared egg template any more, use the egg of the mob each one is built on,
+//  - assets/<mod>/equipment/<material>.json and its texture for the clothes,
+//  - crafting and cooking recipes with ingredients written as plain ids and #tags.
+if (mc >= "26.3") {
+    val mod = modId
+    val sourceRoot = rootProject.file("src/main/resources")
+    val modItems = rootProject.file("src/main/java/com/benjaamonti/ripperdoc/registry/ModItems.java")
+    val convertedRoot = layout.buildDirectory.dir("generated/resources26_3")
+    val convertResources by tasks.registering {
+        inputs.dir(sourceRoot)
+        inputs.file(modItems)
+        outputs.dir(convertedRoot)
+        doLast {
+            val out = convertedRoot.get().asFile
+            out.deleteRecursively()
+            val json = groovy.json.JsonSlurper()
+            fun write(path: String, value: Any?) {
+                val file = File(out, path)
+                file.parentFile.mkdirs()
+                file.writeText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(value)) + "\n")
+            }
+            val assets = File(sourceRoot, "assets/$mod")
+            val coatColor = Regex("""TRENCH_COAT_COLOR = 0x([0-9A-Fa-f]{6})""").find(modItems.readText())
+                ?.groupValues?.get(1)?.toLong(16) ?: error("TRENCH_COAT_COLOR not found in ModItems.java")
+            val coatArgb = (0xFF000000L or coatColor).toInt()
+            // Mod mob -> the vanilla mob whose spawn egg it borrows.
+            val eggs = mapOf(
+                "cyberzombie" to "zombie", "cyber_skeleton" to "skeleton", "emp_creeper" to "creeper",
+                "elite_piglin_brute" to "piglin_brute", "chromed_warden" to "warden",
+                "cyberpsycho" to "vindicator", "ripperdoc" to "villager",
+            )
+            File(assets, "models/item").listFiles { f -> f.name.endsWith(".json") }!!.forEach { model ->
+                val id = model.nameWithoutExtension
+                val egg = id.removeSuffix("_spawn_egg").takeIf { id.endsWith("_spawn_egg") }
+                val itemModel: Map<String, Any> = when {
+                    egg != null -> mapOf("type" to "minecraft:model",
+                        "model" to "minecraft:item/${eggs[egg] ?: error("No vanilla egg chosen for $id")}_spawn_egg")
+                    id == "trench_coat" -> mapOf("type" to "minecraft:model", "model" to "$mod:item/$id",
+                        "tints" to listOf(mapOf("type" to "minecraft:dye", "default" to coatArgb)))
+                    else -> mapOf("type" to "minecraft:model", "model" to "$mod:item/$id")
+                }
+                write("assets/$mod/items/$id.json", mapOf("model" to itemModel))
+                // The old egg models point at a template that's gone; leave them out.
+                if (egg != null) write("assets/$mod/models/item/$id.json", mapOf("parent" to "minecraft:item/generated",
+                    "textures" to mapOf("layer0" to "minecraft:item/${eggs[egg]}_spawn_egg")))
+            }
+            File(assets, "textures/models/armor").listFiles { f -> f.name.endsWith("_layer_1.png") }!!.forEach { texture ->
+                val name = texture.name.removeSuffix("_layer_1.png")
+                val layer = if (name == "trench_coat") mapOf("texture" to "$mod:$name",
+                    "dyeable" to mapOf("color_when_undyed" to coatArgb)) else mapOf("texture" to "$mod:$name")
+                write("assets/$mod/equipment/$name.json", mapOf("layers" to mapOf("humanoid" to listOf(layer))))
+                texture.copyTo(File(out, "assets/$mod/textures/entity/equipment/humanoid/$name.png"), true)
+            }
+            fun ingredient(value: Any?): Any? = when (value) {
+                is Map<*, *> -> value["item"] ?: value["tag"]?.let { "#$it" } ?: value
+                is List<*> -> value.map { ingredient(it) }
+                else -> value
+            }
+            File(sourceRoot, "data/$mod/recipe").walkTopDown().filter { it.isFile && it.name.endsWith(".json") }.forEach { file ->
+                @Suppress("UNCHECKED_CAST")
+                val recipe = (json.parse(file) as Map<String, Any?>).toMutableMap()
+                if (recipe["type"] == "$mod:engineering") return@forEach
+                (recipe["key"] as? Map<*, *>)?.let { key -> recipe["key"] = key.mapValues { ingredient(it.value) } }
+                recipe["ingredients"]?.let { recipe["ingredients"] = ingredient(it) }
+                recipe["ingredient"]?.let { recipe["ingredient"] = ingredient(it) }
+                write(file.relativeTo(sourceRoot).invariantSeparatorsPath, recipe)
+            }
+        }
+    }
+    sourceSets.main { resources.srcDir(convertResources) }
+    // A converted file replaces the old one of the same name.
+    tasks.processResources {
+        val converted = convertedRoot.get().asFile
+        duplicatesStrategy = DuplicatesStrategy.INCLUDE
+        eachFile { if (!file.startsWith(converted) && File(converted, path).exists()) exclude() }
+    }
+}
+
 // Game tests and their structures run in the development runs but stay out of the published jar.
 val gametest: SourceSet by sourceSets.creating {
     compileClasspath += sourceSets.main.get().output
