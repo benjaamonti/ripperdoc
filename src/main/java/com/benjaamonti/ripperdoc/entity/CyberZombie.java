@@ -3,6 +3,7 @@ package com.benjaamonti.ripperdoc.entity;
 import com.benjaamonti.ripperdoc.Ripperdoc;
 import com.benjaamonti.ripperdoc.RipperdocConfig;
 import com.benjaamonti.ripperdoc.cyberware.ImplantItem;
+import com.benjaamonti.ripperdoc.implant.ArmUpgrades;
 import com.benjaamonti.ripperdoc.registry.ModItems;
 import java.util.ArrayList;
 import java.util.List;
@@ -164,7 +165,8 @@ public class CyberZombie extends Zombie implements com.benjaamonti.ripperdoc.net
             looting = EnchantmentHelper.getEnchantmentLevel(
                     level.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.LOOTING), killer);
         }
-        double chance = Math.min(100.0, RipperdocConfig.CYBERZOMBIE_DROP_CHANCE.get() + looting * 5.0);
+        double chance = Math.min(100.0, RipperdocConfig.CYBERZOMBIE_DROP_CHANCE.get() + looting * 5.0
+                + ArmUpgrades.salvageBonus(source.getEntity()));
         List<ItemStack> droppable = implants.stream()
                 .filter(stack -> stack.getItem() instanceof ImplantItem implant && !implant.isNatural())
                 .toList();

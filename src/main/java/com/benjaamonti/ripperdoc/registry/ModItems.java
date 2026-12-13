@@ -60,6 +60,15 @@ public final class ModItems {
     private static final ResourceLocation FINE_MANIPULATORS_ID = Ripperdoc.id("fine_manipulators");
     private static final ResourceLocation RETRACTABLE_CLAWS_ID = Ripperdoc.id("retractable_claws");
     private static final ResourceLocation REINFORCED_FIST_ID = Ripperdoc.id("reinforced_fist");
+    private static final ResourceLocation ARM_CANNON_ID = Ripperdoc.id("arm_cannon");
+    /**
+     * Everything that takes over the main hand: only one of them fits. Each item lists the others,
+     * and the check runs both ways, so listing them once per item is enough.
+     */
+    private static final ResourceLocation[] HAND_TOOL_IDS = {
+            FINE_MANIPULATORS_ID, RETRACTABLE_CLAWS_ID, REINFORCED_FIST_ID, Ripperdoc.id("drill_fist"),
+            Ripperdoc.id("ripper_claw"), Ripperdoc.id("heavy_knuckles"), Ripperdoc.id("copper_mantis_blade"),
+            Ripperdoc.id("iron_mantis_blade"), Ripperdoc.id("titanium_mantis_blade")};
 
     // ---- Materials and consumables ----
 
@@ -448,6 +457,50 @@ public final class ModItems {
             .incompatibleWith(FINE_MANIPULATORS_ID)
             .incompatibleWith(RETRACTABLE_CLAWS_ID));
 
+    /** Mines anything at diamond pickaxe speed with an empty cyber hand. */
+    public static final DeferredItem<ImplantItem> DRILL_FIST = implant("drill_fist", BodySlot.HAND, b -> handTool(b, "drill_fist")
+            .humanity(6)
+            .energyUse(1)
+            .toggleable());
+
+    /** Sneak and right-click with an empty cyber hand to light a block or set a creature on fire. */
+    public static final DeferredItem<ImplantItem> FIRESTARTER = implant("firestarter", BodySlot.HAND, b -> b
+            .humanity(2)
+            .toggleable()
+            .requiresAnyOf(CYBERARM_IDS));
+
+    /** More reach and knockback. */
+    public static final DeferredItem<ImplantItem> PNEUMATIC_WRIST = implant("pneumatic_wrist", BodySlot.ARM, b -> b
+            .humanity(3)
+            .energyUse(2)
+            .toggleable()
+            .attribute(Attributes.BLOCK_INTERACTION_RANGE, 2.0, Operation.ADD_VALUE)
+            .attribute(Attributes.ENTITY_INTERACTION_RANGE, 2.0, Operation.ADD_VALUE)
+            .attribute(Attributes.ATTACK_KNOCKBACK, 1.0, Operation.ADD_VALUE)
+            .requiresAnyOf(CYBERARM_IDS));
+
+    /** A surgeon's claw: hits harder and salvages more implants from cyberzombies. */
+    public static final DeferredItem<ImplantItem> RIPPER_CLAW = implant("ripper_claw", BodySlot.HAND, b -> handTool(b, "ripper_claw")
+            .humanity(3)
+            .toggleable());
+
+    /** Fires an arc of lightning at what you aim at, on a long recharge. */
+    public static final DeferredItem<ImplantItem> ARC_CANNON = implant("arc_cannon", BodySlot.ARM, b -> b
+            .humanity(12)
+            .energyUse(1)
+            .toggleable()
+            .requiresAnyOf(CYBERARM_IDS)
+            .incompatibleWith(ARM_CANNON_ID));
+
+    /** Heavy fists: slow, hard blows, and a ground slam that grows with the fall. */
+    public static final DeferredItem<ImplantItem> HEAVY_KNUCKLES = implant("heavy_knuckles", BodySlot.HAND, b -> handTool(b, "heavy_knuckles")
+            .humanity(5)
+            .toggleable());
+
+    public static final DeferredItem<ImplantItem> COPPER_MANTIS_BLADE = mantisBlade("copper_mantis_blade", 7);
+    public static final DeferredItem<ImplantItem> IRON_MANTIS_BLADE = mantisBlade("iron_mantis_blade", 6);
+    public static final DeferredItem<ImplantItem> TITANIUM_MANTIS_BLADE = mantisBlade("titanium_mantis_blade", 5);
+
     // ---- Legs and feet ----
 
     public static final DeferredItem<ImplantItem> CYBERLEG_LEFT = cyberlimb("cyberleg_left", BodySlot.LEG, Essential.LEFT_LEG, LimbTier.IRON);
@@ -481,6 +534,23 @@ public final class ModItems {
             .attribute(Attributes.STEP_HEIGHT, 0.4, Operation.ADD_VALUE));
 
     // ---- Helpers ----
+
+    /** A blade folded into the forearm that comes out over an empty cyber hand. */
+    private static DeferredItem<ImplantItem> mantisBlade(String name, int humanity) {
+        return implant(name, BodySlot.HAND, b -> handTool(b, name)
+                .humanity(humanity)
+                .energyUse(6)
+                .toggleable());
+    }
+
+    /** Needs a cyberarm and rules out the other tools that take over the main hand. */
+    private static ImplantItem.Builder handTool(ImplantItem.Builder builder, String self) {
+        builder.requiresAnyOf(CYBERARM_IDS);
+        for (ResourceLocation id : HAND_TOOL_IDS) {
+            if (!id.getPath().equals(self)) builder.incompatibleWith(id);
+        }
+        return builder;
+    }
 
     private static DeferredItem<ImplantItem> implant(String name, BodySlot slot, UnaryOperator<ImplantItem.Builder> setup) {
         return ITEMS.register(name, () -> setup.apply(ImplantItem.builder(slot)).build(implantProperties()));

@@ -36,7 +36,8 @@ public final class ZombieWare {
                 "implanted_spurs", "deployable_wheels", "linear_frame");
         w(RARE, "immunosuppressant", "myomer_muscle", "citrate_enhancement", "quickdraw_flywheels", "fine_manipulators",
                 "retractable_claws", "monowire", "arm_cannon", "reinforced_fist", "linear_actuators", "fall_bracers", "aquatic_propulsion",
-                "flexible_titanium_skeleton", "titanium_skull");
+                "flexible_titanium_skeleton", "titanium_skull", "drill_fist", "firestarter", "pneumatic_wrist", "ripper_claw",
+                "arc_cannon", "heavy_knuckles", "copper_mantis_blade", "iron_mantis_blade", "titanium_mantis_blade");
     }
 
     private static void w(int weight, String... ids) {
@@ -79,6 +80,13 @@ public final class ZombieWare {
         return list.stream().anyMatch(stack -> stack.is(item));
     }
 
+    /** Incompatibility can be listed on either of the two implants. */
+    private static boolean clashes(List<ItemStack> installed, ImplantItem implant) {
+        if (implant.incompatible().stream().anyMatch(id -> has(installed, BuiltInRegistries.ITEM.get(id)))) return true;
+        ResourceLocation self = BuiltInRegistries.ITEM.getKey(implant);
+        return installed.stream().anyMatch(stack -> stack.getItem() instanceof ImplantItem other && other.incompatible().contains(self));
+    }
+
     /**
      * Rolls a set of different implants, adding whatever each one needs (a cyberarm for claws, say)
      * and skipping ones that clash with what's already there.
@@ -89,7 +97,7 @@ public final class ZombieWare {
             for (int tries = 0; tries < 10; tries++) {
                 ImplantItem implant = pick(random);
                 if (implant == null || has(installed, implant)) continue;
-                if (implant.incompatible().stream().anyMatch(id -> has(installed, BuiltInRegistries.ITEM.get(id)))) continue;
+                if (clashes(installed, implant)) continue;
                 for (List<ResourceLocation> group : implant.requires()) {
                     if (group.stream().noneMatch(id -> has(installed, BuiltInRegistries.ITEM.get(id)))) {
                         ImplantItem needed = implant(group.get(0));

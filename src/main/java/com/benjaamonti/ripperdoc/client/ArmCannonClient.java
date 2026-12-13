@@ -16,31 +16,35 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Right-click with an empty hand fires the arm cannon. Aimed at a block, it fires only while sneaking,
+ * Right-click with an empty hand fires the arm cannon, or the arc cannon. Aimed at a block, it fires only while sneaking,
  * so doors, chests and levers still work. V opens the magazine and B picks the next loaded slot.
  */
 @EventBusSubscriber(modid = Ripperdoc.MOD_ID, value = Dist.CLIENT)
 public final class ArmCannonClient {
     private ArmCannonClient() {}
 
-    private static boolean ready(Player player) {
-        return Minecraft.getInstance().screen == null && Implants.isActive(player, ModItems.ARM_CANNON)
-                && player.getMainHandItem().isEmpty();
+    /** The shot an empty right hand would fire: the arm cannon or the arc cannon, which can't be installed together. */
+    @javax.annotation.Nullable
+    private static net.minecraft.network.protocol.common.custom.CustomPacketPayload shot(Player player) {
+        if (Minecraft.getInstance().screen != null || !player.getMainHandItem().isEmpty()) return null;
+        if (Implants.isActive(player, ModItems.ARM_CANNON)) return ModNetwork.ArmCannonFire.INSTANCE;
+        if (Implants.isActive(player, ModItems.ARC_CANNON)) return ModNetwork.ArcCannonFire.INSTANCE;
+        return null;
     }
 
     @SubscribeEvent
     public static void onRightClickEmpty(PlayerInteractEvent.RightClickEmpty event) {
-        if (event.getHand() == InteractionHand.MAIN_HAND && ready(event.getEntity())) {
-            PacketDistributor.sendToServer(ModNetwork.ArmCannonFire.INSTANCE);
-        }
+        var shot = event.getHand() == InteractionHand.MAIN_HAND ? shot(event.getEntity()) : null;
+        if (shot != null) PacketDistributor.sendToServer(shot);
     }
 
     @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         if (!event.getLevel().isClientSide || event.getHand() != InteractionHand.MAIN_HAND) return;
         Player player = event.getEntity();
-        if (player.isShiftKeyDown() && ready(player)) {
-            PacketDistributor.sendToServer(ModNetwork.ArmCannonFire.INSTANCE);
+        var shot = player.isShiftKeyDown() ? shot(player) : null;
+        if (shot != null) {
+            PacketDistributor.sendToServer(shot);
             event.setCanceled(true);
         }
     }
