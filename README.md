@@ -43,7 +43,9 @@ crafted from a book and redstone dust.
 - **Energy.** Some implants produce energy (metabolic generator, solarskin,
   cardiovascular coupler), some store it (internal battery, marrow batteries,
   ultradense capacitor) and some need it to work. Implants without power stop giving
-  their bonuses. A **Cyberware Charger** fed with FE tops you up while you stand on it.
+  their bonuses. Parts that keep you alive, like the cyberheart, get energy before any
+  upgrade, and after a respawn you have 60 seconds of emergency power to get it flowing
+  again. A **Cyberware Charger** fed with FE tops you up while you stand on it.
 - **Humanity.** Every implant costs humanity, and scavenged implants cost more.
   Upgrades mounted in a cyberarm or cyberleg cost no extra humanity, since the limb
   already paid for them. A rare **Memory Engram**, found in ancient city, end city,
