@@ -20,7 +20,7 @@ import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
-/** The cyberware menu key (R, like the original), the monowire (G), the arm cannon (V, B), plus optional keys for zoom, crafting and reeling. */
+/** The cyberware menu key (R, like the original), the monowire (G), the arm cannon (V, B), netrunning (H), plus optional keys for zoom, crafting and reeling. */
 @EventBusSubscriber(modid = Ripperdoc.MOD_ID, value = Dist.CLIENT)
 public final class KeyBinds {
     public static final String CATEGORY = "key.categories.ripperdoc";
@@ -43,6 +43,9 @@ public final class KeyBinds {
     public static final KeyMapping ARM_CANNON_CYCLE = new KeyMapping("key.ripperdoc.arm_cannon_cycle", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY);
 
+    public static final KeyMapping NETRUN = new KeyMapping("key.ripperdoc.netrun", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, CATEGORY);
+
     private KeyBinds() {}
 
     @EventBusSubscriber(modid = Ripperdoc.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
@@ -59,6 +62,7 @@ public final class KeyBinds {
             event.register(MONOWIRE_DOWN);
             event.register(ARM_CANNON_MAGAZINE);
             event.register(ARM_CANNON_CYCLE);
+            event.register(NETRUN);
         }
     }
 
@@ -71,6 +75,7 @@ public final class KeyBinds {
         Zoom.tick(player);
         TargetingOverlay.tick(player);
         HudNotifications.tick(player);
+        NetrunClient.tick(player);
 
         while (MENU.consumeClick()) {
             if (mc.screen != null) continue;
@@ -98,5 +103,6 @@ public final class KeyBinds {
         Zoom.reset();
         TargetingOverlay.clear();
         HudNotifications.clear();
+        NetrunClient.clear();
     }
 }

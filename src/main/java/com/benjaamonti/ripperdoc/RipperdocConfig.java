@@ -45,6 +45,10 @@ public final class RipperdocConfig {
     public static final ModConfigSpec.IntValue ARM_CANNON_ENERGY;
     public static final ModConfigSpec.DoubleValue ARM_CANNON_NUGGET_DAMAGE;
     public static final ModConfigSpec.IntValue ARM_CANNON_RANGE;
+    public static final ModConfigSpec.BooleanValue NETRUN_PVP;
+    public static final ModConfigSpec.IntValue NETRUN_RANGE;
+    public static final ModConfigSpec.IntValue CYBERDECK_RAM;
+    public static final ModConfigSpec.IntValue RAM_REGEN_SECONDS;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -99,6 +103,14 @@ public final class RipperdocConfig {
         ARM_CANNON_ENERGY = builder.comment("Energy spent on each shot.").defineInRange("energyPerShot", 25, 0, 10000);
         ARM_CANNON_NUGGET_DAMAGE = builder.comment("Damage a nugget round does to what it hits.").defineInRange("nuggetDamage", 6.0, 0.0, 100.0);
         ARM_CANNON_RANGE = builder.comment("How far a nugget round reaches, in blocks.").defineInRange("nuggetRange", 64, 4, 256);
+        builder.pop();
+
+        builder.comment("Quickhacks and breaches from a cyberdeck against players and implanted mobs.").push("netrunning");
+        NETRUN_PVP = builder.comment("If false, players can't hack other players. Players also can't hack each other when the",
+                "server has PvP off or they are on the same team without friendly fire.").define("pvpHacking", true);
+        NETRUN_RANGE = builder.comment("How far away a target can be, in blocks.").defineInRange("range", 32, 4, 128);
+        CYBERDECK_RAM = builder.comment("RAM a cyberdeck holds. Each quickhack costs RAM.").defineInRange("cyberdeckRam", 8, 1, 100);
+        RAM_REGEN_SECONDS = builder.comment("Seconds a powered cyberdeck takes to get back one RAM.").defineInRange("ramRegenSeconds", 2, 1, 3600);
         builder.pop();
 
         builder.comment("Machines that take implants apart and make new ones, same defaults as the original.").push("machines");

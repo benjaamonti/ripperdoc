@@ -17,6 +17,8 @@ public final class ModDamageTypes {
     public static final ResourceKey<DamageType> SPINELESS = key("spineless");
     public static final ResourceKey<DamageType> NO_MUSCLES = key("no_muscles");
     public static final ResourceKey<DamageType> SURGERY = key("surgery");
+    public static final ResourceKey<DamageType> SHORT_CIRCUIT = key("short_circuit");
+    public static final ResourceKey<DamageType> BLACK_ICE = key("black_ice");
 
     private static ResourceKey<DamageType> key(String name) {
         return ResourceKey.create(Registries.DAMAGE_TYPE, Ripperdoc.id(name));
@@ -24,6 +26,11 @@ public final class ModDamageTypes {
 
     public static DamageSource source(Level level, ResourceKey<DamageType> type) {
         return new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(type));
+    }
+
+    /** Damage caused by someone, like a hacker. */
+    public static DamageSource source(Level level, ResourceKey<DamageType> type, net.minecraft.world.entity.Entity attacker) {
+        return new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(type), attacker);
     }
 
     public static DamageSource rejection(Level level) {

@@ -3,6 +3,7 @@ package com.benjaamonti.ripperdoc.cyberware;
 import com.benjaamonti.ripperdoc.Ripperdoc;
 import com.benjaamonti.ripperdoc.RipperdocConfig;
 import com.benjaamonti.ripperdoc.registry.ModAttachments;
+import com.benjaamonti.ripperdoc.registry.ModDataComponents;
 import com.benjaamonti.ripperdoc.registry.ModDamageTypes;
 import com.benjaamonti.ripperdoc.registry.ModEffects;
 import com.benjaamonti.ripperdoc.registry.ModItems;
@@ -243,6 +244,11 @@ public final class CyberwareManager {
             }
         }
 
+        if (countDownJams(entries)) {
+            refresh(player);
+            changed = false;
+        }
+
         applyMissingEssentials(player, data);
         applyPsychosis(player, data.psychosisLevel());
         if (Wear.isDue(player)) {
@@ -253,6 +259,23 @@ public final class CyberwareManager {
         if (changed) {
             player.syncData(ModAttachments.CYBERWARE);
         }
+    }
+
+    /** Lets quickhacked implants count down a second. Returns true if one came back on. */
+    private static boolean countDownJams(List<CyberwareData.Entry> entries) {
+        boolean recovered = false;
+        for (CyberwareData.Entry entry : entries) {
+            ItemStack stack = entry.stack();
+            Integer left = stack.get(ModDataComponents.JAMMED.get());
+            if (left == null) continue;
+            if (left <= 1) {
+                stack.remove(ModDataComponents.JAMMED.get());
+                recovered = true;
+            } else {
+                stack.set(ModDataComponents.JAMMED.get(), left - 1);
+            }
+        }
+        return recovered;
     }
 
     /** Switches an installed implant on or off. Returns false if it can't be switched. */

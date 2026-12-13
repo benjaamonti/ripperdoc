@@ -1,0 +1,24 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:military_ice"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:solid_state_circuitry",
+      "count": 3
+    },
+    {
+      "id": "ripperdoc:fiber_optics",
+      "count": 2
+    },
+    {
+      "id": "ripperdoc:synthetic_nerves",
+      "count": 1
+    },
+    {
+      "id": "minecraft:iron_ingot",
+      "count": 3
+    }
+  ]
+}
