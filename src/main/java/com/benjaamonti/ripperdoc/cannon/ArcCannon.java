@@ -2,6 +2,7 @@ package com.benjaamonti.ripperdoc.cannon;
 
 import com.benjaamonti.ripperdoc.RipperdocConfig;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareManager;
+import com.benjaamonti.ripperdoc.implant.Cooldowns;
 import com.benjaamonti.ripperdoc.implant.Implants;
 import com.benjaamonti.ripperdoc.registry.ModDamageTypes;
 import com.benjaamonti.ripperdoc.registry.ModItems;
@@ -17,6 +18,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -38,8 +40,8 @@ public final class ArcCannon {
     public static Shot fire(ServerPlayer player) {
         if (!Implants.isActive(player, ModItems.ARC_CANNON)) return Shot.NOT_INSTALLED;
         long now = player.level().getGameTime();
-        var ready = Implants.state(player).cannonReady;
-        if (now < ready.getOrDefault(COOLDOWN_KEY, Long.MIN_VALUE)) {
+        ItemStack implant = CyberwareManager.data(player).findInstalled(ModItems.ARC_CANNON.get());
+        if (!Cooldowns.isReady(implant, COOLDOWN_KEY, now)) {
             player.displayClientMessage(Component.translatable("ripperdoc.arc_cannon.charging"), true);
             return Shot.COOLING_DOWN;
         }
@@ -55,7 +57,7 @@ public final class ArcCannon {
             return Shot.NO_TARGET;
         }
         if (!free) CyberwareManager.drawEnergy(player, energy);
-        ready.put(COOLDOWN_KEY, now + RipperdocConfig.ARC_CANNON_COOLDOWN.get() * 20L);
+        Cooldowns.start(implant, COOLDOWN_KEY, now, RipperdocConfig.ARC_CANNON_COOLDOWN.get() * 20L);
         strike(player, target);
         return Shot.FIRED;
     }

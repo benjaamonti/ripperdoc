@@ -17,6 +17,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -26,7 +27,6 @@ import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jetbrains.annotations.Nullable;
-
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -83,8 +83,8 @@ public final class Sandevistan {
     public static Result start(ServerPlayer player) {
         if (!Implants.isActive(player, ModItems.SANDEVISTAN)) return Result.NOT_INSTALLED;
         long now = player.level().getGameTime();
-        var ready = Implants.state(player).cannonReady;
-        long readyAt = ready.getOrDefault(COOLDOWN_KEY, Long.MIN_VALUE);
+        ItemStack implant = CyberwareManager.data(player).findInstalled(ModItems.SANDEVISTAN.get());
+        long readyAt = Cooldowns.readyAt(implant, COOLDOWN_KEY);
         if (now < readyAt) {
             long seconds = (readyAt - now + 19) / 20;
             player.displayClientMessage(Component.translatable("ripperdoc.sandevistan.charging", seconds), true);
@@ -96,7 +96,7 @@ public final class Sandevistan {
             player.displayClientMessage(Component.translatable("ripperdoc.sandevistan.no_energy"), true);
             return Result.NO_ENERGY;
         }
-        ready.put(COOLDOWN_KEY, now + RipperdocConfig.SANDEVISTAN_COOLDOWN.get() * 20L);
+        Cooldowns.start(implant, COOLDOWN_KEY, now, RipperdocConfig.SANDEVISTAN_COOLDOWN.get() * 20L);
         Field field = new Field(player, now + RipperdocConfig.SANDEVISTAN_DURATION.get() * 20L,
                 RipperdocConfig.SANDEVISTAN_RADIUS.get(), RipperdocConfig.SANDEVISTAN_SLOWDOWN.get());
         FIELDS.put(player.getUUID(), field);

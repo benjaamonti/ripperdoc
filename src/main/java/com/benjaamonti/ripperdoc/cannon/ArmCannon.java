@@ -3,6 +3,7 @@ package com.benjaamonti.ripperdoc.cannon;
 import com.benjaamonti.ripperdoc.RipperdocConfig;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareData;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareManager;
+import com.benjaamonti.ripperdoc.implant.Cooldowns;
 import com.benjaamonti.ripperdoc.implant.Implants;
 import com.benjaamonti.ripperdoc.registry.ModAttachments;
 import com.benjaamonti.ripperdoc.registry.ModDataComponents;
@@ -138,8 +139,7 @@ public final class ArmCannon {
 
         String kind = kind(ammo);
         long now = player.level().getGameTime();
-        var ready = Implants.state(player).cannonReady;
-        if (now < ready.getOrDefault(kind, Long.MIN_VALUE)) return Shot.COOLING_DOWN;
+        if (!Cooldowns.isReady(cannon, kind, now)) return Shot.COOLING_DOWN;
 
         boolean free = player.getAbilities().instabuild;
         int energy = RipperdocConfig.ARM_CANNON_ENERGY.get();
@@ -150,7 +150,7 @@ public final class ArmCannon {
         if (!launch(player, ammo.copyWithCount(1))) return Shot.EMPTY;
         if (!free) CyberwareManager.drawEnergy(player, energy);
 
-        ready.put(kind, now + cooldown(ammo));
+        Cooldowns.start(cannon, kind, now, cooldown(ammo));
         if (!free) ammo.shrink(1);
         setMagazine(cannon, items);
         player.syncData(ModAttachments.CYBERWARE);

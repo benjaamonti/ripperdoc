@@ -2,6 +2,8 @@ package com.benjaamonti.ripperdoc.registry;
 
 import com.benjaamonti.ripperdoc.Ripperdoc;
 import com.mojang.serialization.Codec;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -35,9 +37,12 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<Integer>> STORED_AIR = COMPONENTS.registerComponentType("stored_air",
             b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
-    /** Game time until which an implant is recharging. */
-    public static final Supplier<DataComponentType<Long>> COOLDOWN_UNTIL = COMPONENTS.registerComponentType("cooldown_until",
-            b -> b.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
+    /** Game time until which each of an installed implant's abilities is recharging, by ability. */
+    public static final Supplier<DataComponentType<Map<String, Long>>> COOLDOWNS = COMPONENTS.registerComponentType("cooldowns",
+            b -> b.persistent(Codec.unboundedMap(Codec.STRING, Codec.LONG).xmap(Map::copyOf, map -> map))
+                    .networkSynchronized(ByteBufCodecs.<io.netty.buffer.ByteBuf, String, Long, Map<String, Long>>map(
+                                    HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.VAR_LONG)
+                            .map(Map::copyOf, HashMap::new)));
 
     /** Experience points held by an experience capsule. */
     public static final Supplier<DataComponentType<Integer>> STORED_XP = COMPONENTS.registerComponentType("stored_xp",

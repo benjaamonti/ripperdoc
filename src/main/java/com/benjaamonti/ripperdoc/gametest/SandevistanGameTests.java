@@ -2,12 +2,14 @@ package com.benjaamonti.ripperdoc.gametest;
 
 import com.benjaamonti.ripperdoc.Ripperdoc;
 import com.benjaamonti.ripperdoc.RipperdocConfig;
+import com.benjaamonti.ripperdoc.cyberware.CyberwareData;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareManager;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareManager.InstallResult;
+import com.benjaamonti.ripperdoc.implant.Cooldowns;
 import com.benjaamonti.ripperdoc.implant.Emp;
-import com.benjaamonti.ripperdoc.implant.Implants;
 import com.benjaamonti.ripperdoc.implant.Sandevistan;
 import com.benjaamonti.ripperdoc.implant.Sandevistan.Result;
+import com.benjaamonti.ripperdoc.registry.ModAttachments;
 import com.benjaamonti.ripperdoc.registry.ModItems;
 import java.util.function.Supplier;
 import net.minecraft.gametest.framework.GameTest;
@@ -85,7 +87,14 @@ public final class SandevistanGameTests {
             helper.assertFalse(Sandevistan.isRunning(player), "stopped");
             CyberwareManager.data(player).setStoredEnergy(cost * 2);
             helper.assertValueEqual(Sandevistan.toggle(player), Result.COOLING_DOWN, "still recovering");
-            Implants.state(player).cannonReady.remove(Sandevistan.COOLDOWN_KEY);
+            // Relogging loads the body from its saved data and starts the implant timers afresh.
+            var ops = player.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
+            var saved = CyberwareData.CODEC.encodeStart(ops, CyberwareManager.data(player)).getOrThrow();
+            player.setData(ModAttachments.CYBERWARE, CyberwareData.CODEC.parse(ops, saved).getOrThrow());
+            player.removeData(ModAttachments.IMPLANT_STATE);
+            CyberwareManager.refresh(player);
+            helper.assertValueEqual(Sandevistan.toggle(player), Result.COOLING_DOWN, "still recovering after relogging");
+            Cooldowns.reset(CyberwareManager.data(player).findInstalled(ModItems.SANDEVISTAN.get()));
             helper.assertValueEqual(Sandevistan.toggle(player), Result.STARTED, "recovered");
         } finally {
             cleanUp(bare, player);
