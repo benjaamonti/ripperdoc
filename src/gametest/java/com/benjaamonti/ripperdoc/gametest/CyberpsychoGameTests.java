@@ -73,7 +73,11 @@ public final class CyberpsychoGameTests {
         psycho.equip();
         helper.assertValueEqual((double) psycho.getMaxHealth(), Cyberpsycho.MAX_HEALTH, "max health");
         helper.assertTrue(psycho.getArmorValue() > 0, "its subdermal armor counts");
+        //? if >=26.3 {
+        /*psycho.kill(helper.getLevel());
+        *///?} else {
         psycho.kill();
+        //?}
         helper.succeedWhen(() -> {
             AABB box = new AABB(helper.absolutePos(at)).inflate(3);
             long military = helper.getLevel().getEntitiesOfClass(ItemEntity.class, box).stream()
@@ -118,7 +122,7 @@ public final class CyberpsychoGameTests {
             helper.assertTrue(player.hasEffect(MobEffects.MOVEMENT_SPEED), "the kill made them faster");
             helper.succeed();
         } finally {
-            player.getServer().getPlayerList().remove(player);
+            helper.getLevel().getServer().getPlayerList().remove(player);
         }
     }
 
@@ -126,8 +130,13 @@ public final class CyberpsychoGameTests {
     // ground, so cyberpsychos left over from earlier batches are cleared first: one within 64 blocks would
     // count as the one that was coming. The cyberpsycho arrives 10 to 20 blocks off, outside the test's
     // own chunks, so the chunks around are kept loaded for the length of the test.
+    //? if >=26.3 {
+    /*// Ticket types are registry entries now; the portal one keeps chunks loaded and ticking for 300 ticks, long enough.
+    private static final TicketType ARRIVAL_AREA = TicketType.PORTAL;
+    *///?} else {
     private static final TicketType<ChunkPos> ARRIVAL_AREA =
             TicketType.create("ripperdoc_cyberpsycho_arrival", Comparator.comparingLong(ChunkPos::toLong), 600);
+    //?}
 
     @GameTest(template = "empty", timeoutTicks = 500, batch = "cyberpsycho_arrival")
     public static void busyClinicBringsACyberpsycho(GameTestHelper helper) {
@@ -144,8 +153,16 @@ public final class CyberpsychoGameTests {
         helper.assertValueEqual(doc.psychoIn(), RipperdocNpc.PSYCHO_DELAY, "the eighth sale sends for one");
 
         Vec3 center = Vec3.atCenterOf(helper.absolutePos(new BlockPos(1, 1, 1)));
+        //? if >=26.3 {
+        /*ChunkPos chunk = ChunkPos.containing(BlockPos.containing(center));
+        *///?} else {
         ChunkPos chunk = new ChunkPos(BlockPos.containing(center));
+        //?}
+        //? if >=26.3 {
+        /*helper.getLevel().getChunkSource().addTicketWithRadius(ARRIVAL_AREA, chunk, 4);
+        *///?} else {
         helper.getLevel().getChunkSource().addRegionTicket(ARRIVAL_AREA, chunk, 4, chunk);
+        //?}
         // Cyberpsychos left by other tests can sit in chunks the ticket only now loads,
         // so clear the area once their entities are in and only then send for one.
         boolean[] sent = {false};

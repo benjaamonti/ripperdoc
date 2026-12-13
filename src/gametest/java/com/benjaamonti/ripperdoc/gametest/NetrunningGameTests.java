@@ -74,7 +74,7 @@ public final class NetrunningGameTests {
     }
 
     private static void cleanUp(ServerPlayer... players) {
-        for (ServerPlayer player : players) player.getServer().getPlayerList().remove(player);
+        for (ServerPlayer player : players) player.level().getServer().getPlayerList().remove(player);
     }
 
     @GameTest(template = "shaft")
@@ -145,7 +145,11 @@ public final class NetrunningGameTests {
 
     @GameTest(template = "shaft")
     public static void hackingPlayersFollowsTheServerSetting(GameTestHelper helper) {
+        //? if >=26.3 {
+        /*helper.getLevel().getGameRules().set(net.minecraft.world.level.gamerules.GameRules.PVP, true, helper.getLevel().getServer());
+        *///?} else {
         helper.getLevel().getServer().setPvpAllowed(true);
+        //?}
         ServerPlayer hacker = hacker(helper, true);
         ServerPlayer victim = victim(helper, ModItems.CYBEREYES);
         boolean before = RipperdocConfig.NETRUN_PVP.get();
@@ -163,7 +167,11 @@ public final class NetrunningGameTests {
 
     @GameTest(template = "shaft")
     public static void aTraceRevealsTheHackerAndACyberdeckCutsThemOff(GameTestHelper helper) {
+        //? if >=26.3 {
+        /*helper.getLevel().getGameRules().set(net.minecraft.world.level.gamerules.GameRules.PVP, true, helper.getLevel().getServer());
+        *///?} else {
         helper.getLevel().getServer().setPvpAllowed(true);
+        //?}
         ServerPlayer hacker = hacker(helper, true);
         ServerPlayer bare = victim(helper, ModItems.CYBEREYES);
         helper.assertValueEqual(Netrunning.trace(bare), Netrunning.TraceResult.NOTHING, "nothing coming in");
@@ -207,7 +215,11 @@ public final class NetrunningGameTests {
 
     @GameTest(template = "shaft")
     public static void aBreachExposesImplantsForAShutdown(GameTestHelper helper) {
+        //? if >=26.3 {
+        /*helper.getLevel().getGameRules().set(net.minecraft.world.level.gamerules.GameRules.PVP, true, helper.getLevel().getServer());
+        *///?} else {
         helper.getLevel().getServer().setPvpAllowed(true);
+        //?}
         ServerPlayer hacker = hacker(helper, true);
         ServerPlayer victim = victim(helper, ModItems.CYBEREYES, ModItems.NEURAL_CONTEXTUALIZER);
         helper.assertValueEqual(Netrunning.cast(hacker, victim, Quickhack.SHUTDOWN, 0), Netrunning.Result.NOT_EXPOSED, "breach first");

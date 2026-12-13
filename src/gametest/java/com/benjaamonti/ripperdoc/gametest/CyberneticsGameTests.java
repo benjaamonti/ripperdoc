@@ -52,7 +52,7 @@ public final class CyberneticsGameTests {
     }
 
     private static void cleanUp(ServerPlayer... players) {
-        for (ServerPlayer player : players) player.getServer().getPlayerList().remove(player);
+        for (ServerPlayer player : players) player.level().getServer().getPlayerList().remove(player);
     }
 
     @GameTest(template = "empty")

@@ -50,7 +50,7 @@ public final class RipperdocGameTests {
             npc.discard();
             helper.succeed();
         } finally {
-            player.getServer().getPlayerList().remove(player);
+            helper.getLevel().getServer().getPlayerList().remove(player);
         }
     }
 
@@ -158,9 +158,21 @@ public final class RipperdocGameTests {
         helper.assertFalse(RipperdocTrades.usesEmeralds(npc.getOffers()), "no emeralds in any trade");
 
         npc.setDespawnDelay(123);
+        //? if >=26.3 {
+        /*net.minecraft.world.level.storage.TagValueOutput saved = net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, helper.getLevel().registryAccess()); npc.saveWithoutId(saved); CompoundTag tag = saved.buildResult();
+        *///?} else {
         CompoundTag tag = npc.saveWithoutId(new CompoundTag());
+        //?}
+        //? if >=26.3 {
+        /*RipperdocNpc loaded = ModEntities.RIPPERDOC.get().create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.LOAD);
+        *///?} else {
         RipperdocNpc loaded = ModEntities.RIPPERDOC.get().create(helper.getLevel());
+        //?}
+        //? if >=26.3 {
+        /*loaded.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), tag));
+        *///?} else {
         loaded.load(tag);
+        //?}
         helper.assertValueEqual(loaded.despawnDelay(), 123, "despawn delay saved");
         helper.assertValueEqual(loaded.getOffers().size(), npc.getOffers().size(), "the same wares after loading");
         npc.discard();
@@ -185,19 +197,39 @@ public final class RipperdocGameTests {
         npc.settle(home);
         helper.assertTrue(npc.isResident(), "settled");
         helper.assertTrue(npc.isPersistenceRequired(), "a resident never despawns");
+        //? if >=26.3 {
+        /*helper.assertValueEqual(npc.getHomePosition(), home, "stays near home");
+        *///?} else {
         helper.assertValueEqual(npc.getRestrictCenter(), home, "stays near home");
+        //?}
 
         MerchantOffer first = npc.getOffers().get(0);
         while (!first.isOutOfStock()) first.increaseUses();
         npc.restock();
         helper.assertFalse(first.isOutOfStock(), "restocked");
 
+        //? if >=26.3 {
+        /*net.minecraft.world.level.storage.TagValueOutput saved = net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, helper.getLevel().registryAccess()); npc.saveWithoutId(saved); CompoundTag tag = saved.buildResult();
+        *///?} else {
         CompoundTag tag = npc.saveWithoutId(new CompoundTag());
+        //?}
+        //? if >=26.3 {
+        /*RipperdocNpc loaded = ModEntities.RIPPERDOC.get().create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.LOAD);
+        *///?} else {
         RipperdocNpc loaded = ModEntities.RIPPERDOC.get().create(helper.getLevel());
+        //?}
+        //? if >=26.3 {
+        /*loaded.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), tag));
+        *///?} else {
         loaded.load(tag);
+        //?}
         helper.assertTrue(loaded.isResident(), "still resident after loading");
         helper.assertValueEqual(loaded.home(), home, "home saved");
+        //? if >=26.3 {
+        /*helper.assertValueEqual(loaded.getHomePosition(), home, "still kept near home after loading");
+        *///?} else {
         helper.assertValueEqual(loaded.getRestrictCenter(), home, "still kept near home after loading");
+        //?}
         npc.discard();
         helper.succeed();
     }
@@ -206,9 +238,21 @@ public final class RipperdocGameTests {
     public static void ripperdocSavedWithEmeraldTradesGetsNewOnes(GameTestHelper helper) {
         RipperdocNpc npc = helper.spawn(ModEntities.RIPPERDOC.get(), new BlockPos(0, 1, 0));
         npc.getOffers().add(new MerchantOffer(new ItemCost(Items.EMERALD, 4), new ItemStack(ModItems.NEUROPOZYNE.get()), 6, 5, 0.05f));
+        //? if >=26.3 {
+        /*net.minecraft.world.level.storage.TagValueOutput saved = net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, helper.getLevel().registryAccess()); npc.saveWithoutId(saved); CompoundTag tag = saved.buildResult();
+        *///?} else {
         CompoundTag tag = npc.saveWithoutId(new CompoundTag());
+        //?}
+        //? if >=26.3 {
+        /*RipperdocNpc loaded = ModEntities.RIPPERDOC.get().create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.LOAD);
+        *///?} else {
         RipperdocNpc loaded = ModEntities.RIPPERDOC.get().create(helper.getLevel());
+        //?}
+        //? if >=26.3 {
+        /*loaded.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), tag));
+        *///?} else {
         loaded.load(tag);
+        //?}
         helper.assertFalse(loaded.getOffers().isEmpty(), "has wares");
         helper.assertFalse(RipperdocTrades.usesEmeralds(loaded.getOffers()), "the old emerald trades were replaced");
         npc.discard();
@@ -219,10 +263,26 @@ public final class RipperdocGameTests {
     public static void clinicIsInTheWorldgen(GameTestHelper helper) {
         var access = helper.getLevel().registryAccess();
         var id = Ripperdoc.id("clinic");
+        //? if >=26.3 {
+        /*helper.assertTrue(access.lookupOrThrow(Registries.STRUCTURE).containsKey(id), "clinic structure");
+        *///?} else {
         helper.assertTrue(access.registryOrThrow(Registries.STRUCTURE).containsKey(id), "clinic structure");
+        //?}
+        //? if >=26.3 {
+        /*helper.assertTrue(access.lookupOrThrow(Registries.STRUCTURE_SET).containsKey(id), "clinic structure set");
+        *///?} else {
         helper.assertTrue(access.registryOrThrow(Registries.STRUCTURE_SET).containsKey(id), "clinic structure set");
+        //?}
+        //? if >=26.3 {
+        /*var biomes = access.lookupOrThrow(Registries.BIOME)
+        *///?} else {
         var biomes = access.registryOrThrow(Registries.BIOME)
+        //?}
+                //? if >=26.3 {
+                /*.get(TagKey.create(Registries.BIOME, Ripperdoc.id("has_structure/clinic")));
+                *///?} else {
                 .getTag(TagKey.create(Registries.BIOME, Ripperdoc.id("has_structure/clinic")));
+                //?}
         helper.assertTrue(biomes.isPresent() && biomes.get().size() > 0, "clinic biomes");
         helper.succeed();
     }

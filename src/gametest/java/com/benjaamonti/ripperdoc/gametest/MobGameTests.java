@@ -47,10 +47,26 @@ public final class MobGameTests {
         int count = implants.size();
         zombie.equip(helper.getLevel().getRandom());
         helper.assertValueEqual(zombie.implants().size(), count, "implants picked once");
+        //? if >=26.3 {
+        /*net.minecraft.world.level.storage.TagValueOutput saved = net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
+        *///?} else {
         CompoundTag tag = new CompoundTag();
+        //?}
+        //? if >=26.3 {
+        /*zombie.saveWithoutId(saved); CompoundTag tag = saved.buildResult();
+        *///?} else {
         zombie.addAdditionalSaveData(tag);
+        //?}
+        //? if >=26.3 {
+        /*CyberZombie copy = ModEntities.CYBERZOMBIE.get().create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.LOAD);
+        *///?} else {
         CyberZombie copy = ModEntities.CYBERZOMBIE.get().create(helper.getLevel());
+        //?}
+        //? if >=26.3 {
+        /*copy.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), tag));
+        *///?} else {
         copy.readAdditionalSaveData(tag);
+        //?}
         helper.assertTrue(copy.isBrute(), "brute saved");
         helper.assertValueEqual(copy.implants().size(), count, "implants saved");
         zombie.discard();

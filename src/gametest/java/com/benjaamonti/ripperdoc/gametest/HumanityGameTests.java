@@ -47,7 +47,7 @@ public final class HumanityGameTests {
             RipperdocConfig.PSYCHOSIS_MODE.set(mode);
             RipperdocConfig.LAST_STAGE_DEATH.set(lastStage);
             RipperdocConfig.LAST_STAGE_SECONDS.set(lastStageSeconds);
-            if (player != null) player.getServer().getPlayerList().remove(player);
+            if (player != null) helper.getLevel().getServer().getPlayerList().remove(player);
         }
     }
 
@@ -178,18 +178,22 @@ public final class HumanityGameTests {
             RipperdocConfig.GIVE_FIELD_MANUAL.set(false);
             helper.assertTrue(!FieldManualItem.giveOnFirstJoin(other), "nothing when the server turned it off");
             helper.assertValueEqual(other.getInventory().countItem(ModItems.FIELD_MANUAL.get()), 0, "manuals with the gift off");
-            other.getServer().getPlayerList().remove(other);
+            helper.getLevel().getServer().getPlayerList().remove(other);
             helper.succeed();
         } finally {
             RipperdocConfig.GIVE_FIELD_MANUAL.set(give);
-            player.getServer().getPlayerList().remove(player);
+            helper.getLevel().getServer().getPlayerList().remove(player);
         }
     }
 
     private static void run(ServerPlayer player, String command) {
         try {
-            player.getServer().getCommands().getDispatcher().execute(command,
+            player.level().getServer().getCommands().getDispatcher().execute(command,
+                    //? if >=26.3 {
+                    /*player.createCommandSourceStack().withPermission(net.minecraft.server.permissions.LevelBasedPermissionSet.OWNER).withSuppressedOutput());
+                    *///?} else {
                     player.createCommandSourceStack().withPermission(4).withSuppressedOutput());
+                    //?}
         } catch (Exception e) {
             throw new IllegalStateException("/" + command + " failed: " + e.getMessage(), e);
         }

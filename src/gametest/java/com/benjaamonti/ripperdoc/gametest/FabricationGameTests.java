@@ -51,7 +51,11 @@ public final class FabricationGameTests {
     @GameTest(template = "empty")
     public static void dismantlingGivesComponents(GameTestHelper helper) {
         helper.setBlock(POS, ModBlocks.ENGINEERING_TABLE.get());
+        //? if >=26.3 {
+        /*EngineeringTableBlockEntity table = helper.getBlockEntity(POS, EngineeringTableBlockEntity.class);
+        *///?} else {
         EngineeringTableBlockEntity table = helper.getBlockEntity(POS);
+        //?}
         table.items().setStackInSlot(EngineeringTableBlockEntity.INPUT, new ItemStack(ModItems.CYBEREYES.get()));
 
         int full = Components.of(helper.getLevel(), ModItems.CYBEREYES.get()).stream().mapToInt(ItemStack::getCount).sum();
@@ -66,7 +70,11 @@ public final class FabricationGameTests {
     @GameTest(template = "empty")
     public static void dismantlingNeedsRoom(GameTestHelper helper) {
         helper.setBlock(POS, ModBlocks.ENGINEERING_TABLE.get());
+        //? if >=26.3 {
+        /*EngineeringTableBlockEntity table = helper.getBlockEntity(POS, EngineeringTableBlockEntity.class);
+        *///?} else {
         EngineeringTableBlockEntity table = helper.getBlockEntity(POS);
+        //?}
         table.items().setStackInSlot(EngineeringTableBlockEntity.INPUT, new ItemStack(ModItems.CYBEREYES.get()));
         for (int i = 0; i < EngineeringTableBlockEntity.PARTS; i++) {
             table.items().setStackInSlot(EngineeringTableBlockEntity.FIRST_PART + i, new ItemStack(ModItems.BLUEPRINT.get()));
@@ -79,7 +87,11 @@ public final class FabricationGameTests {
     @GameTest(template = "empty")
     public static void blueprintBuildsImplant(GameTestHelper helper) {
         helper.setBlock(POS, ModBlocks.ENGINEERING_TABLE.get());
+        //? if >=26.3 {
+        /*EngineeringTableBlockEntity table = helper.getBlockEntity(POS, EngineeringTableBlockEntity.class);
+        *///?} else {
         EngineeringTableBlockEntity table = helper.getBlockEntity(POS);
+        //?}
         List<ItemStack> needs = Components.of(helper.getLevel(), ModItems.CYBEREYES.get());
         table.items().setStackInSlot(EngineeringTableBlockEntity.BLUEPRINT, BlueprintItem.of(ModItems.CYBEREYES.get()));
         helper.assertTrue(table.items().getStackInSlot(EngineeringTableBlockEntity.OUTPUT).isEmpty(), "no parts yet");
@@ -104,7 +116,11 @@ public final class FabricationGameTests {
     @GameTest(template = "empty")
     public static void scannerChanceGrowsWithCopies(GameTestHelper helper) {
         helper.setBlock(POS, ModBlocks.SCANNER.get());
+        //? if >=26.3 {
+        /*ScannerBlockEntity scanner = helper.getBlockEntity(POS, ScannerBlockEntity.class);
+        *///?} else {
         ScannerBlockEntity scanner = helper.getBlockEntity(POS);
+        //?}
         helper.assertValueEqual(scanner.data().get(1), 0, "nothing to scan");
         scanner.items().setStackInSlot(ScannerBlockEntity.SCAN, new ItemStack(ModItems.CYBEREYES.get()));
         int one = scanner.data().get(1);
@@ -119,14 +135,22 @@ public final class FabricationGameTests {
     @GameTest(template = "empty")
     public static void componentBoxKeepsContents(GameTestHelper helper) {
         helper.setBlock(POS, ModBlocks.COMPONENT_BOX.get());
+        //? if >=26.3 {
+        /*StorageBlockEntity box = helper.getBlockEntity(POS, StorageBlockEntity.class);
+        *///?} else {
         StorageBlockEntity box = helper.getBlockEntity(POS);
+        //?}
         ItemStack part = new ItemStack(BuiltInRegistries.ITEM.get(Ripperdoc.id(Components.ALL.get(0))), 5);
         helper.assertFalse(box.isItemValid(0, new ItemStack(Items.DIRT)), "only components");
         helper.assertTrue(box.isItemValid(0, part), "components fit");
         box.items().setStackInSlot(3, part);
 
         ItemContainerContents contents = box.collectComponents().get(DataComponents.CONTAINER);
+        //? if >=26.3 {
+        /*helper.assertTrue(contents != null && contents.nonEmptyItemCopyStream().anyMatch(s -> ItemStack.matches(s, part)), "contents go with the item");
+        *///?} else {
         helper.assertTrue(contents != null && contents.nonEmptyStream().anyMatch(s -> ItemStack.matches(s, part)), "contents go with the item");
+        //?}
         helper.succeed();
     }
 }

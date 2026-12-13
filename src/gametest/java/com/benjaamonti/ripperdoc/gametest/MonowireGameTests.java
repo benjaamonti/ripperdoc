@@ -43,7 +43,7 @@ public final class MonowireGameTests {
 
     private static void cleanUp(GameTestHelper helper, ServerPlayer player) {
         Grapple.retract(player);
-        player.getServer().getPlayerList().remove(player);
+        helper.getLevel().getServer().getPlayerList().remove(player);
         helper.setBlock(ANCHOR, Blocks.AIR);
     }
 

@@ -67,14 +67,26 @@ public final class TitaniumGameTests {
         for (ItemStack input : List.of(new ItemStack(ModItems.RAW_TITANIUM.get()),
                 new ItemStack(ModBlocks.TITANIUM_ORE_ITEM.get()), new ItemStack(ModBlocks.DEEPSLATE_TITANIUM_ORE_ITEM.get()))) {
             for (var type : List.of(RecipeType.SMELTING, RecipeType.BLASTING)) {
+                //? if >=26.3 {
+                /*var recipe = level.recipeAccess().getRecipeFor(type, new SingleRecipeInput(input), level);
+                *///?} else {
                 var recipe = level.getRecipeManager().getRecipeFor(type, new SingleRecipeInput(input), level);
+                //?}
                 helper.assertTrue(recipe.isPresent(), "no " + type + " recipe for " + input);
+                //? if >=26.3 {
+                /*ItemStack result = recipe.get().value().assemble(new SingleRecipeInput(input));
+                *///?} else {
                 ItemStack result = recipe.get().value().getResultItem(level.registryAccess());
+                //?}
                 helper.assertTrue(result.is(ModItems.TITANIUM_INGOT.get()), input + " smelts into " + result);
             }
         }
         for (String id : List.of("titanium_block", "raw_titanium_block", "titanium_ingot_from_titanium_block", "raw_titanium")) {
+            //? if >=26.3 {
+            /*helper.assertTrue(level.recipeAccess().byKey(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, Ripperdoc.id(id))).isPresent(), "missing recipe " + id);
+            *///?} else {
             helper.assertTrue(level.getRecipeManager().byKey(Ripperdoc.id(id)).isPresent(), "missing recipe " + id);
+            //?}
         }
         helper.succeed();
     }
@@ -100,14 +112,30 @@ public final class TitaniumGameTests {
     public static void titaniumOreGeneratesInTheOverworld(GameTestHelper helper) {
         var access = helper.getLevel().registryAccess();
         ResourceKey<PlacedFeature> key = ResourceKey.create(Registries.PLACED_FEATURE, Ripperdoc.id("ore_titanium"));
+        //? if >=26.3 {
+        /*var feature = access.lookupOrThrow(Registries.PLACED_FEATURE).get(key);
+        *///?} else {
         var feature = access.registryOrThrow(Registries.PLACED_FEATURE).getHolder(key);
+        //?}
         helper.assertTrue(feature.isPresent(), "titanium ore feature registered");
         for (var biome : List.of(Biomes.PLAINS, Biomes.DEEP_DARK, Biomes.DESERT)) {
+            //? if >=26.3 {
+            /*var features = access.lookupOrThrow(Registries.BIOME).getOrThrow(biome).value()
+            *///?} else {
             var features = access.registryOrThrow(Registries.BIOME).getHolderOrThrow(biome).value()
+            //?}
                     .getGenerationSettings().features().get(GenerationStep.Decoration.UNDERGROUND_ORES.ordinal());
+            //? if >=26.3 {
+            /*helper.assertTrue(features.contains(feature.get()), "titanium ore generates in " + biome.identifier());
+            *///?} else {
             helper.assertTrue(features.contains(feature.get()), "titanium ore generates in " + biome.location());
+            //?}
         }
+        //? if >=26.3 {
+        /*var nether = access.lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.NETHER_WASTES).value()
+        *///?} else {
         var nether = access.registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.NETHER_WASTES).value()
+        //?}
                 .getGenerationSettings().features();
         helper.assertFalse(nether.stream().anyMatch(set -> set.contains(feature.get())), "no titanium in the Nether");
         helper.succeed();

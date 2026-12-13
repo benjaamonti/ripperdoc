@@ -71,7 +71,7 @@ public final class ArmWeaponGameTests {
     }
 
     private static void cleanUp(ServerPlayer... players) {
-        for (ServerPlayer player : players) player.getServer().getPlayerList().remove(player);
+        for (ServerPlayer player : players) player.level().getServer().getPlayerList().remove(player);
     }
 
     @GameTest(template = "empty")
@@ -152,7 +152,11 @@ public final class ArmWeaponGameTests {
         install(player, ModItems.DRILL_FIST);
         settle(player);
         helper.assertTrue(player.hasCorrectToolForDrops(obsidian, helper.getLevel(), pos), "the drill mines obsidian");
+        //? if >=26.3 {
+        /*helper.assertTrue(player.getDestroySpeed(stone, pos) >= ArmUpgrades.DRILL_SPEED, "the drill digs like a diamond pickaxe");
+        *///?} else {
         helper.assertTrue(player.getDigSpeed(stone, pos) >= ArmUpgrades.DRILL_SPEED, "the drill digs like a diamond pickaxe");
+        //?}
         cleanUp(player);
         helper.succeed();
     }
@@ -206,7 +210,11 @@ public final class ArmWeaponGameTests {
         }
         Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(1, 7, 1));
         cow.setNoGravity(true);
+        //? if >=26.3 {
+        /*cow.setPermanentlyInvulnerable(false);
+        *///?} else {
         cow.setInvulnerable(false);
+        //?}
         var feet = helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 1.5));
 
         ServerPlayer bare = armed(helper);

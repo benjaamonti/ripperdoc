@@ -46,7 +46,7 @@ public final class MachineGunGameTests {
     }
 
     private static void cleanUp(ServerPlayer player) {
-        player.getServer().getPlayerList().remove(player);
+        player.level().getServer().getPlayerList().remove(player);
     }
 
     @GameTest(template = "empty", timeoutTicks = 40)

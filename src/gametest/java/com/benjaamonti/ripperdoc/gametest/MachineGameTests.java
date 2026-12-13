@@ -26,7 +26,11 @@ public final class MachineGameTests {
     public static void chargerFillsImplants(GameTestHelper helper) {
         BlockPos pos = new BlockPos(0, 1, 0);
         helper.setBlock(pos, ModBlocks.CHARGER.get());
+        //? if >=26.3 {
+        /*ChargerBlockEntity charger = helper.getBlockEntity(pos, ChargerBlockEntity.class);
+        *///?} else {
         ChargerBlockEntity charger = helper.getBlockEntity(pos);
+        //?}
         charger.energy().receiveEnergy(ChargerBlockEntity.CAPACITY, false);
         int before = charger.energy().getEnergyStored();
 
@@ -48,7 +52,7 @@ public final class MachineGameTests {
             helper.assertValueEqual(CyberwareManager.data(player).storedEnergy() - stored, gained, "no charge off the pad");
             helper.succeed();
         } finally {
-            player.getServer().getPlayerList().remove(player);
+            helper.getLevel().getServer().getPlayerList().remove(player);
         }
     }
 

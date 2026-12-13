@@ -57,7 +57,7 @@ public final class SkinUpgradeGameTests {
     }
 
     private static void cleanUp(ServerPlayer... players) {
-        for (ServerPlayer player : players) player.getServer().getPlayerList().remove(player);
+        for (ServerPlayer player : players) player.level().getServer().getPlayerList().remove(player);
     }
 
     private static boolean near(double a, double b) {
@@ -102,7 +102,11 @@ public final class SkinUpgradeGameTests {
     @GameTest(template = "empty")
     public static void faceplateShowsItsName(GameTestHelper helper) {
         ServerPlayer player = powered(helper);
+        //? if >=26.3 {
+        /*String real = player.getGameProfile().name();
+        *///?} else {
         String real = player.getGameProfile().getName();
+        //?}
         ItemStack plate = new ItemStack(ModItems.INTERCHANGEABLE_FACEPLATE.get());
         plate.set(DataComponents.CUSTOM_NAME, Component.literal("Johnny"));
         helper.assertValueEqual(install(player, plate), InstallResult.SUCCESS, "faceplate");

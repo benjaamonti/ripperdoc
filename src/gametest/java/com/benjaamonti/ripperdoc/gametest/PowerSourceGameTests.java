@@ -20,6 +20,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
@@ -42,7 +43,7 @@ public final class PowerSourceGameTests {
             test.accept(player);
             helper.succeed();
         } finally {
-            player.getServer().getPlayerList().remove(player);
+            helper.getLevel().getServer().getPlayerList().remove(player);
         }
     }
 
@@ -210,7 +211,7 @@ public final class PowerSourceGameTests {
             player.hurt(player.damageSources().fall(), 1.0f);
             helper.assertValueEqual(PowerSources.iridiumTurbine(player, turbine), 0, "a fall isn't a fight");
             player.invulnerableTime = 0;
-            player.hurt(player.damageSources().mobAttack(helper.spawn(net.minecraft.world.entity.EntityType.ZOMBIE, new BlockPos(1, 2, 1))), 1.0f);
+            player.hurt(player.damageSources().mobAttack(helper.spawn(EntityType.ZOMBIE, new BlockPos(1, 2, 1))), 1.0f);
             helper.assertValueEqual(PowerSources.iridiumTurbine(player, turbine), PowerSources.IRIDIUM_TURBINE_COMBAT, "fighting");
             helper.assertValueEqual(CyberwareManager.install(player, stack(ModItems.ARTERIAL_TURBINE.get()), true).result(),
                     InstallResult.INCOMPATIBLE, "doesn't mix with the plain turbine");
@@ -222,7 +223,11 @@ public final class PowerSourceGameTests {
 
     private static CombustionGeneratorBlockEntity generator(GameTestHelper helper, BlockPos pos) {
         helper.setBlock(pos, ModBlocks.COMBUSTION_GENERATOR.get());
+        //? if >=26.3 {
+        /*return helper.getBlockEntity(pos, CombustionGeneratorBlockEntity.class);
+        *///?} else {
         return helper.getBlockEntity(pos);
+        //?}
     }
 
     @GameTest(template = "empty")
@@ -258,7 +263,11 @@ public final class PowerSourceGameTests {
     public static void generatorFeedsAnAdjacentCharger(GameTestHelper helper) {
         CombustionGeneratorBlockEntity generator = generator(helper, new BlockPos(1, 1, 1));
         helper.setBlock(new BlockPos(2, 1, 1), ModBlocks.CHARGER.get());
+        //? if >=26.3 {
+        /*ChargerBlockEntity charger = helper.getBlockEntity(new BlockPos(2, 1, 1), ChargerBlockEntity.class);
+        *///?} else {
         ChargerBlockEntity charger = helper.getBlockEntity(new BlockPos(2, 1, 1));
+        //?}
         generator.items().setStackInSlot(CombustionGeneratorBlockEntity.FUEL, new ItemStack(Items.COAL));
         int ticks = 10;
         for (int i = 0; i < ticks; i++) generator.serverTick();

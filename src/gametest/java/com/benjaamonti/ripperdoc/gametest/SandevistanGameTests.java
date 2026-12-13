@@ -50,7 +50,7 @@ public final class SandevistanGameTests {
     private static void cleanUp(ServerPlayer... players) {
         for (ServerPlayer player : players) {
             Sandevistan.stop(player);
-            player.getServer().getPlayerList().remove(player);
+            player.level().getServer().getPlayerList().remove(player);
         }
     }
 
@@ -66,7 +66,7 @@ public final class SandevistanGameTests {
         ServerPlayer third = helper.makeMockServerPlayerInLevel();
         helper.assertValueEqual(install(third, ModItems.BERSERK), InstallResult.SUCCESS, "berserk");
         helper.assertValueEqual(install(third, ModItems.SANDEVISTAN), InstallResult.INCOMPATIBLE, "sandevistan beside berserk");
-        for (ServerPlayer player : new ServerPlayer[] {first, second, third}) player.getServer().getPlayerList().remove(player);
+        for (ServerPlayer player : new ServerPlayer[] {first, second, third}) helper.getLevel().getServer().getPlayerList().remove(player);
         helper.succeed();
     }
 

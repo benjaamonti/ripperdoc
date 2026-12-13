@@ -44,11 +44,19 @@ public final class PetGameTests {
         double speed = wolf.getAttributeValue(Attributes.MOVEMENT_SPEED);
 
         owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.PET_ARMOR_PLATING.get(), 2));
+        //? if >=26.3 {
+        /*owner.interactOn(wolf, InteractionHand.MAIN_HAND, wolf.position());
+        *///?} else {
         owner.interactOn(wolf, InteractionHand.MAIN_HAND);
+        //?}
         helper.assertTrue(PetImplants.get(wolf).has(PetImplant.ARMOR_PLATING), "using the plating on your wolf puts it in");
         helper.assertValueEqual(owner.getMainHandItem().getCount(), 1, "one plating used");
         helper.assertValueEqual(wolf.getAttributeValue(Attributes.ARMOR), armor + PetImplants.ARMOR_BONUS, "armor");
+        //? if >=26.3 {
+        /*owner.interactOn(wolf, InteractionHand.MAIN_HAND, wolf.position());
+        *///?} else {
         owner.interactOn(wolf, InteractionHand.MAIN_HAND);
+        //?}
         helper.assertValueEqual(owner.getMainHandItem().getCount(), 1, "a second plating doesn't go in");
 
         helper.assertValueEqual(PetImplants.install(owner, wolf, PetImplant.TITANIUM_JAW), Result.OK, "jaw");
@@ -69,7 +77,11 @@ public final class PetGameTests {
         // Shears while sneaking take the last implant out and give it back.
         owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHEARS));
         owner.setShiftKeyDown(true);
+        //? if >=26.3 {
+        /*owner.interactOn(wolf, InteractionHand.MAIN_HAND, wolf.position());
+        *///?} else {
         owner.interactOn(wolf, InteractionHand.MAIN_HAND);
+        //?}
         helper.assertFalse(PetImplants.get(wolf).has(PetImplant.LEG_SERVOS), "servos came out");
         helper.assertTrue(owner.getInventory().countItem(ModItems.PET_LEG_SERVOS.get()) == 1, "servos given back");
         helper.assertValueEqual(wolf.getAttributeValue(Attributes.MOVEMENT_SPEED), speed, "speed back to normal");
@@ -82,11 +94,23 @@ public final class PetGameTests {
         Wolf wolf = tamedWolf(helper, owner);
         PetImplants.install(owner, wolf, PetImplant.ARMOR_PLATING);
         PetImplants.install(owner, wolf, PetImplant.NANITE_REGENERATOR);
+        //? if >=26.3 {
+        /*net.minecraft.world.level.storage.TagValueOutput saved = net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, helper.getLevel().registryAccess()); wolf.saveWithoutId(saved); CompoundTag tag = saved.buildResult();
+        *///?} else {
         CompoundTag tag = wolf.saveWithoutId(new CompoundTag());
+        //?}
         wolf.discard();
 
+        //? if >=26.3 {
+        /*Wolf loaded = EntityType.WOLF.create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.LOAD);
+        *///?} else {
         Wolf loaded = EntityType.WOLF.create(helper.getLevel());
+        //?}
+        //? if >=26.3 {
+        /*loaded.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), tag));
+        *///?} else {
         loaded.load(tag);
+        //?}
         helper.assertValueEqual(loaded.getData(ModAttachments.PET_CYBERWARE),
                 new PetCyberware(java.util.List.of(PetImplant.ARMOR_PLATING, PetImplant.NANITE_REGENERATOR)), "implants saved");
         helper.getLevel().addFreshEntity(loaded);
@@ -104,7 +128,11 @@ public final class PetGameTests {
         wolf.setHealth(4);
         helper.runAfterDelay(PetImplants.REGEN_INTERVAL * 2 + 2, () -> {
             helper.assertTrue(wolf.getHealth() >= 5, "the nanites healed it: " + wolf.getHealth());
+            //? if >=26.3 {
+            /*wolf.kill(helper.getLevel());
+            *///?} else {
             wolf.kill();
+            //?}
             helper.runAfterDelay(2, () -> {
                 helper.assertItemEntityPresent(ModItems.PET_NANITE_REGENERATOR.get(), new BlockPos(0, 1, 0), 3);
                 helper.assertItemEntityPresent(ModItems.PET_TITANIUM_JAW.get(), new BlockPos(0, 1, 0), 3);

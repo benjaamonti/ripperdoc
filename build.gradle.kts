@@ -64,6 +64,10 @@ stonecutter {
             // NeoForge's slot-based item handlers and energy storage are gone; the mod keeps small
             // versions of them in its compat package.
             replace("net.neoforged.neoforge.items.", "com.benjaamonti.ripperdoc.compat.items.")
+            // Game tests are registry entries now; the tests keep their annotations, read by the gametest compat package.
+            replace("import net.minecraft.gametest.framework.GameTest;", "import com.benjaamonti.ripperdoc.gametest.compat.GameTest;")
+            replace("net.neoforged.neoforge.gametest.GameTestHolder", "com.benjaamonti.ripperdoc.gametest.compat.GameTestHolder")
+            replace("net.neoforged.neoforge.gametest.PrefixGameTestTemplate", "com.benjaamonti.ripperdoc.gametest.compat.PrefixGameTestTemplate")
             replace("net.neoforged.neoforge.energy.EnergyStorage", "com.benjaamonti.ripperdoc.compat.energy.EnergyStorage")
             replace("Capabilities.EnergyStorage.BLOCK", "Capabilities.Energy.BLOCK")
             replace("DataComponentInput", "net.minecraft.core.component.DataComponentGetter")

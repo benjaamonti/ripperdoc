@@ -79,7 +79,7 @@ public final class ImplantedMobGameTests {
     }
 
     private static void cleanUp(ServerPlayer... players) {
-        for (ServerPlayer player : players) player.getServer().getPlayerList().remove(player);
+        for (ServerPlayer player : players) player.level().getServer().getPlayerList().remove(player);
     }
 
     @GameTest(template = "empty")
@@ -136,7 +136,11 @@ public final class ImplantedMobGameTests {
         // enough to tick, so hold it loaded for the length of the test.
         BlockPos creeperPos = helper.absolutePos(new BlockPos(1, 2, 6));
         int chunkX = creeperPos.getX() >> 4, chunkZ = creeperPos.getZ() >> 4;
+        //? if >=26.3 {
+        /*boolean wasForced = helper.getLevel().getForceLoadedChunks().contains(net.minecraft.world.level.ChunkPos.pack(chunkX, chunkZ));
+        *///?} else {
         boolean wasForced = helper.getLevel().getForcedChunks().contains(net.minecraft.world.level.ChunkPos.asLong(chunkX, chunkZ));
+        //?}
         if (!wasForced) helper.getLevel().setChunkForced(chunkX, chunkZ, true);
         EmpCreeper creeper = helper.spawn(ModEntities.EMP_CREEPER.get(), new BlockPos(1, 2, 6));
         creeper.equip();
@@ -173,7 +177,11 @@ public final class ImplantedMobGameTests {
 
         Zombie victim = helper.spawn(EntityType.ZOMBIE, new BlockPos(3, 2, 2));
         victim.setNoAi(true);
+        //? if >=26.3 {
+        /*blades.doHurtTarget(helper.getLevel(), victim);
+        *///?} else {
         blades.doHurtTarget(victim);
+        //?}
         helper.assertTrue(victim.hasEffect(MobEffects.WITHER), "the blades leave it bleeding");
         helper.succeed();
     }
@@ -203,13 +211,21 @@ public final class ImplantedMobGameTests {
     public static void chromedWardenAlwaysDropsItsSonar(GameTestHelper helper) {
         ChromedWarden warden = helper.spawn(ModEntities.CHROMED_WARDEN.get(), new BlockPos(2, 2, 2));
         warden.equip();
+        //? if >=26.3 {
+        /*warden.kill(helper.getLevel());
+        *///?} else {
         warden.kill();
+        //?}
         helper.succeedWhen(() -> helper.assertItemEntityPresent(ModItems.SONAR_IMPLANT.get(), new BlockPos(2, 2, 2), 3.0));
     }
 
     @GameTest(template = "empty")
     public static void replacementsTakeTheirPlace(GameTestHelper helper) {
+        //? if >=26.3 {
+        /*PiglinBrute brute = EntityType.PIGLIN_BRUTE.create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.LOAD);
+        *///?} else {
         PiglinBrute brute = EntityType.PIGLIN_BRUTE.create(helper.getLevel());
+        //?}
         Vec3 spot = helper.absoluteVec(new Vec3(1.5, 2, 1.5));
         brute.moveTo(spot.x, spot.y, spot.z, 90, 0);
         brute.setPersistenceRequired();
@@ -219,7 +235,11 @@ public final class ImplantedMobGameTests {
         helper.assertTrue(elite.isPersistenceRequired(), "stays like the brute would");
         helper.assertFalse(elite.implants().isEmpty(), "chromed");
 
+        //? if >=26.3 {
+        /*Warden plain = EntityType.WARDEN.create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.LOAD);
+        *///?} else {
         Warden plain = EntityType.WARDEN.create(helper.getLevel());
+        //?}
         Vec3 wardenSpot = helper.absoluteVec(new Vec3(4.5, 2, 4.5));
         plain.moveTo(wardenSpot.x, wardenSpot.y, wardenSpot.z, 0, 0);
         ChromedWarden chromed = MobReplacements.replaceWarden(helper.getLevel(), plain);

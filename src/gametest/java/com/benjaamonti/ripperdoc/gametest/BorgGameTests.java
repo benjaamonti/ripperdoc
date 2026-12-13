@@ -65,7 +65,7 @@ public final class BorgGameTests {
             helper.succeed();
         } finally {
             Trial.dismissSquad(player);
-            player.getServer().getPlayerList().remove(player);
+            helper.getLevel().getServer().getPlayerList().remove(player);
         }
     }
 
@@ -77,7 +77,7 @@ public final class BorgGameTests {
             helper.succeed();
         } finally {
             Trial.dismissSquad(player);
-            player.getServer().getPlayerList().remove(player);
+            helper.getLevel().getServer().getPlayerList().remove(player);
         }
     }
 
@@ -240,7 +240,11 @@ public final class BorgGameTests {
         RipperdocConfig.FULL_BORG_MAX_HUMANITY.set(RipperdocConfig.MAX_HUMANITY.get());
 
         SurgeryChamberBlock.Machine machine = buildChamber(helper);
+        //? if >=26.3 {
+        /*SurgeryChamberBlockEntity surgeon = helper.getBlockEntity(new BlockPos(1, 1, 0), SurgeryChamberBlockEntity.class);
+        *///?} else {
         SurgeryChamberBlockEntity surgeon = helper.getBlockEntity(new BlockPos(1, 1, 0));
+        //?}
         ServerPlayer player = readyPatient(helper, machine, surgeon);
         surgeon.onPatientLay(player);
         helper.assertTrue(surgeon.isOperating(), "the final surgery should start");
@@ -255,7 +259,7 @@ public final class BorgGameTests {
             Trial.lose(player);
             RipperdocConfig.FULL_BORG_SURGERY_SECONDS.set(previousSeconds);
             RipperdocConfig.FULL_BORG_MAX_HUMANITY.set(previousHumanity);
-            player.getServer().getPlayerList().remove(player);
+            helper.getLevel().getServer().getPlayerList().remove(player);
         });
     }
 
@@ -265,7 +269,11 @@ public final class BorgGameTests {
         RipperdocConfig.FULL_BORG_MAX_HUMANITY.set(RipperdocConfig.MAX_HUMANITY.get());
 
         SurgeryChamberBlock.Machine machine = buildChamber(helper);
+        //? if >=26.3 {
+        /*SurgeryChamberBlockEntity surgeon = helper.getBlockEntity(new BlockPos(1, 1, 0), SurgeryChamberBlockEntity.class);
+        *///?} else {
         SurgeryChamberBlockEntity surgeon = helper.getBlockEntity(new BlockPos(1, 1, 0));
+        //?}
         ServerPlayer player = TestPlayers.survivor(helper);
         BlockPos exit = machine.exit();
         player.moveTo(exit.getX() + 0.5, exit.getY(), exit.getZ() + 0.5);
@@ -287,7 +295,7 @@ public final class BorgGameTests {
             helper.assertValueEqual(FinalSurgery.state(player).stage(), BorgState.Stage.NONE, "stage");
             helper.assertTrue(player.getInventory().contains(stack(ModItems.NEURAL_CORE.get())), "the core came back");
             RipperdocConfig.FULL_BORG_MAX_HUMANITY.set(previousHumanity);
-            player.getServer().getPlayerList().remove(player);
+            helper.getLevel().getServer().getPlayerList().remove(player);
         });
     }
 
@@ -297,7 +305,11 @@ public final class BorgGameTests {
         RipperdocConfig.FULL_BORG_MAX_HUMANITY.set(RipperdocConfig.MAX_HUMANITY.get());
 
         SurgeryChamberBlock.Machine machine = buildChamber(helper);
+        //? if >=26.3 {
+        /*SurgeryChamberBlockEntity surgeon = helper.getBlockEntity(new BlockPos(1, 1, 0), SurgeryChamberBlockEntity.class);
+        *///?} else {
         SurgeryChamberBlockEntity surgeon = helper.getBlockEntity(new BlockPos(1, 1, 0));
+        //?}
         ServerPlayer player = TestPlayers.survivor(helper);
         BlockPos exit = machine.exit();
         player.moveTo(exit.getX() + 0.5, exit.getY(), exit.getZ() + 0.5);
@@ -321,7 +333,7 @@ public final class BorgGameTests {
             surgeon.cancel();
             helper.assertTrue(player.getInventory().contains(stack(ModItems.NEURAL_CORE.get())), "taking the machine down gives the core back");
             RipperdocConfig.FULL_BORG_MAX_HUMANITY.set(previousHumanity);
-            player.getServer().getPlayerList().remove(player);
+            helper.getLevel().getServer().getPlayerList().remove(player);
             helper.succeed();
         });
     }
@@ -350,7 +362,11 @@ public final class BorgGameTests {
                     mob -> Trial.isSquadOf(mob, player.getUUID())).size();
             helper.assertTrue(squad >= 2, "a squad came, got " + squad);
 
+            //? if >=26.3 {
+            /*player.kill(helper.getLevel());
+            *///?} else {
             player.kill();
+            //?}
             helper.assertValueEqual(FinalSurgery.state(player).stage(), BorgState.Stage.NONE, "dying ends the trial");
             helper.assertFalse(CyberwareManager.data(player).isBorg(), "no conversion");
             long left = level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, around,
@@ -448,7 +464,11 @@ public final class BorgGameTests {
         BlockPos at = new BlockPos(2, 2, 2);
         Cyberpsycho psycho = helper.spawn(ModEntities.CYBERPSYCHO.get(), at);
         psycho.equip();
+        //? if >=26.3 {
+        /*psycho.kill(helper.getLevel());
+        *///?} else {
         psycho.kill();
+        //?}
         helper.succeedWhen(() -> {
             AABB box = new AABB(helper.absolutePos(at)).inflate(3);
             long cores = helper.getLevel().getEntitiesOfClass(ItemEntity.class, box).stream()
@@ -466,7 +486,11 @@ public final class BorgGameTests {
         psycho.equip();
         helper.assertTrue(psycho.isLesser(), "lesser");
         helper.assertTrue(psycho.getMaxHealth() < Cyberpsycho.MAX_HEALTH, "weaker than the real thing");
+        //? if >=26.3 {
+        /*psycho.kill(helper.getLevel());
+        *///?} else {
         psycho.kill();
+        //?}
         helper.runAfterDelay(10, () -> {
             AABB box = new AABB(helper.absolutePos(at)).inflate(3);
             long cores = helper.getLevel().getEntitiesOfClass(ItemEntity.class, box).stream()
@@ -525,9 +549,17 @@ public final class BorgGameTests {
         ServerLevel level = helper.getLevel();
         for (ItemLike ore : List.of(ModBlocks.DEEPSLATE_IRIDIUM_ORE_ITEM.get(), ModBlocks.END_IRIDIUM_ORE_ITEM.get())) {
             for (var type : List.of(RecipeType.SMELTING, RecipeType.BLASTING)) {
+                //? if >=26.3 {
+                /*var recipe = level.recipeAccess().getRecipeFor(type, new SingleRecipeInput(stack(ore)), level);
+                *///?} else {
                 var recipe = level.getRecipeManager().getRecipeFor(type, new SingleRecipeInput(stack(ore)), level);
+                //?}
                 helper.assertTrue(recipe.isPresent(), "no " + type + " recipe for " + ore.asItem());
+                //? if >=26.3 {
+                /*helper.assertTrue(recipe.get().value().assemble(new SingleRecipeInput(stack(ore))).is(ModItems.IRIDIUM_SCRAP.get()),
+                *///?} else {
                 helper.assertTrue(recipe.get().value().getResultItem(level.registryAccess()).is(ModItems.IRIDIUM_SCRAP.get()),
+                //?}
                         ore.asItem() + " smelts into scrap");
             }
         }
@@ -539,9 +571,17 @@ public final class BorgGameTests {
                     "an iron pickaxe can't mine iridium");
         }
         for (String id : List.of("iridium_ingot", "iridium_block", "iridium_ingot_from_iridium_block", "iridium_forge")) {
+            //? if >=26.3 {
+            /*helper.assertTrue(level.recipeAccess().byKey(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, Ripperdoc.id(id))).isPresent(), "missing recipe " + id);
+            *///?} else {
             helper.assertTrue(level.getRecipeManager().byKey(Ripperdoc.id(id)).isPresent(), "missing recipe " + id);
+            //?}
         }
+        //? if >=26.3 {
+        /*var placed = level.registryAccess().lookupOrThrow(Registries.PLACED_FEATURE);
+        *///?} else {
         var placed = level.registryAccess().registryOrThrow(Registries.PLACED_FEATURE);
+        //?}
         for (String id : List.of("ore_iridium_deepslate", "ore_iridium_end")) {
             helper.assertTrue(placed.containsKey(ResourceKey.create(Registries.PLACED_FEATURE, Ripperdoc.id(id))),
                     "missing placed feature " + id);

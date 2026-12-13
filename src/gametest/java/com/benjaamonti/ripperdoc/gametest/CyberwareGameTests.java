@@ -53,7 +53,7 @@ public final class CyberwareGameTests {
             test.accept(player);
             helper.succeed();
         } finally {
-            player.getServer().getPlayerList().remove(player);
+            helper.getLevel().getServer().getPlayerList().remove(player);
         }
     }
 
@@ -437,7 +437,11 @@ public final class CyberwareGameTests {
     @SuppressWarnings("removal")
     public static void surgeryChamberOperates(GameTestHelper helper) {
         SurgeryChamberBlock.Machine machine = buildChamber(helper);
+        //? if >=26.3 {
+        /*SurgeryChamberBlockEntity surgeon = helper.getBlockEntity(new BlockPos(1, 1, 0), SurgeryChamberBlockEntity.class);
+        *///?} else {
         SurgeryChamberBlockEntity surgeon = helper.getBlockEntity(new BlockPos(1, 1, 0));
+        //?}
         helper.assertTrue(machine.equals(surgeon.chamber()), "the block entity at the foot runs the machine");
         helper.assertTrue(helper.getLevel().getBlockEntity(machine.part(1, 2, 1)) == null, "the other parts have none");
 
@@ -452,7 +456,11 @@ public final class CyberwareGameTests {
         helper.assertTrue(surgeon.isOperating(), "operation should start");
         helper.assertTrue(player.isSleeping() && machine.bed().equals(player.getSleepingPos().orElse(null)),
                 "the patient lies on the table");
+        //? if >=26.3 {
+        /*helper.assertTrue(player.getRespawnConfig() == null, "the table is not a bed: no spawn point");
+        *///?} else {
         helper.assertTrue(player.getRespawnPosition() == null, "the table is not a bed: no spawn point");
+        //?}
 
         helper.succeedWhen(() -> {
             helper.assertFalse(surgeon.isOperating(), "still operating");
@@ -462,15 +470,23 @@ public final class CyberwareGameTests {
             helper.assertTrue(surgeon.staged().getStackInSlot(0).isEmpty(), "staged slot used up");
             helper.assertFalse(player.isSleeping(), "the patient gets up");
             helper.assertTrue(player.blockPosition().equals(machine.exit()), "at the foot of the machine");
+            //? if >=26.3 {
+            /*helper.assertTrue(player.getRespawnConfig() == null, "still no spawn point");
+            *///?} else {
             helper.assertTrue(player.getRespawnPosition() == null, "still no spawn point");
-            player.getServer().getPlayerList().remove(player);
+            //?}
+            helper.getLevel().getServer().getPlayerList().remove(player);
         });
     }
 
     @GameTest(template = "empty", timeoutTicks = 200, batch = "surgery_get_up")
     public static void thePatientStaysOnTheTableUntilItsDone(GameTestHelper helper) {
         SurgeryChamberBlock.Machine machine = buildChamber(helper);
+        //? if >=26.3 {
+        /*SurgeryChamberBlockEntity surgeon = helper.getBlockEntity(new BlockPos(1, 1, 0), SurgeryChamberBlockEntity.class);
+        *///?} else {
         SurgeryChamberBlockEntity surgeon = helper.getBlockEntity(new BlockPos(1, 1, 0));
+        //?}
         ServerPlayer player = TestPlayers.survivor(helper);
         BlockPos exit = machine.exit();
         player.moveTo(exit.getX() + 0.5, exit.getY(), exit.getZ() + 0.5);
@@ -494,14 +510,18 @@ public final class CyberwareGameTests {
             helper.assertFalse(surgeon.isOperating(), "still operating");
             helper.assertValueEqual(CyberwareManager.data(player).countInstalled(ModItems.CYBEREYES.get()), 1, "cybereyes installed");
             helper.assertFalse(player.isSleeping(), "the patient gets up at the end");
-            player.getServer().getPlayerList().remove(player);
+            helper.getLevel().getServer().getPlayerList().remove(player);
         });
     }
 
     @GameTest(template = "empty", timeoutTicks = 100, batch = "surgery_attack")
     public static void anAttackStopsTheSurgeryAndFreesThePatient(GameTestHelper helper) {
         SurgeryChamberBlock.Machine machine = buildChamber(helper);
+        //? if >=26.3 {
+        /*SurgeryChamberBlockEntity surgeon = helper.getBlockEntity(new BlockPos(1, 1, 0), SurgeryChamberBlockEntity.class);
+        *///?} else {
         SurgeryChamberBlockEntity surgeon = helper.getBlockEntity(new BlockPos(1, 1, 0));
+        //?}
         ServerPlayer player = TestPlayers.survivor(helper);
         BlockPos exit = machine.exit();
         player.moveTo(exit.getX() + 0.5, exit.getY(), exit.getZ() + 0.5);
@@ -521,14 +541,18 @@ public final class CyberwareGameTests {
             helper.assertFalse(player.isSleeping(), "the patient is let go");
             helper.assertValueEqual(CyberwareManager.data(player).countInstalled(ModItems.CYBEREYES.get()), 0, "nothing installed");
             helper.assertTrue(surgeon.staged().getStackInSlot(0).is(ModItems.CYBEREYES.get()), "the part stays in the chamber");
-            player.getServer().getPlayerList().remove(player);
+            helper.getLevel().getServer().getPlayerList().remove(player);
         });
     }
 
     @GameTest(template = "empty", timeoutTicks = 20, batch = "surgery_break")
     public static void breakingOnePartTakesTheWholeChamber(GameTestHelper helper) {
         SurgeryChamberBlock.Machine machine = buildChamber(helper);
+        //? if >=26.3 {
+        /*SurgeryChamberBlockEntity surgeon = helper.getBlockEntity(new BlockPos(1, 1, 0), SurgeryChamberBlockEntity.class);
+        *///?} else {
         SurgeryChamberBlockEntity surgeon = helper.getBlockEntity(new BlockPos(1, 1, 0));
+        //?}
         surgeon.staged().setStackInSlot(0, stack(ModItems.CYBEREYES.get()));
         helper.getLevel().destroyBlock(machine.part(2, 2, 2), true);
         helper.assertTrue(helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, machine.box().inflate(2),
@@ -547,7 +571,11 @@ public final class CyberwareGameTests {
     public static void anOldRobosurgeonEmptiesItselfIntoItsItem(GameTestHelper helper) {
         BlockPos pos = new BlockPos(1, 1, 1);
         helper.setBlock(pos, ModBlocks.LEGACY_ROBOSURGEON.get());
+        //? if >=26.3 {
+        /*LegacyRobosurgeonBlock.Leftover old = helper.getBlockEntity(pos, LegacyRobosurgeonBlock.Leftover.class);
+        *///?} else {
         LegacyRobosurgeonBlock.Leftover old = helper.getBlockEntity(pos);
+        //?}
         old.staged().setStackInSlot(0, stack(ModItems.CYBEREYES.get()));
         helper.succeedWhen(() -> {
             helper.assertBlockNotPresent(ModBlocks.LEGACY_ROBOSURGEON.get(), pos);
@@ -560,7 +588,11 @@ public final class CyberwareGameTests {
     @SuppressWarnings("removal")
     public static void surgeryOnSomeoneElseNeedsTheirConsent(GameTestHelper helper) {
         SurgeryChamberBlock.Machine machine = buildChamber(helper);
+        //? if >=26.3 {
+        /*SurgeryChamberBlockEntity surgeon = helper.getBlockEntity(new BlockPos(1, 1, 0), SurgeryChamberBlockEntity.class);
+        *///?} else {
         SurgeryChamberBlockEntity surgeon = helper.getBlockEntity(new BlockPos(1, 1, 0));
+        //?}
         BlockPos table = machine.part(1, 0, 1);
 
         ServerPlayer patient = helper.makeMockServerPlayerInLevel();
@@ -601,8 +633,8 @@ public final class CyberwareGameTests {
             helper.assertTrue(patient.getInventory().contains(new ItemStack(ModItems.naturalPart(Essential.EYES))), "and their natural eyes");
             helper.assertValueEqual(surgeon.staged().getStackInSlot(0).getCount(), 1, "the spare cybereyes wait for the doctor");
             helper.assertTrue(surgeon.isPlanner(doctor), "the chamber stays the doctor's while it holds their parts");
-            patient.getServer().getPlayerList().remove(patient);
-            doctor.getServer().getPlayerList().remove(doctor);
+            helper.getLevel().getServer().getPlayerList().remove(patient);
+            helper.getLevel().getServer().getPlayerList().remove(doctor);
         });
     }
 
@@ -631,7 +663,11 @@ public final class CyberwareGameTests {
 
             ItemStack worn = stack(ModItems.BONELACING.get());
             Wear.set(worn, Wear.MAX);
+            //? if >=26.3 {
+            /*AnvilUpdateEvent anvil = new AnvilUpdateEvent(worn, new ItemStack(BuiltInRegistries.ITEM.get(Ripperdoc.id("chrome_plating")), 3), "", ItemStack.EMPTY, 0, 0, player);
+            *///?} else {
             AnvilUpdateEvent anvil = new AnvilUpdateEvent(worn, new ItemStack(BuiltInRegistries.ITEM.get(Ripperdoc.id("chrome_plating")), 3), "", 0, player);
+            //?}
             Wear.onAnvil(anvil);
             helper.assertValueEqual(Wear.get(anvil.getOutput()), Wear.MAX - 3 * Wear.REPAIR_PER_PLATING, "three platings repair three quarters");
             helper.assertValueEqual(anvil.getMaterialCost(), 3, "uses three platings");
@@ -663,7 +699,11 @@ public final class CyberwareGameTests {
             var server = helper.getLevel().getServer();
             try {
                 server.getCommands().getDispatcher().execute("ripperdoc reset @s",
+                        //? if >=26.3 {
+                        /*player.createCommandSourceStack().withPermission(net.minecraft.server.permissions.LevelBasedPermissionSet.OWNER).withSuppressedOutput());
+                        *///?} else {
                         player.createCommandSourceStack().withPermission(4).withSuppressedOutput());
+                        //?}
             } catch (Exception e) {
                 throw new IllegalStateException("reset failed: " + e.getMessage(), e);
             }
