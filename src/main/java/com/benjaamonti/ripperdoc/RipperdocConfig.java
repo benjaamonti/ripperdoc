@@ -70,6 +70,7 @@ public final class RipperdocConfig {
     public static final ModConfigSpec.IntValue RIPPERDOC_VISIT_MINUTES;
     public static final ModConfigSpec.IntValue RIPPERDOC_VISIT_CHANCE;
     public static final ModConfigSpec.DoubleValue RIPPERDOC_PRICE_MULTIPLIER;
+    public static final ModConfigSpec.IntValue CYBERPSYCHO_AFTER_SALES;
     public static final ModConfigSpec.IntValue NETRUN_RANGE;
     public static final ModConfigSpec.IntValue CYBERDECK_RAM;
     public static final ModConfigSpec.IntValue RAM_REGEN_SECONDS;
@@ -266,6 +267,9 @@ public final class RipperdocConfig {
         RIPPERDOC_PRICE_MULTIPLIER = builder
                 .comment("Multiplies what the ripperdoc charges to install an implant.")
                 .defineInRange("installPriceMultiplier", 1.0, 0.0, 10.0);
+        CYBERPSYCHO_AFTER_SALES = builder
+                .comment("Every this many trades and installs at a clinic's ripperdoc, a cyberpsycho comes for their chrome. 0 turns it off.")
+                .defineInRange("cyberpsychoAfterSales", 8, 0, 1000);
         builder.pop();
 
         SPEC = builder.build();

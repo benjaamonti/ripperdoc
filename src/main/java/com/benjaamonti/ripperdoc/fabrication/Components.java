@@ -65,10 +65,11 @@ public final class Components {
         List<Item> items = new ArrayList<>();
         for (Item item : BuiltInRegistries.ITEM) {
             if (!BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(Ripperdoc.MOD_ID)) continue;
-            // The creative capacitor is for testing and the sonar only comes off a chromed warden,
-            // so neither has a recipe.
+            // The creative capacitor is for testing, the sonar only comes off a chromed warden and the
+            // psycho drive only off a cyberpsycho, so none of them has a recipe.
             boolean implant = item instanceof ImplantItem implantItem && !implantItem.isNatural()
-                    && item != ModItems.CREATIVE_CAPACITOR.get() && item != ModItems.SONAR_IMPLANT.get();
+                    && item != ModItems.CREATIVE_CAPACITOR.get() && item != ModItems.SONAR_IMPLANT.get()
+                    && item != ModItems.PSYCHO_DRIVE.get();
             if (implant || item instanceof KatanaItem || item instanceof ArmorItem
                     || item instanceof com.benjaamonti.ripperdoc.pet.PetImplantItem) items.add(item);
         }

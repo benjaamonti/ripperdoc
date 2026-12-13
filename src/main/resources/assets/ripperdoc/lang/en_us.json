@@ -685,5 +685,14 @@
   "ripperdoc.configuration.visitChance": "Visit chance (%)",
   "ripperdoc.configuration.installPriceMultiplier": "Install price multiplier",
   "ripperdoc.guide.ripperdoc": "The Ripperdoc",
-  "ripperdoc.guide.ripperdoc.text": "Now and then a **Ripperdoc** comes to see you, the way the wandering trader does, and stays for two days.\n\nTalk to them to trade: they sell parts, neuropozyne, a couple of new implants and pet implants, and they buy titanium.\n\nTalk to them with an implant in your hand for a quote: the price in emeralds, the humanity it will cost and what comes out to make room. Pay, and it goes in on the spot, no robosurgeon needed. It's the quickest way to get your first implant, but you'll be dizzy for a moment, and they won't touch a broken part.\n\nSome ripperdocs have settled down in a **clinic**, a concrete room with a cyan sign out in the plains, forests, taigas, savannas and deserts. They never leave and restock every day."
+  "ripperdoc.guide.ripperdoc.text": "Now and then a **Ripperdoc** comes to see you, the way the wandering trader does, and stays for two days.\n\nTalk to them to trade: they sell parts, neuropozyne, a couple of new implants and pet implants, and they buy titanium.\n\nTalk to them with an implant in your hand for a quote: the price in emeralds, the humanity it will cost and what comes out to make room. Pay, and it goes in on the spot, no robosurgeon needed. It's the quickest way to get your first implant, but you'll be dizzy for a moment, and they won't touch a broken part.\n\nSome ripperdocs have settled down in a **clinic**, a concrete room with a cyan sign out in the plains, forests, taigas, savannas and deserts. They never leave and restock every day.\n\nA busy clinic draws attention. Every few sales the ripperdoc warns you, and soon after a **Cyberpsycho** comes for the chrome: a boss with mantis blades that lunges across the gap and gets faster and meaner below half health. It always drops two **military-grade** implants, which cost a third less humanity and wear half as fast, and sometimes its **Psycho Drive**, which nothing else carries.",
+  "item.ripperdoc.psycho_drive": "Psycho Drive",
+  "item.ripperdoc.psycho_drive.desc": "Every kill heals you two hearts and drives you on: stronger and faster for 6 seconds. Only a Cyberpsycho carries one.",
+  "item.ripperdoc.cyberpsycho_spawn_egg": "Cyberpsycho Spawn Egg",
+  "entity.ripperdoc.cyberpsycho": "Cyberpsycho",
+  "ripperdoc.npc.cyberpsycho_warning": "The ripperdoc: \"Word gets around about the chrome in here. Someone's coming for it. Watch yourself.\"",
+  "ripperdoc.cyberpsycho.arrives": "A cyberpsycho has come for the clinic's chrome",
+  "ripperdoc.quality.military_grade": "Military-grade: costs less humanity and wears half as fast",
+  "ripperdoc.quality.military_grade.name": "Military-grade %s",
+  "ripperdoc.configuration.cyberpsychoAfterSales": "Cyberpsycho after this many sales"
 }

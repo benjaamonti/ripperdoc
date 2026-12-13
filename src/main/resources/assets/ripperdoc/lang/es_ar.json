@@ -685,5 +685,14 @@
   "ripperdoc.configuration.visitChance": "Chance de visita (%)",
   "ripperdoc.configuration.installPriceMultiplier": "Multiplicador del precio de instalación",
   "ripperdoc.guide.ripperdoc": "El ripperdoc",
-  "ripperdoc.guide.ripperdoc.text": "Cada tanto te visita un **ripperdoc**, como el comerciante errante, y se queda dos días.\n\nHablale para comerciar: vende componentes, neuropozina, un par de implantes nuevos e implantes para mascotas, y compra titanio.\n\nHablale con un implante en la mano y te pasa un presupuesto: el precio en esmeraldas, la humanidad que te va a costar y qué sale para hacerle lugar. Pagás y te lo pone en el momento, sin robocirujano. Es la forma más rápida de tener tu primer implante, pero vas a quedar mareado un rato, y no toca piezas rotas.\n\nAlgunos ripperdocs se instalaron en una **clínica**, un cuarto de concreto con un cartel cian en llanuras, bosques, taigas, sabanas y desiertos. No se van nunca y reponen stock todos los días."
+  "ripperdoc.guide.ripperdoc.text": "Cada tanto te visita un **ripperdoc**, como el comerciante errante, y se queda dos días.\n\nHablale para comerciar: vende componentes, neuropozina, un par de implantes nuevos e implantes para mascotas, y compra titanio.\n\nHablale con un implante en la mano y te pasa un presupuesto: el precio en esmeraldas, la humanidad que te va a costar y qué sale para hacerle lugar. Pagás y te lo pone en el momento, sin robocirujano. Es la forma más rápida de tener tu primer implante, pero vas a quedar mareado un rato, y no toca piezas rotas.\n\nAlgunos ripperdocs se instalaron en una **clínica**, un cuarto de concreto con un cartel cian en llanuras, bosques, taigas, sabanas y desiertos. No se van nunca y reponen stock todos los días.\n\nUna clínica con mucho movimiento llama la atención. Cada tantas ventas el ripperdoc te avisa, y al rato llega un **ciberpsicópata** a buscar el cromo: un jefe con cuchillas mantis que se te tira encima y se vuelve más rápido y más bravo por debajo de la mitad de vida. Siempre suelta dos implantes de **grado militar**, que cuestan un tercio menos de humanidad y se gastan la mitad, y a veces su **Impulsor psicótico**, que no lleva nadie más.",
+  "item.ripperdoc.psycho_drive": "Impulsor psicótico",
+  "item.ripperdoc.psycho_drive.desc": "Cada muerte te cura dos corazones y te empuja: más fuerza y velocidad durante 6 segundos. Solo lo lleva un ciberpsicópata.",
+  "item.ripperdoc.cyberpsycho_spawn_egg": "Huevo generador de ciberpsicópata",
+  "entity.ripperdoc.cyberpsycho": "Ciberpsicópata",
+  "ripperdoc.npc.cyberpsycho_warning": "El ripperdoc: \"Se corre la voz del cromo que hay acá. Alguien viene a buscarlo. Cuidate.\"",
+  "ripperdoc.cyberpsycho.arrives": "Un ciberpsicópata vino por el cromo de la clínica",
+  "ripperdoc.quality.military_grade": "Grado militar: cuesta menos humanidad y se gasta la mitad",
+  "ripperdoc.quality.military_grade.name": "%s de grado militar",
+  "ripperdoc.configuration.cyberpsychoAfterSales": "Ciberpsicópata cada tantas ventas"
 }

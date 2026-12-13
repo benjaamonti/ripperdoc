@@ -175,6 +175,15 @@ crafted from a book and redstone dust.
   for good and restocks every day. `/locate structure ripperdoc:clinic` finds one; a
   datapack can change where they appear (`data/ripperdoc/tags/worldgen/biome/has_structure/clinic.json`)
   or how far apart (`data/ripperdoc/worldgen/structure_set/clinic.json`).
+- **Cyberpsychos.** A busy clinic draws attention. Every 8 sales at a clinic, its
+  ripperdoc warns anyone nearby, and half a minute later a cyberpsycho shows up 10 to 20
+  blocks away, with a boss bar. It's chromed to the eyes: two titanium mantis blades,
+  subdermal armor, reinforced tendons and wired reflexes. It lunges across gaps, and below
+  half health it goes into a frenzy, faster and hitting harder. The ripperdoc keeps away
+  from it. When it dies it drops two **military-grade** implants, which cost a third less
+  humanity and wear half as fast, emeralds, and now and then its **Psycho Drive**: a brain
+  implant that can't be built, where every kill heals two hearts and gives you Strength
+  and Speed for a few seconds. A spawn egg is in the creative tab.
 - **Titanium.** The premium metal. Titanium ore generates in the Overworld from
   y 32 down to bedrock, most of it around y -16, so you'll find it in deepslate more
   often than in stone. It needs an iron pickaxe and drops raw titanium (more with
@@ -201,7 +210,8 @@ crafted from a book and redstone dust.
   whether implanted mobs spawn and how often elite brutes and chromed wardens turn up, what happens
   to implants when a player dies (keep them, drop them, or drop them with some worn) and
   whether new players get the field manual, and whether ripperdocs visit, how often and
-  what they charge to install.
+  what they charge to install, and after how many sales at a clinic a cyberpsycho comes
+  (0 turns them off).
 
 ## Controls
 
