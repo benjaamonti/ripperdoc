@@ -54,6 +54,18 @@ any other content mod.
   fires nuggets (an instant hit), arrows, fire charges, wind charges, firework
   rockets, TNT or snowballs, each kind with its own reload time, and every shot
   costs energy. The ammo stays loaded in the implant, even when it's taken out.
+- **Netrunning.** A brain cyberdeck lets you hack implanted players and mobs within
+  range and line of sight. Point at a target and press **H** to open the quickhack
+  menu: Ping, Reboot Optics, Cripple Movement, Weapon Glitch, Short Circuit, Overheat
+  and Shutdown. Each costs RAM, which refills over time, and takes a moment to upload;
+  a quickhack that goes after a system needs the target to have an implant there.
+  **Breach Protocol** opens a code-matrix puzzle: pick codes one row and column at a
+  time to match the daemons, which take down the target's ICE, expose its implants
+  (cheaper quickhacks, and Shutdown of a single implant on a player) or crash it.
+  A **Firewall**, **Military ICE** or **Black ICE** slows uploads, can block them, and
+  Black ICE burns the hacker. A player being hacked sees the upload coming and can
+  press **H** to trace it: with a cyberdeck or ICE the hacker is marked, and with a
+  cyberdeck the upload is cut off.
 - **Recipes.** What each implant is built from, and taken apart into, lives in
   `data/ripperdoc/recipe/engineering/` as `ripperdoc:engineering` recipes, so a
   datapack can change or add them. With [JEI](https://www.curseforge.com/minecraft/mc-mods/jei)
@@ -64,7 +76,8 @@ any other content mod.
 - **Server config.** `serverconfig/ripperdoc-server.toml` in each world sets max
   humanity, the cyberpsychosis thresholds (or turns it off), the base energy capacity,
   implants that are disabled on the server, the monowire's range, energy per shot and
-  damage, the arm cannon's energy per shot and nugget damage and range, how fast implants wear, and what happens
+  damage, the arm cannon's energy per shot and nugget damage and range, whether players
+  can hack other players, the netrunning range, cyberdeck RAM and RAM refill time, how fast implants wear, and what happens
   to implants when a player dies: keep them, drop them, or drop them with some worn.
 
 ## Controls
@@ -81,6 +94,7 @@ any other content mod.
 | **Right-click** with an empty hand | Fires the arm cannon (sneak to fire at a block instead of using it) |
 | **V** | Opens the arm cannon's magazine |
 | **B** | Selects the next loaded slot of the arm cannon |
+| **H** | With a cyberdeck, opens the quickhack menu for the target you point at; while someone hacks you, traces the intrusion |
 
 The energy readout and notifications (like a dodge from the threat matrix) show on
 screen only with a hudjack or a hudlens installed. Cybernetic arms and legs are
@@ -112,7 +126,8 @@ Ripperdoc exists thanks to the mods that came before it:
   - Translations: Roll54, Tenwoc (Ukrainian), hamutaromaru (Japanese),
     InventedReality, Filarin, mrNeon777 (Russian), OrzMirror (Chinese)
 
-  The arm cannon's ammunition, speeds and reload times are adapted from its arm cannon.
+  The arm cannon's ammunition, speeds and reload times are adapted from its arm cannon,
+  and the breach puzzle's code-matrix generator from its breach protocol.
 - **[Yori3o's Grappling Hooks](https://github.com/yori3o/Yori3osGrapplingHooks)** by **yori3o**.
   The monowire's swinging, reeling and jump-off are adapted from its hook physics.
 
