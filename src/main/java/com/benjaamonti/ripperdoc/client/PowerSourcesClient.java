@@ -23,8 +23,9 @@ public final class PowerSourcesClient {
         int fuel = PowerSources.fuel(stack);
         Component line = fuel <= 0
                 ? Component.translatable("ripperdoc.reactor.tooltip.spent").withStyle(ChatFormatting.RED)
-                : Component.translatable("ripperdoc.reactor.tooltip.fuel", (fuel + 59) / 60, PowerSources.maxFuel() / 60)
-                        .withStyle(fuel <= PowerSources.LOW_FUEL_WARNING ? ChatFormatting.YELLOW : ChatFormatting.GREEN);
+                : Component.translatable("ripperdoc.reactor.tooltip.fuel", PowerSources.shortEnergy(fuel),
+                        PowerSources.shortEnergy(PowerSources.maxFuel()))
+                        .withStyle(fuel <= PowerSources.lowFuel() ? ChatFormatting.YELLOW : ChatFormatting.GREEN);
         event.getToolTip().add(1, line);
     }
 }

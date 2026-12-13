@@ -12,12 +12,15 @@ import com.benjaamonti.ripperdoc.machine.ChargerBlockEntity;
 import com.benjaamonti.ripperdoc.machine.CombustionGeneratorBlock;
 import com.benjaamonti.ripperdoc.machine.CombustionGeneratorBlockEntity;
 import com.benjaamonti.ripperdoc.registry.ModBlocks;
+import com.benjaamonti.ripperdoc.registry.ModDamageTypes;
+import com.benjaamonti.ripperdoc.registry.ModEffects;
 import com.benjaamonti.ripperdoc.registry.ModItems;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -67,39 +70,67 @@ public final class PowerSourceGameTests {
     // ---- Internal reactor ----
 
     @GameTest(template = "empty")
-    public static void reactorComesWithOneCellAndBurnsItDown(GameTestHelper helper) {
+    public static void reactorBurnsOnlyTheEnergyTheBodyTakes(GameTestHelper helper) {
         withSurvivor(helper, player -> {
             ItemStack reactor = withReactor(helper, player);
             int output = RipperdocConfig.get(RipperdocConfig.REACTOR_OUTPUT);
-            helper.assertValueEqual(PowerSources.fuel(reactor), PowerSources.cellSeconds(), "a new reactor holds one cell");
+            helper.assertValueEqual(PowerSources.fuel(reactor), PowerSources.cellEnergy(), "a new reactor holds one cell");
             helper.assertValueEqual(PowerSources.reactor(player, reactor), output, "full output while fueled");
 
+            int capacity = CyberwareManager.data(player).energyCapacity();
+            CyberwareManager.data(player).setStoredEnergy(capacity);
             CyberwareManager.tickSecond(player);
-            helper.assertValueEqual(PowerSources.fuel(PowerSources.installedReactor(player)), PowerSources.cellSeconds() - 1,
-                    "a second of fuel burned");
+            helper.assertValueEqual(PowerSources.fuel(PowerSources.installedReactor(player)), PowerSources.cellEnergy(),
+                    "a full battery and nothing to run burns nothing");
+
+            CyberwareManager.data(player).setStoredEnergy(0);
+            CyberwareManager.tickSecond(player);
+            int taken = Math.min(output, capacity);
+            helper.assertValueEqual(CyberwareManager.data(player).storedEnergy(), taken, "the reactor filled the battery");
+            helper.assertValueEqual(PowerSources.fuel(PowerSources.installedReactor(player)), PowerSources.cellEnergy() - taken,
+                    "and burned exactly that");
         });
     }
 
     @GameTest(template = "empty")
-    public static void spentReactorStopsAndWithers(GameTestHelper helper) {
+    public static void spentReactorStopsAndPoisons(GameTestHelper helper) {
         withSurvivor(helper, player -> {
             ItemStack reactor = withReactor(helper, player);
+            CyberwareManager.data(player).setStoredEnergy(0);
             PowerSources.setFuel(reactor, 1);
             CyberwareManager.tickSecond(player);
             reactor = PowerSources.installedReactor(player);
-            helper.assertValueEqual(PowerSources.fuel(reactor), 0, "the last second burned");
+            helper.assertValueEqual(PowerSources.fuel(reactor), 0, "the last of the cell burned");
             helper.assertValueEqual(PowerSources.reactor(player, reactor), 0, "no output once spent");
 
             CyberwareManager.tickSecond(player);
-            helper.assertTrue(player.hasEffect(MobEffects.WITHER), "a spent cell withers the body");
-            helper.assertValueEqual(player.getEffect(MobEffects.WITHER).getAmplifier(), PowerSources.SPENT_WITHER_AMPLIFIER, "wither level");
+            helper.assertTrue(player.hasEffect(ModEffects.IRIDIUM_POISONING), "a spent cell poisons the body");
+            helper.assertFalse(player.hasEffect(MobEffects.WITHER), "with the mod's own poisoning, not wither");
+            helper.assertValueEqual(player.getEffect(ModEffects.IRIDIUM_POISONING).getAmplifier(), PowerSources.POISON_AMPLIFIER,
+                    "poisoning level");
 
             helper.assertValueEqual(PowerSources.refuel(player), Refuel.DONE, "a fresh cell goes in");
             reactor = PowerSources.installedReactor(player);
-            helper.assertValueEqual(PowerSources.fuel(reactor), PowerSources.cellSeconds(), "one cell of fuel");
-            helper.assertFalse(player.hasEffect(MobEffects.WITHER), "the fresh cell clears the wither");
+            helper.assertValueEqual(PowerSources.fuel(reactor), PowerSources.cellEnergy(), "one cell of fuel");
+            helper.assertFalse(player.hasEffect(ModEffects.IRIDIUM_POISONING), "the fresh cell clears the poisoning");
             helper.assertValueEqual(PowerSources.reactor(player, reactor), RipperdocConfig.get(RipperdocConfig.REACTOR_OUTPUT),
                     "running again");
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void iridiumPoisoningHurts(GameTestHelper helper) {
+        withSurvivor(helper, player -> {
+            player.removeAllEffects();
+            player.setHealth(player.getMaxHealth());
+            player.addEffect(new MobEffectInstance(ModEffects.IRIDIUM_POISONING, 200, PowerSources.POISON_AMPLIFIER));
+            for (int i = 0; i < 25; i++) {
+                player.invulnerableTime = 0;
+                player.doTick();
+            }
+            helper.assertTrue(player.getHealth() < player.getMaxHealth(), "the poisoning hurts");
+            helper.assertTrue(player.getLastDamageSource() != null
+                    && player.getLastDamageSource().is(ModDamageTypes.IRIDIUM_POISONING), "as its own damage");
         });
     }
 
@@ -124,7 +155,7 @@ public final class PowerSourceGameTests {
             helper.assertValueEqual(PowerSources.reactor(player, reactor), RipperdocConfig.get(RipperdocConfig.REACTOR_OUTPUT),
                     "a borg's reactor runs with no fuel");
             for (int i = 0; i < 3; i++) CyberwareManager.tickSecond(player);
-            helper.assertFalse(player.hasEffect(MobEffects.WITHER), "and never withers it");
+            helper.assertFalse(player.hasEffect(ModEffects.IRIDIUM_POISONING), "and never poisons it");
             helper.assertValueEqual(PowerSources.fuel(PowerSources.installedReactor(player)), 0, "nothing burned");
             helper.assertValueEqual(PowerSources.refuel(player), Refuel.NOT_NEEDED, "cells are no use to a borg");
         });

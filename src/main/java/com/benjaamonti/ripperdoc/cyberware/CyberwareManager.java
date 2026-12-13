@@ -238,6 +238,9 @@ public final class CyberwareManager {
         List<ImplantStats> stats = statsOf(player, entries);
         EnergyMath.Result energy = EnergyMath.tick(stats, data.storedEnergy(), RipperdocConfig.BASE_ENERGY_CAPACITY.getAsInt());
 
+        // What the producers made that had nowhere to go: a load-following source like the reactor doesn't pay for it.
+        Implants.state(player).lastWastedEnergy = Math.max(0,
+                Math.min(Math.max(data.storedEnergy(), 0), energy.capacity()) + energy.production() - energy.consumption() - energy.stored());
         boolean changed = energy.stored() != data.storedEnergy();
         data.setStoredEnergy(energy.stored());
         boolean[] before = data.powered();

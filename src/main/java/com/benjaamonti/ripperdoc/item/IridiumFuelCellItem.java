@@ -36,8 +36,8 @@ public class IridiumFuelCellItem extends Item {
             player.displayClientMessage(Component.translatable(key).withStyle(ChatFormatting.GRAY), true);
             return InteractionResultHolder.fail(stack);
         }
-        int minutes = PowerSources.fuel(PowerSources.installedReactor(player)) / 60;
-        player.displayClientMessage(Component.translatable(key, minutes).withStyle(ChatFormatting.GREEN), true);
+        String fuel = PowerSources.shortEnergy(PowerSources.fuel(PowerSources.installedReactor(player)));
+        player.displayClientMessage(Component.translatable(key, fuel).withStyle(ChatFormatting.GREEN), true);
         level.playSound(null, player.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.8f, 1.4f);
         stack.consume(1, player);
         player.getCooldowns().addCooldown(this, 10);
@@ -46,7 +46,7 @@ public class IridiumFuelCellItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.ripperdoc.iridium_fuel_cell.desc", PowerSources.cellSeconds() / 60)
+        tooltip.add(Component.translatable("item.ripperdoc.iridium_fuel_cell.desc", PowerSources.shortEnergy(PowerSources.cellEnergy()))
                 .withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
     }
 }

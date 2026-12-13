@@ -57,10 +57,12 @@ crafted from a book and redstone dust.
   **Combustion Generator** (iron, copper, a furnace and redstone) burns coal, wood or
   lava into FE and hands it to the blocks around it, so a charger needs no other mod.
 - **Power sources.** The **Internal Reactor**, rebuilt from a metabolic generator and
-  a whole iridium block at the Iridium Forge, makes 80 energy a second. It burns
-  **Iridium Fuel Cells** (an hour each, two at a time); once the last one is spent it
-  stops and withers you until you load another. A full borg's reactor is part of the
-  body, so it needs no cells and never withers you. The **Iridium Arterial Turbine**,
+  a whole iridium block at the Iridium Forge, gives up to 150 energy a second, enough
+  for a body full of chrome. It burns **Iridium Fuel Cells** (360k energy each, two at a
+  time) by the energy you draw from it, not by the clock; once the last one is spent it
+  stops and **iridium poisoning** turns your hearts purple and hurts you until you load
+  another. A full borg's reactor is part of the body, so it needs no cells and never
+  poisons you. The **Iridium Arterial Turbine**,
   rebuilt from an arterial turbine with an ingot, makes nothing standing still, 4 a
   second walking, 8 running, swimming, climbing or jumping and 14 while fighting.
 - **Humanity.** Every implant costs humanity, and scavenged implants cost more.

@@ -98,7 +98,7 @@ public final class RipperdocConfig {
     public static final ModConfigSpec.IntValue FULL_BORG_SHUTDOWN_SECONDS;
 
     public static final ModConfigSpec.IntValue REACTOR_OUTPUT;
-    public static final ModConfigSpec.IntValue REACTOR_CELL_SECONDS;
+    public static final ModConfigSpec.IntValue REACTOR_CELL_ENERGY;
     public static final ModConfigSpec.IntValue REACTOR_CELLS_HELD;
     public static final ModConfigSpec.IntValue GENERATOR_FE_PER_TICK;
 
@@ -335,12 +335,13 @@ public final class RipperdocConfig {
 
         builder.comment("Power sources: the internal reactor and the combustion generator.").push("power");
         REACTOR_OUTPUT = builder
-                .comment("Energy the internal reactor makes each second while it has fuel (always, for a full borg).")
-                .defineInRange("reactorOutput", 80, 0, 1_000_000);
-        REACTOR_CELL_SECONDS = builder
-                .comment("Seconds of running one iridium fuel cell gives the internal reactor. 3600 is an hour.",
+                .comment("Most energy the internal reactor can give each second. It only gives what the body uses or",
+                        "stores, and only that burns fuel.")
+                .defineInRange("reactorOutput", 150, 0, 1_000_000);
+        REACTOR_CELL_ENERGY = builder
+                .comment("Energy one iridium fuel cell holds. The reactor burns it as the body draws power from it.",
                         "Full borgs don't use fuel.")
-                .defineInRange("reactorCellSeconds", 3600, 1, 1_000_000);
+                .defineInRange("reactorCellEnergy", 360_000, 1, 100_000_000);
         REACTOR_CELLS_HELD = builder
                 .comment("Fuel cells' worth of fuel the internal reactor can hold at once.")
                 .defineInRange("reactorCellsHeld", 2, 1, 64);

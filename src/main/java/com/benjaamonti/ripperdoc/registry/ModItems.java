@@ -467,7 +467,7 @@ public final class ModItems {
     public static final DeferredItem<ImplantItem> INTERNAL_REACTOR = ITEMS.register("internal_reactor",
             () -> ImplantItem.builder(BodySlot.ORGANS)
                     .humanity(20)
-                    .energyProduction(80)
+                    .energyProduction(150)
                     .producer(com.benjaamonti.ripperdoc.implant.PowerSources::reactor)
                     .onSecond(com.benjaamonti.ripperdoc.implant.PowerSources::reactorSecond)
                     .incompatibleWith(METABOLIC_GENERATOR_ID)
