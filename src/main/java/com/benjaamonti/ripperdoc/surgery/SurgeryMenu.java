@@ -27,10 +27,12 @@ import net.neoforged.neoforge.items.SlotItemHandler;
  * patient is someone else, the client gets a copy of their body as it was when the screen opened.
  */
 public class SurgeryMenu extends AbstractContainerMenu {
-    public static final int STAGED_X = 47;
-    public static final int STAGED_Y = 124;
-    public static final int INVENTORY_X = 47;
-    public static final int INVENTORY_Y = 166;
+    /** Width of the screen, which the slots are centred in. Kept here because the server lays out slots too. */
+    public static final int WIDTH = 304;
+    public static final int STAGED_X = (WIDTH - 9 * 18) / 2 + 1;
+    public static final int STAGED_Y = 123;
+    public static final int INVENTORY_X = STAGED_X;
+    public static final int INVENTORY_Y = 169;
     /** Enough bits for every slot of every body part. */
     public static final int MARK_WORDS = 8;
 

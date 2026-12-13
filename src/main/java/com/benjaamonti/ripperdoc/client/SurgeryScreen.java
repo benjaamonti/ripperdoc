@@ -31,20 +31,25 @@ import net.minecraft.world.item.ItemStack;
  * The text under the slots says how the body would end up.
  */
 public class SurgeryScreen extends AbstractContainerScreen<SurgeryMenu> {
-    private static final int BODY_Y = 18;
+    private static final int BODY_Y = 17;
     private static final int ROW_HEIGHT = 17;
     private static final int ROWS = 6;
-    private static final int LABEL_WIDTH = 30;
+    /** Body part names are drawn at this scale, on up to two lines, left of their cells. */
+    private static final float LABEL_SCALE = 0.75f;
+    private static final int LABEL_WIDTH = 44;
     private static final int CELL = 16;
     private static final int CELLS = 6;
-    private static final int[] COLUMN_X = {8, 128};
-    private static final int INFO_Y = 144;
+    private static final int COLUMN_WIDTH = LABEL_WIDTH + CELLS * CELL;
+    private static final int[] COLUMN_X = {8, 8 + COLUMN_WIDTH + 8};
+    /** Two columns with an 8 pixel margin around and between them; the menu lays out its slots in the same width. */
+    private static final int WIDTH = SurgeryMenu.WIDTH;
+    private static final int INFO_Y = 142;
 
     private final Map<BodySlot, Integer> scroll = new EnumMap<>(BodySlot.class);
 
     public SurgeryScreen(SurgeryMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        imageWidth = 256;
+        imageWidth = WIDTH;
         imageHeight = 248;
     }
 
@@ -165,11 +170,7 @@ public class SurgeryScreen extends AbstractContainerScreen<SurgeryMenu> {
         for (int s = 0; s < slots.length; s++) {
             int rx = x + COLUMN_X[s / ROWS];
             int ry = y + BODY_Y + (s % ROWS) * ROW_HEIGHT;
-            graphics.pose().pushPose();
-            graphics.pose().translate(rx, ry + 5, 0);
-            graphics.pose().scale(0.75f, 0.75f, 1);
-            graphics.drawString(font, slots[s].displayName(), 0, 0, 0xFF3F3F3F, false);
-            graphics.pose().popPose();
+            drawLabel(graphics, slots[s].displayName(), rx, ry);
             for (int c = 0; c < CELLS; c++) {
                 graphics.fill(rx + LABEL_WIDTH + c * CELL, ry, rx + LABEL_WIDTH + c * CELL + CELL, ry + CELL, 0xFF8B8B8B);
                 graphics.fill(rx + LABEL_WIDTH + c * CELL + 1, ry + 1, rx + LABEL_WIDTH + c * CELL + CELL - 1, ry + CELL - 1, 0xFF9C9C9C);
@@ -188,6 +189,21 @@ public class SurgeryScreen extends AbstractContainerScreen<SurgeryMenu> {
         }
     }
 
+    /** Draws a body part name inside its label column, wrapped onto two lines when it is too long. */
+    private void drawLabel(GuiGraphics graphics, Component name, int x, int y) {
+        List<FormattedCharSequence> lines = font.split(name, (int) ((LABEL_WIDTH - 2) / LABEL_SCALE));
+        if (lines.size() > 2) lines = lines.subList(0, 2);
+        float lineHeight = font.lineHeight * LABEL_SCALE;
+        float top = y + (CELL - lines.size() * lineHeight) / 2 + 1;
+        graphics.pose().pushPose();
+        graphics.pose().translate(x, top, 0);
+        graphics.pose().scale(LABEL_SCALE, LABEL_SCALE, 1);
+        for (int i = 0; i < lines.size(); i++) {
+            graphics.drawString(font, lines.get(i), 0, i * font.lineHeight, 0xFF3F3F3F, false);
+        }
+        graphics.pose().popPose();
+    }
+
     private static void drawSlot(GuiGraphics graphics, int x, int y) {
         graphics.fill(x - 1, y - 1, x + 17, y + 17, 0xFF373737);
         graphics.fill(x, y, x + 17, y + 17, 0xFFFFFFFF);
@@ -202,7 +218,7 @@ public class SurgeryScreen extends AbstractContainerScreen<SurgeryMenu> {
         int y = INFO_Y;
         for (Component line : describe(preview())) {
             for (FormattedCharSequence part : font.split(line, imageWidth - 16)) {
-                if (y > SurgeryMenu.INVENTORY_Y - 10) break;
+                if (y + font.lineHeight > SurgeryMenu.INVENTORY_Y) break;
                 graphics.drawString(font, part, 8, y, 0xFF3F3F3F, false);
                 y += 9;
             }
