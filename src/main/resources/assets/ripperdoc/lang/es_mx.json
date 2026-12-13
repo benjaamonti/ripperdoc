@@ -497,5 +497,16 @@
   "item.ripperdoc.reinforced_tendons.desc": "Le saca un décimo a la mayoría de los golpes; el golpe crítico de un jugador entra completo. Necesita músculos de miómero.",
   "item.ripperdoc.ballistic_gel": "Gel balístico",
   "item.ripperdoc.ballistic_gel.desc": "5 puntos de dureza de armadura, y las explosiones hacen un tercio menos de daño.",
-  "ripperdoc.faceplate.unknown": "Desconocido"
+  "ripperdoc.faceplate.unknown": "Desconocido",
+  "item.ripperdoc.sonar_implant": "Implante de sonar",
+  "item.ripperdoc.sonar_implant.desc": "Mientras te agachás, marca a todo ser vivo a 32 bloques, también a los que están ocultos. Solo lo lleva un Warden cromado.",
+  "item.ripperdoc.cyber_skeleton_spawn_egg": "Huevo generador de cyberesqueleto",
+  "item.ripperdoc.emp_creeper_spawn_egg": "Huevo generador de creeper EMP",
+  "item.ripperdoc.elite_piglin_brute_spawn_egg": "Huevo generador de piglin bruto de élite",
+  "item.ripperdoc.chromed_warden_spawn_egg": "Huevo generador de Warden cromado",
+  "entity.ripperdoc.cyber_skeleton": "Cyberesqueleto",
+  "entity.ripperdoc.emp_creeper": "Creeper EMP",
+  "entity.ripperdoc.elite_piglin_brute": "Piglin bruto de élite",
+  "entity.ripperdoc.chromed_warden": "Warden cromado",
+  "ripperdoc.emp.hit": "¡EMP! Tus implantes se apagaron"
 }

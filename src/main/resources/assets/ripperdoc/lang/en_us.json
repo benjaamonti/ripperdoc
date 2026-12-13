@@ -497,5 +497,16 @@
   "item.ripperdoc.reinforced_tendons.desc": "Takes a tenth off most hits; a player's critical hit still lands in full. Needs a Myomer Muscle Replacement.",
   "item.ripperdoc.ballistic_gel": "Ballistic Gel",
   "item.ripperdoc.ballistic_gel.desc": "5 points of armor toughness, and explosions do a third less damage.",
-  "ripperdoc.faceplate.unknown": "Unknown"
+  "ripperdoc.faceplate.unknown": "Unknown",
+  "item.ripperdoc.sonar_implant": "Sonar Implant",
+  "item.ripperdoc.sonar_implant.desc": "While you sneak, outlines every living thing within 32 blocks, hidden ones too. Only a Chromed Warden carries one.",
+  "item.ripperdoc.cyber_skeleton_spawn_egg": "Cyber Skeleton Spawn Egg",
+  "item.ripperdoc.emp_creeper_spawn_egg": "EMP Creeper Spawn Egg",
+  "item.ripperdoc.elite_piglin_brute_spawn_egg": "Elite Piglin Brute Spawn Egg",
+  "item.ripperdoc.chromed_warden_spawn_egg": "Chromed Warden Spawn Egg",
+  "entity.ripperdoc.cyber_skeleton": "Cyber Skeleton",
+  "entity.ripperdoc.emp_creeper": "EMP Creeper",
+  "entity.ripperdoc.elite_piglin_brute": "Elite Piglin Brute",
+  "entity.ripperdoc.chromed_warden": "Chromed Warden",
+  "ripperdoc.emp.hit": "EMP! Your implants shut down"
 }

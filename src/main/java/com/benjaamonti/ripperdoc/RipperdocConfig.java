@@ -39,6 +39,9 @@ public final class RipperdocConfig {
     public static final ModConfigSpec.DoubleValue BRUTE_CHANCE;
     public static final ModConfigSpec.BooleanValue ZOMBIE_CLOTHES;
     public static final ModConfigSpec.BooleanValue CYBERZOMBIE_KATANAS;
+    public static final ModConfigSpec.BooleanValue IMPLANTED_MOBS;
+    public static final ModConfigSpec.DoubleValue ELITE_BRUTE_CHANCE;
+    public static final ModConfigSpec.DoubleValue CHROMED_WARDEN_CHANCE;
     public static final ModConfigSpec.IntValue MONOWIRE_RANGE;
     public static final ModConfigSpec.IntValue MONOWIRE_ENERGY;
     public static final ModConfigSpec.DoubleValue MONOWIRE_DAMAGE;
@@ -181,6 +184,16 @@ public final class RipperdocConfig {
         CYBERZOMBIE_KATANAS = builder
                 .comment("Cyberzombies that would carry an iron sword carry a katana instead.")
                 .define("katanas", true);
+        IMPLANTED_MOBS = builder
+                .comment("Lets Cyber Skeletons and EMP Creepers spawn. Their weights are in the data pack files",
+                        "data/ripperdoc/neoforge/biome_modifier/cyber_skeletons.json and emp_creepers.json.")
+                .define("implantedMobs", true);
+        ELITE_BRUTE_CHANCE = builder
+                .comment("Percent chance a piglin brute in a bastion is an Elite Piglin Brute instead.")
+                .defineInRange("eliteBruteChance", 25.0, 0.0, 100.0);
+        CHROMED_WARDEN_CHANCE = builder
+                .comment("Percent chance a warden summoned by a sculk shrieker is a Chromed Warden instead.")
+                .defineInRange("chromedWardenChance", 10.0, 0.0, 100.0);
         builder.pop();
 
         SPEC = builder.build();

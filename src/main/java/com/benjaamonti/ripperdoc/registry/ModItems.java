@@ -112,6 +112,15 @@ public final class ModItems {
     public static final DeferredItem<DeferredSpawnEggItem> CYBERZOMBIE_SPAWN_EGG = ITEMS.register("cyberzombie_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.CYBERZOMBIE, 0x6B6B6B, 0x799C65, new Item.Properties()));
 
+    public static final DeferredItem<DeferredSpawnEggItem> CYBER_SKELETON_SPAWN_EGG = ITEMS.register("cyber_skeleton_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.CYBER_SKELETON, 0xC1C1C1, 0xC8202C, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> EMP_CREEPER_SPAWN_EGG = ITEMS.register("emp_creeper_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.EMP_CREEPER, 0x0DA70B, 0x2EC8E6, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> ELITE_PIGLIN_BRUTE_SPAWN_EGG = ITEMS.register("elite_piglin_brute_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.ELITE_PIGLIN_BRUTE, 0x592A10, 0x9AA2B4, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> CHROMED_WARDEN_SPAWN_EGG = ITEMS.register("chromed_warden_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.CHROMED_WARDEN, 0x0F4649, 0xB8C2D2, new Item.Properties()));
+
     private static DeferredItem<ArmorItem> clothing(String name, Holder<ArmorMaterial> material, ArmorItem.Type type,
                                                      UnaryOperator<Item.Properties> extra) {
         return ITEMS.register(name, () -> new ArmorItem(material, type,
@@ -301,6 +310,12 @@ public final class ModItems {
     public static final DeferredItem<ImplantItem> IDEM = implant("idem", BodySlot.BRAIN, b -> b
             .humanity(12)
             .energyUse(1)
+            .toggleable());
+
+    /** Only the chromed warden carries one; there's no recipe. */
+    public static final DeferredItem<ImplantItem> SONAR_IMPLANT = implant("sonar_implant", BodySlot.BRAIN, b -> b
+            .humanity(6)
+            .energyUse(3)
             .toggleable());
 
     // ---- Heart ----
