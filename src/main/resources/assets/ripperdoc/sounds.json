@@ -1,0 +1,10 @@
+{
+  "metal_detector_beeps": {
+    "subtitle": "subtitles.ripperdoc.metal_detector_beeps",
+    "sounds": [
+      {
+        "name": "ripperdoc:metal_detector_beeps"
+      }
+    ]
+  }
+}

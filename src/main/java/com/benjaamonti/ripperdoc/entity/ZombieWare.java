@@ -37,7 +37,8 @@ public final class ZombieWare {
         w(RARE, "immunosuppressant", "myomer_muscle", "citrate_enhancement", "quickdraw_flywheels", "fine_manipulators",
                 "retractable_claws", "monowire", "arm_cannon", "reinforced_fist", "linear_actuators", "fall_bracers", "aquatic_propulsion",
                 "flexible_titanium_skeleton", "titanium_skull", "drill_fist", "firestarter", "pneumatic_wrist", "ripper_claw",
-                "arc_cannon", "heavy_knuckles", "copper_mantis_blade", "iron_mantis_blade", "titanium_mantis_blade");
+                "arc_cannon", "heavy_knuckles", "copper_mantis_blade", "iron_mantis_blade", "titanium_mantis_blade", "metal_detector",
+                "ocelot_paws");
     }
 
     private static void w(int weight, String... ids) {

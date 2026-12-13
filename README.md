@@ -98,6 +98,11 @@ any other content mod.
   and knockback, and the **Arc Cannon** strikes what you aim at with lightning on the same
   right-click as the arm cannon, which it can't share an arm with. The blades, claw, drill,
   cannon prongs and knuckle plating show on the arm.
+- **Leg upgrades.** The **Metal Detector** beeps while you walk over metal ore or
+  metal blocks up to 15 blocks down, louder the nearer they are (the block tag
+  `ripperdoc:metal_detectable` says what counts). **Ocelot Paws** silence your footsteps
+  and landings once both legs are cyberlegs, so sculk sensors and wardens don't hear
+  you walk.
 - **Titanium.** The premium metal. Titanium ore generates in the Overworld from
   y 32 down to bedrock, most of it around y -16, so you'll find it in deepslate more
   often than in stone. It needs an iron pickaxe and drops raw titanium (more with
@@ -171,8 +176,9 @@ Ripperdoc exists thanks to the mods that came before it:
   cyberlimbs, the Linear Frame, the Titanium Skull, Monovision, Multioptics, the Navigation
   Chip, the Trajectory Calculator, the Biomonitor and the arm weapons (Drill Fist,
   Firestarter, Pneumatic Wrist, Ripper Claw, Arc Cannon, Heavy Knuckles and Mantis
-  Blades) from its implants of the same name. The monovision and multioptics face
-  textures, and the arm weapon models and their textures, are its own.
+  Blades), the Metal Detector and Ocelot Paws from its implants of the same name. The monovision and multioptics face
+  textures, the arm weapon and ocelot paw models and their textures, and the metal
+  detector's beeping are its own.
 - **[Yori3o's Grappling Hooks](https://github.com/yori3o/Yori3osGrapplingHooks)** by **yori3o**.
   The monowire's swinging, reeling and jump-off are adapted from its hook physics.
 

@@ -135,10 +135,10 @@ public final class CyberlimbRendering {
         // The arm weapons follow the arm, as on the model.
         ModelPart sleeve = left ? model.leftSleeve : model.rightSleeve;
         sleeve.copyFrom(arm);
-        ArmAttachments.knuckles(player, event.getArm(), sleeve, event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight());
+        LimbAttachments.knuckles(player, event.getArm(), sleeve, event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight());
         event.getPoseStack().pushPose();
         arm.translateAndRotate(event.getPoseStack());
-        ArmAttachments.render(player, event.getArm(), event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), true);
+        LimbAttachments.render(player, event.getArm(), event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), true);
         event.getPoseStack().popPose();
     }
 

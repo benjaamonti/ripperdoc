@@ -533,6 +533,16 @@ public final class ModItems {
             .toggleable()
             .attribute(Attributes.STEP_HEIGHT, 0.4, Operation.ADD_VALUE));
 
+    public static final DeferredItem<ImplantItem> METAL_DETECTOR = implant("metal_detector", BodySlot.LEG, b -> b
+            .humanity(2)
+            .energyUse(2)
+            .toggleable()
+            .requiresAnyOf(CYBERLEG_IDS));
+
+    public static final DeferredItem<ImplantItem> OCELOT_PAWS = implant("ocelot_paws", BodySlot.FOOT, b -> b
+            .humanity(2)
+            .requiresAnyOf(CYBERLEG_IDS));
+
     // ---- Helpers ----
 
     /** A blade folded into the forearm that comes out over an empty cyber hand. */

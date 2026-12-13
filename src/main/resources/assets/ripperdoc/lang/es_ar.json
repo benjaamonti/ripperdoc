@@ -456,5 +456,10 @@
   "item.ripperdoc.titanium_mantis_blade.desc": "Una cuchilla rápida que sale del antebrazo con la mano vacía. Pega más fuerte a objetivos heridos.",
   "ripperdoc.arc_cannon.charging": "El cañón de arco todavía se está cargando",
   "ripperdoc.arc_cannon.no_energy": "No hay energía suficiente para disparar el cañón de arco",
-  "ripperdoc.arc_cannon.no_target": "No hay ningún objetivo para el cañón de arco"
+  "ripperdoc.arc_cannon.no_target": "No hay ningún objetivo para el cañón de arco",
+  "item.ripperdoc.metal_detector": "Detector de metales",
+  "item.ripperdoc.metal_detector.desc": "Pita cuando caminás sobre minerales o bloques de metal hasta 15 bloques abajo. Cuanto más cerca, más fuerte.",
+  "item.ripperdoc.ocelot_paws": "Patas de ocelote",
+  "item.ripperdoc.ocelot_paws.desc": "Con dos ciberpiernas, tus pasos y caídas no hacen ruido ni activan el sculk ni a los wardens.",
+  "subtitles.ripperdoc.metal_detector_beeps": "Pita el detector de metales"
 }

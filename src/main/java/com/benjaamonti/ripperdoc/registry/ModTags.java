@@ -12,6 +12,10 @@ public final class ModTags {
             TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(Ripperdoc.MOD_ID, "components"));
 
     /** What an arm cannon can be loaded with. */
+    /** Blocks the metal detector picks up under you: metal ores and blocks of metal. */
+    public static final TagKey<net.minecraft.world.level.block.Block> METAL_DETECTABLE =
+            TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(Ripperdoc.MOD_ID, "metal_detectable"));
+
     public static final TagKey<Item> ARM_CANNON_AMMO =
             TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(Ripperdoc.MOD_ID, "arm_cannon_ammo"));
 

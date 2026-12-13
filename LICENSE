@@ -38,11 +38,13 @@ Cybernetics - https://github.com/Perigrine33/Create-Cybernetics
   generator, the plated cyberlimbs, the Linear Frame, the Titanium Skull and the
   optics (Monovision, Multioptics, Navigation Chip, Trajectory Calculator and
   Biomonitor) and the arm weapons (Drill Fist, Firestarter, Pneumatic Wrist,
-  Ripper Claw, Arc Cannon, Heavy Knuckles and Mantis Blades) are adapted from it.
+  Ripper Claw, Arc Cannon, Heavy Knuckles and Mantis Blades), the Metal Detector
+  and Ocelot Paws are adapted from it.
   The monovision and multioptics face textures in textures/entity/optics are
-  taken from it, with the glow recoloured. The arm weapon models in
-  client/ArmAttachments.java (by Artistic VoidK) and their textures in
-  textures/entity/attachments are taken from it.
+  taken from it, with the glow recoloured. The arm weapon and ocelot paw models
+  in client/LimbAttachments.java (by Artistic VoidK), their textures in
+  textures/entity/attachments and the sound sounds/metal_detector_beeps.ogg (by
+  Tar) are taken from it.
 
 Yori3o's Grappling Hooks - https://github.com/yori3o/Yori3osGrapplingHooks
   The MIT License
