@@ -530,7 +530,9 @@ val generateModMetadata by tasks.registering(ProcessResources::class) {
     val replaceProperties = listOf(
         "minecraft_version", "minecraft_version_range", "neo_version", "loader_version_range", "jei_version_range",
         "mod_id", "mod_name", "mod_license", "mod_version", "mod_authors", "mod_credits", "mod_description",
-    ).associateWith { prop(it) }
+    ).associateWith { prop(it) } +
+        // The loader on 26.3 calls the wide logo a banner and warns at every start about the old name.
+        mapOf("logo_key" to if (mc >= "26.3") "bannerFile" else "logoFile")
     inputs.properties(replaceProperties)
     expand(replaceProperties)
     from(rootProject.file("src/main/templates"))
