@@ -342,11 +342,30 @@ See [LICENSE](LICENSE) for the license and third-party notices.
 
 ## Building
 
-Requires JDK 21. Gradle downloads everything else.
+The mod is built for Minecraft 1.21.1 and 26.3 from the same sources, using
+[Stonecutter](https://stonecutter.kikugie.dev). Gradle itself must run on JDK 25;
+it downloads the JDK each Minecraft version needs (21 for 1.21.1, 25 for 26.3).
 
 ```sh
-./gradlew build        # jar ends up in build/libs/
-./gradlew runClient    # launch the game with the mod
-./gradlew test         # unit tests
-./gradlew runGameTestServer   # in-game tests
+./gradlew buildAll                  # both jars, in versions/<version>/build/libs/
+./gradlew :1.21.1:build             # one version only (unit tests included)
+./gradlew :26.3:runClient           # launch the game with the mod
+./gradlew :1.21.1:runGameTestServer # in-game tests for one version
+./gradlew gameTestAll               # in-game tests for every version
 ```
+
+The code in `src/` is written for 1.21.1. Where 26.3 needs something different,
+the 26.3 variant sits next to it in a version comment:
+
+```java
+//? if >=26.3 {
+/*level.sendOverlayMessage(text);
+*///?} else {
+player.displayClientMessage(text, true);
+//?}
+```
+
+To edit the code as 26.3, run `./gradlew "Set active project to 26.3"`, and run
+`./gradlew "Reset active project"` before committing. Renames that apply to
+the whole code base (such as `ResourceLocation` → `Identifier`) are listed once in
+`build.gradle.kts` instead of in each file.

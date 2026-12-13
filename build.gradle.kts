@@ -7,6 +7,8 @@ plugins {
 fun prop(key: String): String = property(key).toString()
 
 val modId = prop("mod_id")
+// The Minecraft version this subproject builds for (versions/<version>), set up by Stonecutter.
+val mc = stonecutter.current.parsed
 
 version = "${prop("mod_version")}+${prop("minecraft_version")}"
 group = prop("mod_group_id")
@@ -15,11 +17,11 @@ base {
     archivesName = modId
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(prop("java_version").toInt())
 
 sourceSets.main {
     resources {
-        srcDir("src/generated/resources")
+        srcDir(rootProject.file("src/generated/resources"))
         exclude("**/*.bbmodel", "**/.cache")
     }
 }
@@ -52,11 +54,13 @@ neoForge {
             data()
             programArguments.addAll(
                 "--mod", modId, "--all",
-                "--output", file("src/generated/resources/").absolutePath,
-                "--existing", file("src/main/resources/").absolutePath,
+                "--output", rootProject.file("src/generated/resources/").absolutePath,
+                "--existing", rootProject.file("src/main/resources/").absolutePath,
             )
         }
         configureEach {
+            // One game folder per Minecraft version, so worlds and configs don't mix.
+            gameDirectory = rootProject.file("run/${project.name}")
             sourceSet = gametest
             systemProperty("forge.logging.markers", "REGISTRIES")
             logLevel = org.slf4j.event.Level.DEBUG
@@ -80,8 +84,9 @@ configurations.named(gametest.compileClasspathConfigurationName) { extendsFrom(c
 repositories {
     mavenCentral()
     // JEI, only for the optional recipe viewer plugin.
-    maven("https://maven.blamejared.com") {
-        content { includeGroup("mezz.jei"); includeGroup("net.mezzdev.config") }
+    exclusiveContent {
+        forRepository { maven("https://maven.blamejared.com") }
+        filter { includeGroup("mezz.jei"); includeGroup("net.mezzdev.config") }
     }
 }
 
@@ -101,12 +106,12 @@ tasks.test {
 
 val generateModMetadata by tasks.registering(ProcessResources::class) {
     val replaceProperties = listOf(
-        "minecraft_version", "minecraft_version_range", "neo_version", "loader_version_range",
+        "minecraft_version", "minecraft_version_range", "neo_version", "loader_version_range", "jei_version_range",
         "mod_id", "mod_name", "mod_license", "mod_version", "mod_authors", "mod_credits", "mod_description",
     ).associateWith { prop(it) }
     inputs.properties(replaceProperties)
     expand(replaceProperties)
-    from("src/main/templates")
+    from(rootProject.file("src/main/templates"))
     into(layout.buildDirectory.dir("generated/sources/modMetadata"))
 }
 sourceSets.main { resources.srcDir(generateModMetadata) }
@@ -118,7 +123,7 @@ tasks.withType<JavaCompile>().configureEach {
 
 tasks.named<Jar>("jar") {
     val licenseName = "LICENSE_$modId"
-    from("LICENSE") { rename { licenseName } }
+    from(rootProject.file("LICENSE")) { rename { licenseName } }
 }
 
 idea {
