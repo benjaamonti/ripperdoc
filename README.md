@@ -114,7 +114,12 @@ any other content mod.
   and faster RAM recovery, and the **Neural Processor** adds 2 RAM, a little attack
   speed and 50% more experience from orbs. **Kerenzikov** sometimes sidesteps a hit;
   **Berserk** sends you into a rage of Strength II and Speed II when you drop to a
-  quarter of your health. The two don't fit together. The **Eye of Defender** blinks
+  quarter of your health. The two don't fit together. The **Sandevistan** slows time:
+  press **Z** and for 6 seconds every mob, projectile and item within 20 blocks moves
+  at a quarter of its speed while you don't, other players nearby are weighed down
+  with heavy Slowness, your screen takes a green tint and you leave a trail of
+  afterimages. It takes 1200 energy and 40 seconds to recover, and it doesn't fit
+  beside Kerenzikov or Berserk. The **Eye of Defender** blinks
   you away from projectiles and blows you could dodge, and **IDEM** pulls you out of
   a fight that would leave you near death, into the Nether (or back to the Overworld)
   for 15 seconds before bringing you home.
@@ -158,7 +163,8 @@ any other content mod.
   upgrades cost, the cyberpsychosis mode (off, hallucinations only or full), its
   thresholds and whether the last stage kills, the base energy capacity,
   implants that are disabled on the server, the monowire's range, energy per shot and
-  damage, the arm cannon's energy per shot and nugget damage and range, whether players
+  damage, the arm cannon's energy per shot and nugget damage and range, the Sandevistan's
+  length, cooldown, radius, slowdown, energy and whether it slows players, whether players
   can hack other players, the netrunning range, cyberdeck RAM and RAM refill time, how fast implants wear,
   whether implanted mobs spawn and how often elite brutes and chromed wardens turn up, and what happens
   to implants when a player dies: keep them, drop them, or drop them with some worn.
@@ -178,6 +184,11 @@ any other content mod.
 | **V** | Opens the arm cannon's magazine |
 | **B** | Selects the next loaded slot of the arm cannon |
 | **H** | With a cyberdeck, opens the quickhack menu for the target you point at; while someone hacks you, traces the intrusion |
+| **Z** | Switches the Sandevistan on, or off early |
+
+The client config (`config/ripperdoc-client.toml`) sets how many afterimages a
+Sandevistan user leaves (fewer are drawn when the frame rate drops, none below 20
+frames a second) and whether your screen is tinted while yours runs.
 
 The energy readout and notifications (like a dodge from the threat matrix) show on
 screen only with a hudjack, a hudlens or monovision installed. Cybernetic arms and legs are

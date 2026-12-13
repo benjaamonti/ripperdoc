@@ -52,6 +52,7 @@ public final class ModItems {
     private static final ResourceLocation CYBERDECK_ID = Ripperdoc.id("cyberdeck");
     private static final ResourceLocation KERENZIKOV_ID = Ripperdoc.id("kerenzikov");
     private static final ResourceLocation BERSERK_ID = Ripperdoc.id("berserk");
+    private static final ResourceLocation SANDEVISTAN_ID = Ripperdoc.id("sandevistan");
     private static final ResourceLocation MYOMER_MUSCLE_ID = Ripperdoc.id("myomer_muscle");
     private static final ResourceLocation INTERNAL_BATTERY_ID = Ripperdoc.id("internal_battery");
     private static final ResourceLocation ULTRADENSE_CAPACITOR_ID = Ripperdoc.id("ultradense_capacitor");
@@ -296,14 +297,23 @@ public final class ModItems {
     public static final DeferredItem<ImplantItem> KERENZIKOV = implant("kerenzikov", BodySlot.BRAIN, b -> b
             .humanity(8)
             .energyUse(4)
-            .incompatibleWith(BERSERK_ID));
+            .incompatibleWith(BERSERK_ID)
+            .incompatibleWith(SANDEVISTAN_ID));
 
     /** When badly hurt, floods the body with strength and speed for a while. */
     public static final DeferredItem<ImplantItem> BERSERK = implant("berserk", BodySlot.BRAIN, b -> b
             .humanity(10)
             .energyUse(1)
             .incompatibleWith(KERENZIKOV_ID)
+            .incompatibleWith(SANDEVISTAN_ID)
             .onSecond(com.benjaamonti.ripperdoc.implant.BrainUpgrades::berserkTick));
+
+    /** Slows time around you for a few seconds at the press of a key. The other reflex boosters don't fit beside it. */
+    public static final DeferredItem<ImplantItem> SANDEVISTAN = implant("sandevistan", BodySlot.BRAIN, b -> b
+            .humanity(14)
+            .energyUse(2)
+            .incompatibleWith(KERENZIKOV_ID)
+            .incompatibleWith(BERSERK_ID));
 
     /** Blinks you away from incoming arrows and other projectiles. */
     public static final DeferredItem<ImplantItem> EYE_OF_DEFENDER = implant("eye_of_defender", BodySlot.BRAIN, b -> b

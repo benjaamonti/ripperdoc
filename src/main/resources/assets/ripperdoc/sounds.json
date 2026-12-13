@@ -6,5 +6,28 @@
         "name": "ripperdoc:metal_detector_beeps"
       }
     ]
+  },
+  "sandevistan_on": {
+    "subtitle": "subtitles.ripperdoc.sandevistan_on",
+    "sounds": [
+      {
+        "name": "minecraft:block/beacon/activate",
+        "pitch": 1.6
+      },
+      {
+        "name": "minecraft:block/conduit/activate",
+        "pitch": 1.4,
+        "volume": 0.6
+      }
+    ]
+  },
+  "sandevistan_off": {
+    "subtitle": "subtitles.ripperdoc.sandevistan_off",
+    "sounds": [
+      {
+        "name": "minecraft:block/beacon/deactivate",
+        "pitch": 1.5
+      }
+    ]
   }
 }

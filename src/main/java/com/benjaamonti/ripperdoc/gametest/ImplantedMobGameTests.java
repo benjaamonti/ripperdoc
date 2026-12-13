@@ -118,13 +118,22 @@ public final class ImplantedMobGameTests {
     public static void empCreeperBlastIsAPulse(GameTestHelper helper) {
         ServerPlayer player = chromed(helper, new Vec3(1.5, 2, 1.5));
         player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 200, 4));
+        // The creeper can stand in the next chunk over, which only the test's own chunk keeps loaded
+        // enough to tick, so hold it loaded for the length of the test.
+        BlockPos creeperPos = helper.absolutePos(new BlockPos(1, 2, 6));
+        int chunkX = creeperPos.getX() >> 4, chunkZ = creeperPos.getZ() >> 4;
+        boolean wasForced = helper.getLevel().getForcedChunks().contains(net.minecraft.world.level.ChunkPos.asLong(chunkX, chunkZ));
+        if (!wasForced) helper.getLevel().setChunkForced(chunkX, chunkZ, true);
         EmpCreeper creeper = helper.spawn(ModEntities.EMP_CREEPER.get(), new BlockPos(1, 2, 6));
         creeper.equip();
         helper.assertTrue(creeper.getAttributeValue(Attributes.ARMOR) >= EmpCreeper.ARMOR, "armored");
         creeper.ignite();
         helper.succeedWhen(() -> helper.assertTrue(jammed(player, ModItems.WIRED_REFLEXES) > 0, "implants shut down by the blast"));
         helper.onEachTick(() -> {
-            if (jammed(player, ModItems.WIRED_REFLEXES) > 0) cleanUp(player);
+            if (jammed(player, ModItems.WIRED_REFLEXES) > 0) {
+                cleanUp(player);
+                if (!wasForced) helper.getLevel().setChunkForced(chunkX, chunkZ, false);
+            }
         });
     }
 
