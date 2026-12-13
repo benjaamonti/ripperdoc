@@ -41,6 +41,10 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<Integer>> STORED_AIR = COMPONENTS.registerComponentType("stored_air",
             b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    /** Seconds of running left in an internal reactor's fuel cells. Missing means one full cell. */
+    public static final Supplier<DataComponentType<Integer>> REACTOR_FUEL = COMPONENTS.registerComponentType("reactor_fuel",
+            b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
     /** Game time until which each of an installed implant's abilities is recharging, by ability. */
     public static final Supplier<DataComponentType<Map<String, Long>>> COOLDOWNS = COMPONENTS.registerComponentType("cooldowns",
             b -> b.persistent(Codec.unboundedMap(Codec.STRING, Codec.LONG).xmap(Map::copyOf, map -> map))

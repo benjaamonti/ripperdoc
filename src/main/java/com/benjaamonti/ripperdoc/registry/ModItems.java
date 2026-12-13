@@ -60,6 +60,8 @@ public final class ModItems {
     private static final ResourceLocation BONELACING_ID = Ripperdoc.id("bonelacing");
     private static final ResourceLocation CITRATE_ENHANCEMENT_ID = Ripperdoc.id("citrate_enhancement");
     private static final ResourceLocation MARROW_BATTERY_ID = Ripperdoc.id("marrow_battery");
+    private static final ResourceLocation METABOLIC_GENERATOR_ID = Ripperdoc.id("metabolic_generator");
+    private static final ResourceLocation ARTERIAL_TURBINE_ID = Ripperdoc.id("arterial_turbine");
     private static final ResourceLocation[] CYBERARM_IDS = limbIds("cyberarm");
     private static final ResourceLocation[] CYBERLEG_IDS = limbIds("cyberleg");
 
@@ -101,6 +103,9 @@ public final class ModItems {
     /** The metal of the last upgrade: titanium parts made over in it never wear. */
     public static final DeferredItem<Item> IRIDIUM_INGOT = ITEMS.registerSimpleItem("iridium_ingot",
             new Item.Properties().fireResistant().rarity(Rarity.UNCOMMON));
+    /** Fuel for the internal reactor: one cell keeps it running for an hour. */
+    public static final DeferredItem<com.benjaamonti.ripperdoc.item.IridiumFuelCellItem> IRIDIUM_FUEL_CELL = ITEMS.register("iridium_fuel_cell",
+            () -> new com.benjaamonti.ripperdoc.item.IridiumFuelCellItem(new Item.Properties().stacksTo(16).fireResistant().rarity(Rarity.UNCOMMON)));
     /** A cyberpsycho's neural core. Staged in a Surgery Chamber, it starts the conversion to full borg. */
     public static final DeferredItem<com.benjaamonti.ripperdoc.borg.NeuralCoreItem> NEURAL_CORE = ITEMS.register("neural_core",
             () -> new com.benjaamonti.ripperdoc.borg.NeuralCoreItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
@@ -455,6 +460,19 @@ public final class ModItems {
                     .energyProduction(1_000_000)
                     .build(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
 
+    /**
+     * A small reactor in place of the metabolic generator, rebuilt at the iridium forge. Burns iridium
+     * fuel cells; a spent cell poisons the body. A full borg's runs without cells.
+     */
+    public static final DeferredItem<ImplantItem> INTERNAL_REACTOR = ITEMS.register("internal_reactor",
+            () -> ImplantItem.builder(BodySlot.ORGANS)
+                    .humanity(20)
+                    .energyProduction(80)
+                    .producer(com.benjaamonti.ripperdoc.implant.PowerSources::reactor)
+                    .onSecond(com.benjaamonti.ripperdoc.implant.PowerSources::reactorSecond)
+                    .incompatibleWith(METABOLIC_GENERATOR_ID)
+                    .build(implantProperties().fireResistant().rarity(Rarity.RARE)));
+
     // ---- Skin ----
 
     public static final DeferredItem<ImplantItem> SOLARSKIN = implant("solarskin", BodySlot.SKIN, b -> b
@@ -482,6 +500,16 @@ public final class ModItems {
             .maxInstalled(3)
             .energyProduction(com.benjaamonti.ripperdoc.implant.SkinUpgrades.TURBINE_STRAIN)
             .producer(com.benjaamonti.ripperdoc.implant.SkinUpgrades::turbine));
+
+    /** The arterial turbine made over in iridium: nothing at rest, a lot when the body works hard. */
+    public static final DeferredItem<ImplantItem> IRIDIUM_ARTERIAL_TURBINE = ITEMS.register("iridium_arterial_turbine",
+            () -> ImplantItem.builder(BodySlot.SKIN)
+                    .humanity(2)
+                    .maxInstalled(3)
+                    .energyProduction(com.benjaamonti.ripperdoc.implant.PowerSources.IRIDIUM_TURBINE_COMBAT)
+                    .producer(com.benjaamonti.ripperdoc.implant.PowerSources::iridiumTurbine)
+                    .incompatibleWith(ARTERIAL_TURBINE_ID)
+                    .build(implantProperties().fireResistant().rarity(Rarity.UNCOMMON)));
 
     /** Camouflage skin: invisible while switched on, at a steep energy cost. */
     public static final DeferredItem<ImplantItem> SYNTHETIC_CHROMATOPHORES = implant("synthetic_chromatophores", BodySlot.SKIN, b -> b

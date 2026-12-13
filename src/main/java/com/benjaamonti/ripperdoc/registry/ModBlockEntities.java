@@ -42,6 +42,10 @@ public final class ModBlockEntities {
             () -> BlockEntityType.Builder.of(StorageBlockEntity::componentBox, ModBlocks.COMPONENT_BOX.get()).build(null));
 
     @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<com.benjaamonti.ripperdoc.machine.CombustionGeneratorBlockEntity>> COMBUSTION_GENERATOR = BLOCK_ENTITIES.register("combustion_generator",
+            () -> BlockEntityType.Builder.of(com.benjaamonti.ripperdoc.machine.CombustionGeneratorBlockEntity::new,
+                    ModBlocks.COMBUSTION_GENERATOR.get()).build(null));
+
     public static final Supplier<BlockEntityType<ChargerBlockEntity>> CHARGER = BLOCK_ENTITIES.register("charger",
             () -> BlockEntityType.Builder.of(ChargerBlockEntity::new, ModBlocks.CHARGER.get()).build(null));
 

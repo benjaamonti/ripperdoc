@@ -53,7 +53,16 @@ crafted from a book and redstone dust.
   ultradense capacitor) and some need it to work. Implants without power stop giving
   their bonuses. Parts that keep you alive, like the cyberheart, get energy before any
   upgrade, and after a respawn you have 60 seconds of emergency power to get it flowing
-  again. A **Cyberware Charger** fed with FE tops you up while you stand on it.
+  again. A **Cyberware Charger** fed with FE tops you up while you stand on it, and a
+  **Combustion Generator** (iron, copper, a furnace and redstone) burns coal, wood or
+  lava into FE and hands it to the blocks around it, so a charger needs no other mod.
+- **Power sources.** The **Internal Reactor**, rebuilt from a metabolic generator and
+  a whole iridium block at the Iridium Forge, makes 80 energy a second. It burns
+  **Iridium Fuel Cells** (an hour each, two at a time); once the last one is spent it
+  stops and withers you until you load another. A full borg's reactor is part of the
+  body, so it needs no cells and never withers you. The **Iridium Arterial Turbine**,
+  rebuilt from an arterial turbine with an ingot, makes nothing standing still, 4 a
+  second walking, 8 running, swimming, climbing or jumping and 14 while fighting.
 - **Humanity.** Every implant costs humanity, and scavenged implants cost more.
   Upgrades mounted in a cyberarm or cyberleg cost no extra humanity, since the limb
   already paid for them. A rare **Memory Engram**, found in ancient city, end city,

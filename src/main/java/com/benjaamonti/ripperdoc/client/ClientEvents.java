@@ -75,5 +75,6 @@ public final class ClientEvents {
         event.register(ModMenus.STORAGE.get(), StorageScreen::new);
         event.register(ModMenus.ARM_CANNON.get(), ArmCannonScreen::new);
         event.register(ModMenus.IRIDIUM_FORGE.get(), IridiumForgeScreen::new);
+        event.register(ModMenus.COMBUSTION_GENERATOR.get(), CombustionGeneratorScreen::new);
     }
 }
