@@ -1,0 +1,28 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:titanium_cyberleg_left"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:actuator",
+      "count": 4
+    },
+    {
+      "id": "ripperdoc:titanium_ingot",
+      "count": 6
+    },
+    {
+      "id": "ripperdoc:synthetic_nerves",
+      "count": 2
+    },
+    {
+      "id": "minecraft:gold_ingot",
+      "count": 2
+    },
+    {
+      "id": "minecraft:diamond",
+      "count": 1
+    }
+  ]
+}

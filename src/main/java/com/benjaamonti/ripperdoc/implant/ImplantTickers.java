@@ -34,6 +34,13 @@ public final class ImplantTickers {
         }
     }
 
+    /** A linear frame without power is dead weight. */
+    public static void linearFrame(ServerPlayer player, ItemStack stack, boolean active) {
+        if (active) return;
+        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 0, true, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 0, true, false, true));
+    }
+
     public static void cyberheart(ServerPlayer player, ItemStack stack, boolean active) {
         if (active) player.removeEffect(MobEffects.WEAKNESS);
     }

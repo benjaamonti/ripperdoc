@@ -1,0 +1,28 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:linear_frame"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:actuator",
+      "count": 6
+    },
+    {
+      "id": "minecraft:iron_ingot",
+      "count": 8
+    },
+    {
+      "id": "ripperdoc:fiber_optics",
+      "count": 2
+    },
+    {
+      "id": "ripperdoc:synthetic_nerves",
+      "count": 2
+    },
+    {
+      "id": "ripperdoc:solid_state_circuitry",
+      "count": 1
+    }
+  ]
+}

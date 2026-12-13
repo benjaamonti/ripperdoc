@@ -32,9 +32,10 @@ public final class ZombieWare {
         w(UNCOMMON, "platelet_dispatcher", "stem_cell_synthesizer", "compressed_oxygen", "liver_filter", "adrenaline_pump");
         w(VERY_COMMON, "cardiovascular_coupler", "internal_battery", "solarskin");
         w(UNCOMMON, "subdermal_spikes", "synthetic_skin", "wired_reflexes", "bonelacing", "marrow_battery",
-                "implanted_spurs", "deployable_wheels");
+                "implanted_spurs", "deployable_wheels", "linear_frame");
         w(RARE, "immunosuppressant", "myomer_muscle", "citrate_enhancement", "quickdraw_flywheels", "fine_manipulators",
-                "retractable_claws", "monowire", "arm_cannon", "reinforced_fist", "linear_actuators", "fall_bracers", "aquatic_propulsion");
+                "retractable_claws", "monowire", "arm_cannon", "reinforced_fist", "linear_actuators", "fall_bracers", "aquatic_propulsion",
+                "flexible_titanium_skeleton", "titanium_skull");
     }
 
     private static void w(int weight, String... ids) {

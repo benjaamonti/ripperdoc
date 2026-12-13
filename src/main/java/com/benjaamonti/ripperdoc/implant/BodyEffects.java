@@ -6,6 +6,8 @@ import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Inventory;
@@ -18,7 +20,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
-/** Muscles and bones: wired reflexes and citrate enhancement. */
+/** Muscles and bones: wired reflexes, citrate enhancement, the flexible skeleton and the titanium skull. */
 @EventBusSubscriber(modid = Ripperdoc.MOD_ID)
 public final class BodyEffects {
     private BodyEffects() {}
@@ -75,12 +77,26 @@ public final class BodyEffects {
         return damage;
     }
 
-    /** Citrate enhancement: bones that flex take a third of the fall damage. */
+    /** Citrate enhancement and the flexible titanium skeleton: bones that flex take a third of the fall damage. */
     @SubscribeEvent
     public static void onFall(LivingFallEvent event) {
         if (event.getEntity() instanceof Player player
-                && Implants.isInstalled(player, ModItems.CITRATE_ENHANCEMENT)) {
+                && (Implants.isInstalled(player, ModItems.CITRATE_ENHANCEMENT)
+                || Implants.isInstalled(player, ModItems.FLEXIBLE_TITANIUM_SKELETON))) {
             event.setDamageMultiplier(event.getDamageMultiplier() / 3.0f);
+        }
+    }
+
+    /** Titanium skull: flying into a wall does nothing, and falling blocks hurt half as much. */
+    @SubscribeEvent
+    public static void onHeadHit(LivingIncomingDamageEvent event) {
+        if (!(event.getEntity() instanceof Player player) || !Implants.isActive(player, ModItems.TITANIUM_SKULL)) return;
+        DamageSource source = event.getSource();
+        if (source.is(DamageTypes.FLY_INTO_WALL)) {
+            event.setCanceled(true);
+        } else if (source.is(DamageTypes.FALLING_ANVIL) || source.is(DamageTypes.FALLING_BLOCK)
+                || source.is(DamageTypes.FALLING_STALACTITE)) {
+            event.setAmount(event.getAmount() * 0.5f);
         }
     }
 }

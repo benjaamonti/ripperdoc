@@ -1,0 +1,24 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:titanium_skull"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:titanium_ingot",
+      "count": 5
+    },
+    {
+      "id": "ripperdoc:titanium_mesh",
+      "count": 1
+    },
+    {
+      "id": "ripperdoc:chrome_plating",
+      "count": 1
+    },
+    {
+      "id": "minecraft:gold_ingot",
+      "count": 1
+    }
+  ]
+}

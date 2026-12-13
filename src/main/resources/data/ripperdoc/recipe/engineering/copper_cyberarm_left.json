@@ -1,0 +1,24 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:copper_cyberarm_left"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:actuator",
+      "count": 3
+    },
+    {
+      "id": "minecraft:copper_ingot",
+      "count": 6
+    },
+    {
+      "id": "ripperdoc:fiber_optics",
+      "count": 1
+    },
+    {
+      "id": "ripperdoc:synthetic_nerves",
+      "count": 1
+    }
+  ]
+}
