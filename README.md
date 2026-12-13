@@ -66,6 +66,13 @@ any other content mod.
   Black ICE burns the hacker. A player being hacked sees the upload coming and can
   press **H** to trace it: with a cyberdeck or ICE the hacker is marked, and with a
   cyberdeck the upload is cut off.
+- **Titanium.** The premium metal. Titanium ore generates in the Overworld from
+  y 32 down to bedrock, most of it around y -16, so you'll find it in deepslate more
+  often than in stone. It needs an iron pickaxe and drops raw titanium (more with
+  Fortune) that smelts into titanium ingots; ingots and raw titanium pack into blocks.
+  Everything is tagged under `c:` (`c:ores/titanium`, `c:ingots/titanium`...), so other
+  mods' titanium works in the furnace recipes and a datapack can turn the ore off by
+  removing `ripperdoc:titanium_ore` from `data/ripperdoc/neoforge/biome_modifier/`.
 - **Recipes.** What each implant is built from, and taken apart into, lives in
   `data/ripperdoc/recipe/engineering/` as `ripperdoc:engineering` recipes, so a
   datapack can change or add them. With [JEI](https://www.curseforge.com/minecraft/mc-mods/jei)

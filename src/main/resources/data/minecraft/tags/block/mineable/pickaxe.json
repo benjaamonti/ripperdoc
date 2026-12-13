@@ -10,6 +10,10 @@
     "ripperdoc:charger",
     "ripperdoc:radio_kit",
     "ripperdoc:radio_beacon",
-    "ripperdoc:radio_post"
+    "ripperdoc:radio_post",
+    "ripperdoc:titanium_ore",
+    "ripperdoc:deepslate_titanium_ore",
+    "ripperdoc:raw_titanium_block",
+    "ripperdoc:titanium_block"
   ]
 }

@@ -372,5 +372,10 @@
   "ripperdoc.breach.daemon.2": "Colgar el sistema",
   "death.attack.ripperdoc.short_circuit": "%1$s sufrió un cortocircuito",
   "death.attack.ripperdoc.short_circuit.player": "%1$s sufrió un cortocircuito de %2$s",
-  "death.attack.ripperdoc.black_ice": "%1$s fue quemado por ICE negro"
+  "death.attack.ripperdoc.black_ice": "%1$s fue quemado por ICE negro",
+  "item.ripperdoc.raw_titanium": "Titanio en bruto",
+  "block.ripperdoc.titanium_ore": "Mineral de titanio",
+  "block.ripperdoc.deepslate_titanium_ore": "Mineral de titanio de pizarra profunda",
+  "block.ripperdoc.raw_titanium_block": "Bloque de titanio en bruto",
+  "block.ripperdoc.titanium_block": "Bloque de titanio"
 }

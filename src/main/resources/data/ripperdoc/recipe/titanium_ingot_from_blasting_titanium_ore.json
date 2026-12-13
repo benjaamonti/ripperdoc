@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "group": "titanium_ingot",
+  "cookingtime": 100,
+  "experience": 1.0,
+  "ingredient": {
+    "tag": "c:ores/titanium"
+  },
+  "result": {
+    "id": "ripperdoc:titanium_ingot"
+  }
+}

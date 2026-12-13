@@ -4,6 +4,10 @@
     "ripperdoc:robosurgeon",
     "ripperdoc:surgery_chamber",
     "ripperdoc:engineering_table",
-    "ripperdoc:scanner"
+    "ripperdoc:scanner",
+    "ripperdoc:titanium_ore",
+    "ripperdoc:deepslate_titanium_ore",
+    "ripperdoc:raw_titanium_block",
+    "ripperdoc:titanium_block"
   ]
 }
