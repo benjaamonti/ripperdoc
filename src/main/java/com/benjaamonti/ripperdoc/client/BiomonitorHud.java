@@ -39,6 +39,8 @@ public final class BiomonitorHud {
     private static final int TEXT = 0xFF80F0A0;
     private static final int DIM = 0xFF50A070;
     private static final int HEALTH = 0xFFE04848;
+    private static final int HUMANITY = 0xFFE0A030;
+    private static final int[] PSYCHOSIS = {0xFFE07020, 0xFFD03030, 0xFFFF2020};
 
     @Nullable
     private static LivingEntity target;
@@ -98,14 +100,24 @@ public final class BiomonitorHud {
 
         List<Line> lines = new ArrayList<>();
         lines.add(new Line(Component.translatable("ripperdoc.biomonitor.subject", seen.getDisplayName()), TEXT));
+        float health = seen.getMaxHealth() > 0 ? seen.getHealth() / seen.getMaxHealth() : 0f;
         lines.add(new Line(Component.translatable("ripperdoc.biomonitor.health",
-                format(seen.getHealth()), format(seen.getMaxHealth())), TEXT));
+                format(seen.getHealth()), format(seen.getMaxHealth())), TEXT, health, HEALTH));
         lines.add(new Line(Component.translatable("ripperdoc.biomonitor.armor", format(seen.getAttributeValue(Attributes.ARMOR))), TEXT));
 
         Biomonitor.Report data = report;
         if (data == null) {
             lines.add(new Line(Component.translatable("ripperdoc.biomonitor.scanning"), DIM));
         } else {
+            data.mind().ifPresent(mind -> {
+                float left = mind.maxHumanity() > 0 ? (float) mind.humanity() / mind.maxHumanity() : 0f;
+                int level = Math.min(mind.psychosis(), 3);
+                lines.add(new Line(Component.translatable("ripperdoc.biomonitor.humanity", mind.humanity(), mind.maxHumanity()),
+                        HUMANITY, left, level > 0 ? PSYCHOSIS[level - 1] : HUMANITY));
+                lines.add(new Line(Component.translatable("ripperdoc.biomonitor.mind",
+                        Component.translatable("ripperdoc.biomonitor.mind." + Math.max(level, 0))),
+                        level > 0 ? PSYCHOSIS[level - 1] : TEXT));
+            });
             if (data.food() >= 0) {
                 lines.add(new Line(Component.translatable("ripperdoc.biomonitor.hunger", data.food(), format(data.saturation())), TEXT));
             }
@@ -145,16 +157,13 @@ public final class BiomonitorHud {
         graphics.fill(x, y, x + 12, y + 1, FRAME);
         graphics.fill(x, y + height - 1, x + 12, y + height, FRAME);
 
-        int barWidth = width;
-        float fraction = seen.getMaxHealth() > 0 ? Mth.clamp(seen.getHealth() / seen.getMaxHealth(), 0f, 1f) : 0f;
         int ty = y + 5;
-        for (int i = 0; i < lines.size(); i++) {
-            Line line = lines.get(i);
+        for (Line line : lines) {
             graphics.drawString(font, line.text(), x + 6, ty, line.color(), true);
             ty += 10;
-            if (i == 1) {
-                graphics.fill(x + 6, ty - 2, x + 6 + barWidth, ty - 1, 0xFF301010);
-                graphics.fill(x + 6, ty - 2, x + 6 + Math.round(barWidth * fraction), ty - 1, HEALTH);
+            if (line.bar() >= 0) {
+                graphics.fill(x + 6, ty - 2, x + 6 + width, ty - 1, 0xFF301010);
+                graphics.fill(x + 6, ty - 2, x + 6 + Math.round(width * Mth.clamp(line.bar(), 0f, 1f)), ty - 1, line.barColor());
             }
         }
     }
@@ -176,5 +185,10 @@ public final class BiomonitorHud {
         return value == Math.floor(value) ? Integer.toString((int) value) : String.format("%.1f", value);
     }
 
-    private record Line(Component text, int color) {}
+    /** One line of the readout, with a thin bar under it when bar is 0 to 1. */
+    private record Line(Component text, int color, float bar, int barColor) {
+        Line(Component text, int color) {
+            this(text, color, -1f, 0);
+        }
+    }
 }

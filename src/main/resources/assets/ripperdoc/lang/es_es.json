@@ -415,7 +415,7 @@
   "item.ripperdoc.trajectory_calculator": "Módulo calculador de trayectoria",
   "item.ripperdoc.trajectory_calculator.desc": "Muestra dónde va a caer un arco tensado, una ballesta cargada, un tridente o algo que tirás. Necesita ciberojos y hudjack, o Monovision.",
   "item.ripperdoc.biomonitor": "Biomonitor",
-  "item.ripperdoc.biomonitor.desc": "Muestra la vida, armadura, efectos e implantes de lo que mirás. Necesita ciberojos y hudjack, o Monovision.",
+  "item.ripperdoc.biomonitor.desc": "Muestra la vida, armadura, efectos e implantes de lo que mirás, y la humanidad de otros jugadores. Necesita ciberojos y hudjack, o Monovision.",
   "ripperdoc.biomonitor.subject": "SUJETO: %s",
   "ripperdoc.biomonitor.health": "VIDA: %s / %s",
   "ripperdoc.biomonitor.armor": "ARMADURA: %s",
@@ -610,5 +610,11 @@
   "ripperdoc.surgery.patient_closes": "Solo %s puede cerrar la puerta, para aceptar la cirugía",
   "ripperdoc.surgery.consent": "%1$s planeó una cirugía para vos: %2$s. Cerrá la puerta de la cámara vos para aceptar, o salí para rechazarla.",
   "ripperdoc.surgery.consent.put_in": "poner %s",
-  "ripperdoc.surgery.consent.take_out": "sacar %s"
+  "ripperdoc.surgery.consent.take_out": "sacar %s",
+  "ripperdoc.biomonitor.humanity": "HUMANIDAD: %s / %s",
+  "ripperdoc.biomonitor.mind": "MENTE: %s",
+  "ripperdoc.biomonitor.mind.0": "ESTABLE",
+  "ripperdoc.biomonitor.mind.1": "INESTABLE",
+  "ripperdoc.biomonitor.mind.2": "CIBERPSICOSIS",
+  "ripperdoc.biomonitor.mind.3": "CIBERPSICÓPATA: ALEJATE"
 }
