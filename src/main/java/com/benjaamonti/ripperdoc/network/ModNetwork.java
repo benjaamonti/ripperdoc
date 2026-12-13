@@ -143,6 +143,32 @@ public final class ModNetwork {
         }
     }
 
+    /** Asks the server to switch the Sandevistan on or off. */
+    public record SandevistanToggle() implements CustomPacketPayload {
+        public static final SandevistanToggle INSTANCE = new SandevistanToggle();
+        public static final Type<SandevistanToggle> TYPE = new Type<>(Ripperdoc.id("sandevistan_toggle"));
+        public static final StreamCodec<ByteBuf, SandevistanToggle> CODEC = StreamCodec.unit(INSTANCE);
+
+        @Override
+        public Type<SandevistanToggle> type() {
+            return TYPE;
+        }
+    }
+
+    /** Tells clients that a player's Sandevistan field started or ended. */
+    public record SandevistanField(int owner, boolean active, float radius, int slowdown, int ticksLeft) implements CustomPacketPayload {
+        public static final Type<SandevistanField> TYPE = new Type<>(Ripperdoc.id("sandevistan_field"));
+        public static final StreamCodec<ByteBuf, SandevistanField> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, SandevistanField::owner, ByteBufCodecs.BOOL, SandevistanField::active,
+                ByteBufCodecs.FLOAT, SandevistanField::radius, ByteBufCodecs.VAR_INT, SandevistanField::slowdown,
+                ByteBufCodecs.VAR_INT, SandevistanField::ticksLeft, SandevistanField::new);
+
+        @Override
+        public Type<SandevistanField> type() {
+            return TYPE;
+        }
+    }
+
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1").optional();
@@ -169,7 +195,11 @@ public final class ModNetwork {
         registrar.playToServer(ArmCannonMagazine.TYPE, ArmCannonMagazine.CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player) ArmCannon.openMagazine(player);
         });
+        registrar.playToServer(SandevistanToggle.TYPE, SandevistanToggle.CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player) com.benjaamonti.ripperdoc.implant.Sandevistan.toggle(player);
+        });
         registrar.playToClient(Dodged.TYPE, Dodged.CODEC, (payload, context) -> ClientHandlers.dodged());
+        registrar.playToClient(SandevistanField.TYPE, SandevistanField.CODEC, (payload, context) -> ClientHandlers.sandevistan(payload));
     }
 
     private static void onToggle(ToggleImplant payload, IPayloadContext context) {
@@ -194,6 +224,10 @@ public final class ModNetwork {
     private static final class ClientHandlers {
         static void dodged() {
             com.benjaamonti.ripperdoc.client.HudNotifications.dodged();
+        }
+
+        static void sandevistan(SandevistanField payload) {
+            com.benjaamonti.ripperdoc.client.SandevistanClient.receive(payload);
         }
     }
 }

@@ -516,5 +516,12 @@
   "ripperdoc.engram.full": "Tu mente no puede guardar más humanidad",
   "ripperdoc.psychosis.breakdown": "Tu mente se está quebrando: quedan %s segundos",
   "ripperdoc.command.humanity_set": "Humanidad extra en %s para %s jugador(es)",
-  "death.attack.ripperdoc.cyberpsychosis": "%1$s se perdió en la ciberpsicosis"
+  "death.attack.ripperdoc.cyberpsychosis": "%1$s se perdió en la ciberpsicosis",
+  "item.ripperdoc.sandevistan": "Sandevistan",
+  "item.ripperdoc.sandevistan.desc": "Apretá su tecla y todo a tu alrededor se mueve a un cuarto de velocidad por 6 segundos. Se toma un buen trago de energía y tarda 40 segundos en recargarse.",
+  "ripperdoc.sandevistan.charging": "Al Sandevistan le faltan %s segundos",
+  "ripperdoc.sandevistan.no_energy": "No hay energía suficiente para el Sandevistan",
+  "subtitles.ripperdoc.sandevistan_on": "Se activa el Sandevistan",
+  "subtitles.ripperdoc.sandevistan_off": "Se apaga el Sandevistan",
+  "key.ripperdoc.sandevistan": "Sandevistan: ralentizar el tiempo"
 }

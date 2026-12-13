@@ -56,6 +56,12 @@ public final class RipperdocConfig {
     public static final ModConfigSpec.IntValue ARC_CANNON_ENERGY;
     public static final ModConfigSpec.DoubleValue ARC_CANNON_DAMAGE;
     public static final ModConfigSpec.IntValue ARC_CANNON_RANGE;
+    public static final ModConfigSpec.IntValue SANDEVISTAN_DURATION;
+    public static final ModConfigSpec.IntValue SANDEVISTAN_COOLDOWN;
+    public static final ModConfigSpec.IntValue SANDEVISTAN_RADIUS;
+    public static final ModConfigSpec.IntValue SANDEVISTAN_SLOWDOWN;
+    public static final ModConfigSpec.IntValue SANDEVISTAN_ENERGY;
+    public static final ModConfigSpec.BooleanValue SANDEVISTAN_SLOWS_PLAYERS;
     public static final ModConfigSpec.IntValue ARC_CANNON_COOLDOWN;
     public static final ModConfigSpec.BooleanValue NETRUN_PVP;
     public static final ModConfigSpec.IntValue NETRUN_RANGE;
@@ -140,6 +146,18 @@ public final class RipperdocConfig {
         ARC_CANNON_DAMAGE = builder.comment("Damage the arc does to what it hits, on top of setting it alight.").defineInRange("damage", 8.0, 0.0, 100.0);
         ARC_CANNON_RANGE = builder.comment("How far the arc reaches, in blocks.").defineInRange("range", 25, 4, 128);
         ARC_CANNON_COOLDOWN = builder.comment("Seconds between arcs.").defineInRange("cooldownSeconds", 5, 0, 3600);
+        builder.pop();
+
+        builder.comment("The Sandevistan slows time around its user.").push("sandevistan");
+        SANDEVISTAN_DURATION = builder.comment("Seconds time stays slowed.").defineInRange("durationSeconds", 6, 1, 600);
+        SANDEVISTAN_COOLDOWN = builder.comment("Seconds from switching it on until it can be used again.").defineInRange("cooldownSeconds", 40, 0, 3600);
+        SANDEVISTAN_RADIUS = builder.comment("How far from the user time slows, in blocks.").defineInRange("radius", 20, 2, 64);
+        SANDEVISTAN_SLOWDOWN = builder.comment("How many times slower everything else moves. Mobs, projectiles, items and the like",
+                "only get one tick in this many.").defineInRange("slowdown", 4, 2, 20);
+        SANDEVISTAN_ENERGY = builder.comment("Energy spent each time it's switched on. An internal battery holds 3000.")
+                .defineInRange("energyPerUse", 1200, 0, 1000000);
+        SANDEVISTAN_SLOWS_PLAYERS = builder.comment("Other players inside the field get heavy Slowness while it lasts.")
+                .define("slowPlayers", true);
         builder.pop();
 
         builder.comment("Quickhacks and breaches from a cyberdeck against players and implanted mobs.").push("netrunning");

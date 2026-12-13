@@ -41,6 +41,7 @@ public final class Ripperdoc {
         ModRecipes.SERIALIZERS.register(modBus);
 
         container.registerConfig(ModConfig.Type.SERVER, RipperdocConfig.SPEC);
+        container.registerConfig(ModConfig.Type.CLIENT, RipperdocClientConfig.SPEC);
     }
 
     public static ResourceLocation id(String path) {

@@ -1,0 +1,28 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:sandevistan"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:synthetic_nerves",
+      "count": 4
+    },
+    {
+      "id": "ripperdoc:solid_state_circuitry",
+      "count": 3
+    },
+    {
+      "id": "ripperdoc:titanium_ingot",
+      "count": 3
+    },
+    {
+      "id": "minecraft:clock",
+      "count": 1
+    },
+    {
+      "id": "minecraft:diamond",
+      "count": 1
+    }
+  ]
+}
