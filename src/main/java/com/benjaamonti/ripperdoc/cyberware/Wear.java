@@ -62,6 +62,8 @@ public final class Wear {
         for (int i = 0; i < entries.size(); i++) {
             ItemStack stack = entries.get(i).stack();
             if (!canWear(stack) || !ImplantItem.isEnabled(stack) || (i < powered.length && !powered[i])) continue;
+            // Military-grade chrome takes half the wear.
+            if (ImplantItem.isMilitaryGrade(stack) && player.getRandom().nextBoolean()) continue;
             if (add(stack, 1)) {
                 broke = true;
                 player.sendSystemMessage(Component.translatable("ripperdoc.wear.broke", stack.getHoverName())

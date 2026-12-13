@@ -27,6 +27,7 @@ public final class MobSetup {
         event.put(ModEntities.EMP_CREEPER.get(), Creeper.createAttributes().build());
         event.put(ModEntities.ELITE_PIGLIN_BRUTE.get(), PiglinBrute.createAttributes().build());
         event.put(ModEntities.CHROMED_WARDEN.get(), Warden.createAttributes().build());
+        event.put(ModEntities.CYBERPSYCHO.get(), Cyberpsycho.createAttributes().build());
         event.put(ModEntities.RIPPERDOC.get(), com.benjaamonti.ripperdoc.npc.RipperdocNpc.createAttributes().build());
     }
 

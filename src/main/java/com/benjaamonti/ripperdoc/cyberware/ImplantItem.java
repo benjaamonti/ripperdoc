@@ -110,6 +110,8 @@ public class ImplantItem extends Item {
             int extra = (int) Math.ceil(Math.abs(base) / 2.0);
             base = base > 0 ? base + extra : base - extra;
         }
+        // Military-grade chrome costs a third less.
+        if (isMilitaryGrade(stack) && base > 0) base -= base / 3;
         // The cyberlimb an upgrade sits in already paid for most of it.
         if (mounted && base > 0) {
             base = Math.round(base * RipperdocConfig.get(RipperdocConfig.MOUNTED_UPGRADE_HUMANITY) / 100f);
@@ -219,6 +221,15 @@ public class ImplantItem extends Item {
         return Boolean.TRUE.equals(stack.get(ModDataComponents.SCAVENGED.get()));
     }
 
+    public static boolean isMilitaryGrade(ItemStack stack) {
+        return Boolean.TRUE.equals(stack.get(ModDataComponents.MILITARY_GRADE.get()));
+    }
+
+    public static ItemStack militaryGrade(ItemStack stack) {
+        stack.set(ModDataComponents.MILITARY_GRADE.get(), true);
+        return stack;
+    }
+
     public static ItemStack scavenged(ItemStack stack) {
         stack.set(ModDataComponents.SCAVENGED.get(), true);
         return stack;
@@ -243,7 +254,9 @@ public class ImplantItem extends Item {
     @Override
     public Component getName(ItemStack stack) {
         Component name = super.getName(stack);
-        return isScavenged(stack) ? Component.translatable("ripperdoc.quality.scavenged.name", name) : name;
+        if (isScavenged(stack)) return Component.translatable("ripperdoc.quality.scavenged.name", name);
+        if (isMilitaryGrade(stack)) return Component.translatable("ripperdoc.quality.military_grade.name", name);
+        return name;
     }
 
     @Override
@@ -253,6 +266,9 @@ public class ImplantItem extends Item {
         }
         if (isScavenged(stack)) {
             tooltip.add(Component.translatable("ripperdoc.quality.scavenged").withStyle(ChatFormatting.DARK_RED));
+        }
+        if (isMilitaryGrade(stack)) {
+            tooltip.add(Component.translatable("ripperdoc.quality.military_grade").withStyle(ChatFormatting.GOLD));
         }
         if (Wear.isBroken(stack)) {
             tooltip.add(Component.translatable("ripperdoc.wear.broken").withStyle(ChatFormatting.RED));

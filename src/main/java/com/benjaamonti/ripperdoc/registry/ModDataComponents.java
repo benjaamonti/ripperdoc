@@ -19,6 +19,10 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<Boolean>> SCAVENGED = COMPONENTS.registerComponentType("scavenged",
             b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
 
+    /** Pulled off a cyberpsycho: costs a third less humanity and wears half as fast. */
+    public static final Supplier<DataComponentType<Boolean>> MILITARY_GRADE = COMPONENTS.registerComponentType("military_grade",
+            b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+
     /** False when the player switched a toggleable implant off. Missing means on. */
     public static final Supplier<DataComponentType<Boolean>> ENABLED = COMPONENTS.registerComponentType("enabled",
             b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));

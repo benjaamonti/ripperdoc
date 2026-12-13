@@ -142,6 +142,8 @@ public final class ModItems {
             () -> new DeferredSpawnEggItem(ModEntities.ELITE_PIGLIN_BRUTE, 0x592A10, 0x9AA2B4, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> CHROMED_WARDEN_SPAWN_EGG = ITEMS.register("chromed_warden_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.CHROMED_WARDEN, 0x0F4649, 0xB8C2D2, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> CYBERPSYCHO_SPAWN_EGG = ITEMS.register("cyberpsycho_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.CYBERPSYCHO, 0x24242A, 0xE0303A, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> RIPPERDOC_SPAWN_EGG = ITEMS.register("ripperdoc_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.RIPPERDOC, 0xD8DEE4, 0x2EC4DE, new Item.Properties()));
 
@@ -349,6 +351,12 @@ public final class ModItems {
     public static final DeferredItem<ImplantItem> SONAR_IMPLANT = implant("sonar_implant", BodySlot.BRAIN, b -> b
             .humanity(6)
             .energyUse(3)
+            .toggleable());
+
+    /** Only a cyberpsycho carries one; there's no recipe. Each kill heals you and drives you on. */
+    public static final DeferredItem<ImplantItem> PSYCHO_DRIVE = implant("psycho_drive", BodySlot.BRAIN, b -> b
+            .humanity(18)
+            .energyUse(2)
             .toggleable());
 
     // ---- Heart ----

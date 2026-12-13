@@ -1,10 +1,14 @@
 package com.benjaamonti.ripperdoc.npc;
 
+import com.benjaamonti.ripperdoc.RipperdocConfig;
 import com.benjaamonti.ripperdoc.cyberware.ImplantItem;
 import com.benjaamonti.ripperdoc.entity.CyberZombie;
+import com.benjaamonti.ripperdoc.entity.Cyberpsycho;
 import javax.annotation.Nullable;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -51,10 +55,14 @@ public class RipperdocNpc extends AbstractVillager {
     public static final int HOME_RADIUS = 5;
     /** A resident ripperdoc restocks once a day. */
     public static final int RESTOCK_TICKS = 24000;
+    /** How long after the warning the cyberpsycho turns up. */
+    public static final int PSYCHO_DELAY = 600;
+    private static final int PSYCHO_RETRY = 200;
 
     @Nullable
     private BlockPos home;
     private int restockIn;
+    private int psychoIn;
 
     public RipperdocNpc(EntityType<? extends RipperdocNpc> type, Level level) {
         super(type, level);
@@ -70,6 +78,7 @@ public class RipperdocNpc extends AbstractVillager {
         goalSelector.addGoal(1, new TradeWithPlayerGoal(this));
         goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Zombie.class, 8.0f, 0.5, 0.5));
         goalSelector.addGoal(1, new AvoidEntityGoal<>(this, CyberZombie.class, 10.0f, 0.5, 0.5));
+        goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Cyberpsycho.class, 16.0f, 0.5, 0.6));
         goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Vindicator.class, 8.0f, 0.5, 0.5));
         goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Pillager.class, 15.0f, 0.5, 0.5));
         goalSelector.addGoal(1, new PanicGoal(this, 0.5));
@@ -115,15 +124,32 @@ public class RipperdocNpc extends AbstractVillager {
 
     @Override
     protected void rewardTradeXp(MerchantOffer offer) {
-        sales++;
+        recordSale();
         if (offer.shouldRewardExp()) {
             level().addFreshEntity(new ExperienceOrb(level(), getX(), getY() + 0.5, getZ(), 3 + random.nextInt(4)));
         }
     }
 
-    /** Counts an install as a sale. */
-    void recordSale() {
+    /** Counts a trade or an install; at a clinic, every so many of them bring a cyberpsycho. */
+    public void recordSale() {
         sales++;
+        int every = RipperdocConfig.CYBERPSYCHO_AFTER_SALES.getAsInt();
+        if (resident && every > 0 && sales % every == 0 && psychoIn == 0) {
+            psychoIn = PSYCHO_DELAY;
+            for (ServerPlayer player : level().getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(16))) {
+                player.sendSystemMessage(Component.translatable("ripperdoc.npc.cyberpsycho_warning")
+                        .withStyle(ChatFormatting.GOLD));
+            }
+        }
+    }
+
+    /** Ticks until a cyberpsycho comes for this ripperdoc's chrome, or 0 if none is on the way. */
+    public int psychoIn() {
+        return psychoIn;
+    }
+
+    public void setPsychoIn(int ticks) {
+        psychoIn = ticks;
     }
 
     /** Trades and installs this ripperdoc has made. */
@@ -153,6 +179,14 @@ public class RipperdocNpc extends AbstractVillager {
         return home;
     }
 
+    private void sendForCyberpsycho() {
+        if (!(level() instanceof ServerLevel server)) return;
+        BlockPos near = home != null ? home : blockPosition();
+        // One at a time: if one is already around, it's the one that was coming.
+        if (!server.getEntitiesOfClass(Cyberpsycho.class, getBoundingBox().inflate(64)).isEmpty()) return;
+        if (Cyberpsycho.arrive(server, near, random) == null) psychoIn = PSYCHO_RETRY;
+    }
+
     /** Puts every trade back to unused. */
     public void restock() {
         getOffers().forEach(MerchantOffer::resetUses);
@@ -174,6 +208,7 @@ public class RipperdocNpc extends AbstractVillager {
         tag.putInt("Sales", sales);
         if (home != null) tag.putLong("Home", home.asLong());
         tag.putInt("Restock", restockIn);
+        tag.putInt("PsychoIn", psychoIn);
     }
 
     @Override
@@ -187,6 +222,7 @@ public class RipperdocNpc extends AbstractVillager {
             restrictTo(home, HOME_RADIUS);
         }
         restockIn = tag.getInt("Restock");
+        psychoIn = tag.getInt("PsychoIn");
         setAge(Math.max(0, getAge()));
     }
 
@@ -200,6 +236,7 @@ public class RipperdocNpc extends AbstractVillager {
         super.aiStep();
         if (level().isClientSide) return;
         if (!resident && despawnDelay > 0 && !isTrading() && --despawnDelay == 0) discard();
+        if (psychoIn > 0 && --psychoIn == 0) sendForCyberpsycho();
         if (resident && !isTrading() && ++restockIn >= RESTOCK_TICKS) {
             restockIn = 0;
             restock();
