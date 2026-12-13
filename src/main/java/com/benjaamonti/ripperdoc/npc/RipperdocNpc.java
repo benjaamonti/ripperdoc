@@ -42,7 +42,7 @@ import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.Level;
 
 /**
- * A street doctor who sells parts and puts implants in for emeralds. Talk to them for their wares;
+ * A street doctor who sells parts and puts implants in for metal and mob drops. Talk to them for their wares;
  * talk to them with an implant in hand for a quote on installing it. A visiting ripperdoc moves on
  * after a while; a resident one stays put.
  */
@@ -223,6 +223,8 @@ public class RipperdocNpc extends AbstractVillager {
         }
         restockIn = tag.getInt("Restock");
         psychoIn = tag.getInt("PsychoIn");
+        // Doctors saved while they still dealt in emeralds get a fresh table in the new prices.
+        if (offers != null && RipperdocTrades.usesEmeralds(offers)) offers = null;
         setAge(Math.max(0, getAge()));
     }
 

@@ -1,5 +1,6 @@
 package com.benjaamonti.ripperdoc.client;
 
+import com.benjaamonti.ripperdoc.npc.RipperdocPrices;
 import com.benjaamonti.ripperdoc.npc.RipperdocService;
 import com.benjaamonti.ripperdoc.npc.RipperdocService.Quote;
 import java.util.ArrayList;
@@ -13,7 +14,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /** A ripperdoc's quote for putting in the implant the player is holding. */
@@ -40,17 +40,29 @@ public class RipperdocQuoteScreen extends Screen {
         mc.setScreen(new RipperdocQuoteScreen(quote, npc == null ? Component.translatable("entity.ripperdoc.ripperdoc") : npc.getDisplayName()));
     }
 
-    private int emeralds() {
+    private static int have(ItemStack cost) {
         var player = Minecraft.getInstance().player;
-        return player == null ? 0 : player.getInventory().countItem(Items.EMERALD);
+        return player == null ? 0 : RipperdocPrices.have(player, cost.getItem());
+    }
+
+    private boolean canAfford() {
+        var player = Minecraft.getInstance().player;
+        return player != null && RipperdocPrices.canPay(player, quote.price());
     }
 
     private List<Line> lines() {
         List<Line> lines = new ArrayList<>();
         lines.add(new Line(Component.translatable("ripperdoc.npc.quote.offer", doctor, quote.implant().getHoverName()), TEXT));
-        int have = emeralds();
-        lines.add(new Line(Component.translatable("ripperdoc.npc.quote.price", quote.price(), have),
-                have >= quote.price() ? TEXT : 0xFFFF6060));
+        if (quote.price().isEmpty()) {
+            lines.add(new Line(Component.translatable("ripperdoc.npc.quote.free"), TEXT));
+        } else {
+            lines.add(new Line(Component.translatable("ripperdoc.npc.quote.price"), TEXT));
+            for (ItemStack cost : quote.price()) {
+                int have = have(cost);
+                lines.add(new Line(Component.translatable("ripperdoc.npc.quote.cost", cost.getCount(), cost.getHoverName(), have),
+                        have >= cost.getCount() ? TEXT : 0xFFFF6060));
+            }
+        }
         int after = quote.humanityAfter();
         int color = after < quote.maxHumanity() / 4 ? 0xFFFF6060 : after < quote.maxHumanity() / 2 ? 0xFFE0A030 : TEXT;
         lines.add(new Line(Component.translatable("ripperdoc.npc.quote.humanity", quote.humanityNow(), after, quote.maxHumanity()), color));
@@ -76,8 +88,8 @@ public class RipperdocQuoteScreen extends Screen {
         top = (height - panelHeight) / 2;
         int left = (width - WIDTH) / 2;
         int y = top + panelHeight - 26;
-        boolean afford = emeralds() >= quote.price();
-        Button pay = Button.builder(Component.translatable("ripperdoc.npc.quote.pay", quote.price()), b -> {
+        boolean afford = canAfford();
+        Button pay = Button.builder(Component.translatable("ripperdoc.npc.quote.pay"), b -> {
             PacketDistributor.sendToServer(new RipperdocService.Accept(quote.npcId(), quote.mainHand()));
             onClose();
         }).bounds(left + 10, y, 120, 20).build();

@@ -205,7 +205,8 @@ public class Cyberpsycho extends Monster implements Chromed {
         spawnAtLocation(new ItemStack(ModItems.NEURAL_CORE.get()));
         for (ItemStack stack : militaryDrops(random)) spawnAtLocation(stack);
         if (random.nextFloat() < PSYCHO_DRIVE_CHANCE) spawnAtLocation(new ItemStack(ModItems.PSYCHO_DRIVE.get()));
-        spawnAtLocation(new ItemStack(Items.EMERALD, 4 + random.nextInt(7)));
+        // The titanium it tore out of the clinic, which any ripperdoc takes as payment.
+        spawnAtLocation(new ItemStack(ModItems.TITANIUM_INGOT.get(), 3 + random.nextInt(3)));
     }
 
     /** Implants that can be built, picked at random, distinct, all military-grade and new. */
