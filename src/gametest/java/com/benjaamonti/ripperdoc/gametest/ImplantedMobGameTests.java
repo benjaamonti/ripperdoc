@@ -42,8 +42,21 @@ public final class ImplantedMobGameTests {
     }
 
     private static ServerPlayer chromed(GameTestHelper helper, Vec3 at) {
+        return chromedAt(helper, helper.absoluteVec(at));
+    }
+
+    /**
+     * A spot this far into the chunk that holds the test, in absolute coordinates. Tests are laid
+     * out anywhere, so a block or two off the template can already be the next chunk, which may
+     * still be loading: a player standing there is missed by anything that looks for entities.
+     */
+    private static Vec3 inTestChunk(GameTestHelper helper, double x, double y, double z) {
+        BlockPos origin = helper.absolutePos(BlockPos.ZERO);
+        return new Vec3((origin.getX() & ~15) + x, origin.getY() + y, (origin.getZ() & ~15) + z);
+    }
+
+    private static ServerPlayer chromedAt(GameTestHelper helper, Vec3 pos) {
         ServerPlayer player = survivor(helper);
-        Vec3 pos = helper.absoluteVec(at);
         player.teleportTo(pos.x, pos.y, pos.z);
         CyberwareManager.install(player, new ItemStack(ModItems.INTERNAL_BATTERY.get()));
         CyberwareManager.install(player, new ItemStack(ModItems.METABOLIC_GENERATOR.get()));
@@ -89,16 +102,17 @@ public final class ImplantedMobGameTests {
 
     @GameTest(template = "empty")
     public static void empShutsDownImplantsAndThreadingHalvesIt(GameTestHelper helper) {
-        ServerPlayer bare = chromed(helper, new Vec3(1.5, 2, 1.5));
-        ServerPlayer threaded = chromed(helper, new Vec3(3.5, 2, 1.5));
+        ServerPlayer bare = chromedAt(helper, inTestChunk(helper, 7.5, 2, 8.5));
+        ServerPlayer threaded = chromedAt(helper, inTestChunk(helper, 9.5, 2, 8.5));
         CyberwareManager.install(threaded, new ItemStack(ModItems.EMP_THREADING.get()));
         CyberwareManager.refresh(threaded);
         threaded.removeAllEffects();
-        ServerPlayer outside = chromed(helper, new Vec3(1.5, 2, 1.5).add(20, 0, 0));
+        // Same chunk, but more than seven blocks from the pulse.
+        ServerPlayer outside = chromedAt(helper, inTestChunk(helper, 0.5, 2, 0.5));
         float bareHealth = bare.getHealth();
         float threadedHealth = threaded.getHealth();
 
-        Emp.pulse(helper.getLevel(), helper.absoluteVec(new Vec3(2.5, 2, 2.5)), 7.0, null);
+        Emp.pulse(helper.getLevel(), inTestChunk(helper, 8.5, 2, 9.5), 7.0, null);
 
         helper.assertValueEqual(jammed(bare, ModItems.WIRED_REFLEXES), Emp.SHUTDOWN_SECONDS, "bare shutdown");
         helper.assertValueEqual(jammed(threaded, ModItems.WIRED_REFLEXES), Emp.SHUTDOWN_SECONDS / 2, "threaded shutdown");

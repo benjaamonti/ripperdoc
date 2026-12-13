@@ -10,6 +10,7 @@ import com.benjaamonti.ripperdoc.cyberware.Essential;
 import com.benjaamonti.ripperdoc.cyberware.ImplantItem;
 import com.benjaamonti.ripperdoc.cyberware.Wear;
 import com.benjaamonti.ripperdoc.event.DeathRules;
+import com.benjaamonti.ripperdoc.item.ExperienceCapsuleItem;
 import com.benjaamonti.ripperdoc.registry.ModBlocks;
 import com.benjaamonti.ripperdoc.registry.ModItems;
 import com.benjaamonti.ripperdoc.surgery.RobosurgeonBlockEntity;
@@ -323,7 +324,8 @@ public final class CyberwareGameTests {
         });
     }
 
-    @GameTest(template = "empty")
+    // Its own batch: it switches the server to DROP mode, which must not reach tests running beside it.
+    @GameTest(template = "empty", batch = "death_drop")
     public static void corticalStackDoesNotDuplicateExperience(GameTestHelper helper) {
         RipperdocConfig.DeathMode before = RipperdocConfig.DEATH_MODE.get();
         RipperdocConfig.DEATH_MODE.set(RipperdocConfig.DeathMode.DROP);
@@ -332,13 +334,18 @@ public final class CyberwareGameTests {
                 CyberwareManager.install(player, stack(ModItems.CORTICAL_STACK.get()));
                 player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
                 player.giveExperiencePoints(160);
+                // Mock players stand near the world spawn, where earlier runs may have left orbs and items.
+                var area = player.getBoundingBox().inflate(4);
+                var earlier = helper.getLevel().getEntities((net.minecraft.world.entity.Entity) null, area,
+                        e -> true).stream().map(net.minecraft.world.entity.Entity::getId).collect(java.util.stream.Collectors.toSet());
                 player.die(player.damageSources().generic());
 
-                var area = player.getBoundingBox().inflate(4);
-                var orbs = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, area);
+                var orbs = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, area,
+                        orb -> !earlier.contains(orb.getId()));
                 var capsules = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area,
-                        item -> item.getItem().is(ModItems.EXPERIENCE_CAPSULE.get()));
-                helper.assertValueEqual(capsules.size(), 1, "the stack drops a capsule");
+                        item -> !earlier.contains(item.getId()) && item.getItem().is(ModItems.EXPERIENCE_CAPSULE.get())
+                                && ExperienceCapsuleItem.storedExperience(item.getItem()) == 160);
+                helper.assertValueEqual(capsules.size(), 1, "the stack drops a capsule with all the experience");
                 helper.assertValueEqual(orbs.size(), 0, "no loose experience on top of the capsule");
                 helper.assertValueEqual(CyberwareManager.data(player).countInstalled(ModItems.CORTICAL_STACK.get()), 0,
                         "the stack itself dropped");

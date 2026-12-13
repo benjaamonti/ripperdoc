@@ -10,6 +10,7 @@ import com.benjaamonti.ripperdoc.implant.Implants;
 import com.benjaamonti.ripperdoc.npc.RipperdocNpc;
 import com.benjaamonti.ripperdoc.registry.ModEntities;
 import com.benjaamonti.ripperdoc.registry.ModItems;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -17,6 +18,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -25,6 +27,7 @@ import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -119,8 +122,13 @@ public final class CyberpsychoGameTests {
         }
     }
 
-    // In a batch of its own: a cyberpsycho from a test next door would count as the one that was coming.
-    // Long enough for two retries, since the first spot the cyberpsycho picks can be taken.
+    // In a batch of its own, so no test next door spawns cyberpsychos while it runs. Batches reuse the same
+    // ground, so cyberpsychos left over from earlier batches are cleared first: one within 64 blocks would
+    // count as the one that was coming. The cyberpsycho arrives 10 to 20 blocks off, outside the test's
+    // own chunks, so the chunks around are kept loaded for the length of the test.
+    private static final TicketType<ChunkPos> ARRIVAL_AREA =
+            TicketType.create("ripperdoc_cyberpsycho_arrival", Comparator.comparingLong(ChunkPos::toLong), 600);
+
     @GameTest(template = "empty", timeoutTicks = 500, batch = "cyberpsycho_arrival")
     public static void busyClinicBringsACyberpsycho(GameTestHelper helper) {
         RipperdocNpc wanderer = helper.spawn(ModEntities.RIPPERDOC.get(), new BlockPos(0, 1, 0));
@@ -135,8 +143,11 @@ public final class CyberpsychoGameTests {
         doc.recordSale();
         helper.assertValueEqual(doc.psychoIn(), RipperdocNpc.PSYCHO_DELAY, "the eighth sale sends for one");
 
-        doc.setPsychoIn(1);
         Vec3 center = Vec3.atCenterOf(helper.absolutePos(new BlockPos(1, 1, 1)));
+        helper.getLevel().getEntitiesOfClass(Cyberpsycho.class, new AABB(center, center).inflate(80)).forEach(Cyberpsycho::discard);
+        ChunkPos chunk = new ChunkPos(BlockPos.containing(center));
+        helper.getLevel().getChunkSource().addRegionTicket(ARRIVAL_AREA, chunk, 4, chunk);
+        doc.setPsychoIn(20);
         helper.succeedWhen(() -> {
             List<Cyberpsycho> found = helper.getLevel().getEntitiesOfClass(Cyberpsycho.class, new AABB(center, center).inflate(32));
             helper.assertValueEqual(found.size(), 1, "one cyberpsycho came");

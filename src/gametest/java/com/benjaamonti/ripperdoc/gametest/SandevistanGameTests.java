@@ -107,7 +107,9 @@ public final class SandevistanGameTests {
     public static void sandevistanSlowsWhatIsAround(GameTestHelper helper) {
         ServerPlayer player = user(helper, 5000);
         Vec3 spot = helper.absoluteVec(new Vec3(0.5, 1, 0.5));
-        ItemEntity item = new ItemEntity(helper.getLevel(), spot.x + 1, spot.y, spot.z, new ItemStack(Items.STICK));
+        // Straight above the user and standing still: a dropped item flies off at a random speed and
+        // can drift out of the field, or into the next chunk, which may not be ticking.
+        ItemEntity item = new ItemEntity(helper.getLevel(), spot.x, spot.y + 2, spot.z, new ItemStack(Items.STICK), 0, 0, 0);
         item.setNeverPickUp();
         item.setNoGravity(true);
         helper.getLevel().addFreshEntity(item);
