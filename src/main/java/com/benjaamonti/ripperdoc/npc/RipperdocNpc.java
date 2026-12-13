@@ -106,19 +106,32 @@ public class RipperdocNpc extends AbstractVillager {
         ItemStack held = player.getItemInHand(hand);
         if (held.getItem() instanceof ImplantItem implant && !implant.isNatural()) {
             if (player instanceof ServerPlayer serverPlayer) RipperdocService.offerQuote(serverPlayer, this, hand);
-            return InteractionResult.sidedSuccess(level().isClientSide);
+            //? if >=26.3 {
+            /*return InteractionResult.SUCCESS;
         }
+            *///?} else {
+            return InteractionResult.sidedSuccess(level().isClientSide());
+        }
+            //?}
         if (hand == InteractionHand.MAIN_HAND) player.awardStat(Stats.TALKED_TO_VILLAGER);
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             if (getOffers().isEmpty()) return InteractionResult.CONSUME;
             setTradingPlayer(player);
             openTradingScreen(player, getDisplayName(), 1);
         }
-        return InteractionResult.sidedSuccess(level().isClientSide);
+        //? if >=26.3 {
+        /*return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    protected void updateTrades(ServerLevel level) {
+        *///?} else {
+        return InteractionResult.sidedSuccess(level().isClientSide());
     }
 
     @Override
     protected void updateTrades() {
+        //?}
         RipperdocTrades.fill(getOffers(), random);
     }
 
@@ -217,10 +230,17 @@ public class RipperdocNpc extends AbstractVillager {
         despawnDelay = tag.getInt("DespawnDelay");
         resident = tag.getBoolean("Resident");
         sales = tag.getInt("Sales");
+        //? if >=26.3 {
+        /*tag.read("Home", com.mojang.serialization.Codec.LONG).ifPresent(packed -> {
+            home = BlockPos.of(packed);
+            restrictTo(home, HOME_RADIUS);
+        });
+        *///?} else {
         if (tag.contains("Home")) {
             home = BlockPos.of(tag.getLong("Home"));
             restrictTo(home, HOME_RADIUS);
         }
+        //?}
         restockIn = tag.getInt("Restock");
         psychoIn = tag.getInt("PsychoIn");
         setAge(Math.max(0, getAge()));
@@ -234,7 +254,7 @@ public class RipperdocNpc extends AbstractVillager {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (level().isClientSide) return;
+        if (level().isClientSide()) return;
         if (!resident && despawnDelay > 0 && !isTrading() && --despawnDelay == 0) discard();
         if (psychoIn > 0 && --psychoIn == 0) sendForCyberpsycho();
         if (resident && !isTrading() && ++restockIn >= RESTOCK_TICKS) {

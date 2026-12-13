@@ -51,6 +51,12 @@ public abstract class MachineBlockEntity extends BlockEntity implements MenuProv
         return true;
     }
 
+    //? if >=26.3 {
+    /*@Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        if (dropsContents()) dropContents();
+    }
+    *///?}
     public void dropContents() {
         if (level == null) return;
         for (int i = 0; i < items.getSlots(); i++) {
@@ -66,6 +72,19 @@ public abstract class MachineBlockEntity extends BlockEntity implements MenuProv
         return false;
     }
 
+    //? if >=26.3 {
+    /*@Override
+    protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput output) {
+        super.saveAdditional(output);
+        items.serialize(output.child("items"));
+    }
+
+    @Override
+    protected void loadAdditional(net.minecraft.world.level.storage.ValueInput input) {
+        super.loadAdditional(input);
+        input.child("items").ifPresent(items::deserialize);
+    }
+    *///?} else {
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
@@ -77,4 +96,5 @@ public abstract class MachineBlockEntity extends BlockEntity implements MenuProv
         super.loadAdditional(tag, registries);
         if (tag.contains("items")) items.deserializeNBT(registries, tag.getCompound("items"));
     }
+    //?}
 }

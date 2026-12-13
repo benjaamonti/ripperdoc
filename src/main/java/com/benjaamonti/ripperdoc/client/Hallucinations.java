@@ -112,7 +112,11 @@ public final class Hallucinations {
         Vec3 spot = behind(player, random, 8 + random.nextInt(7));
         BlockPos ground = findStandingSpot(level, BlockPos.containing(spot));
         if (ground == null) return;
+        //? if >=26.3 {
+        /*Entity figure = ModEntities.CYBERZOMBIE.get().create(level, net.minecraft.world.entity.MobSpawnType.LOAD);
+        *///?} else {
         Entity figure = ModEntities.CYBERZOMBIE.get().create(level);
+        //?}
         if (figure == null) return;
         figure.setId(nextPhantomId--);
         if (nextPhantomId < FIRST_PHANTOM_ID - 1_000_000) nextPhantomId = FIRST_PHANTOM_ID;

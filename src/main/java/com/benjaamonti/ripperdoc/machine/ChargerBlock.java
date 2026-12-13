@@ -1,7 +1,9 @@
 package com.benjaamonti.ripperdoc.machine;
 
 import com.benjaamonti.ripperdoc.registry.ModBlockEntities;
+//? if <26.3 {
 import com.mojang.serialization.MapCodec;
+//?}
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
@@ -24,10 +26,12 @@ public class ChargerBlock extends BaseEntityBlock {
         super(properties);
     }
 
+    //? if <26.3 {
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
         return simpleCodec(ChargerBlock::new);
     }
+    //?}
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
@@ -48,6 +52,6 @@ public class ChargerBlock extends BaseEntityBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide ? null : createTickerHelper(type, ModBlockEntities.CHARGER.get(), (lvl, pos, st, be) -> be.serverTick());
+        return level.isClientSide() ? null : createTickerHelper(type, ModBlockEntities.CHARGER.get(), (lvl, pos, st, be) -> be.serverTick());
     }
 }

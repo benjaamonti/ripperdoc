@@ -7,7 +7,11 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+//? if >=26.3 {
+/*import net.minecraft.world.InteractionResult;
+*///?} else {
 import net.minecraft.world.InteractionResultHolder;
+//?}
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -24,10 +28,18 @@ public class FieldManualItem extends Item {
     }
 
     @Override
+    //? if >=26.3 {
+    /*public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    *///?} else {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    //?}
         ItemStack stack = player.getItemInHand(hand);
-        if (level.isClientSide) ClientHooks.open();
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        if (level.isClientSide()) ClientHooks.open();
+        //? if >=26.3 {
+        /*return InteractionResult.SUCCESS;
+        *///?} else {
+        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+        //?}
     }
 
     /**
@@ -36,7 +48,11 @@ public class FieldManualItem extends Item {
      * @return whether a manual was given
      */
     public static boolean giveOnFirstJoin(ServerPlayer player) {
+        //? if >=26.3 {
+        /*CompoundTag persisted = player.getPersistentData().getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
+        *///?} else {
         CompoundTag persisted = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
+        //?}
         if (persisted.getBoolean(RECEIVED_TAG)) return false;
         persisted.putBoolean(RECEIVED_TAG, true);
         player.getPersistentData().put(Player.PERSISTED_NBT_TAG, persisted);

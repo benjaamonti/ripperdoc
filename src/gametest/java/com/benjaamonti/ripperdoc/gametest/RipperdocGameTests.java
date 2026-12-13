@@ -121,7 +121,7 @@ public final class RipperdocGameTests {
     @GameTest(template = "empty")
     public static void ripperdocVisitsOnOpenGround(GameTestHelper helper) {
         BlockPos near = helper.absolutePos(new BlockPos(0, 1, 0));
-        RipperdocNpc npc = RipperdocVisits.visit(helper.getLevel(), near, helper.getLevel().random);
+        RipperdocNpc npc = RipperdocVisits.visit(helper.getLevel(), near, helper.getLevel().getRandom());
         helper.assertTrue(npc != null, "found somewhere to stand");
         helper.assertValueEqual(npc.despawnDelay(), RipperdocVisits.STAY, "a visit lasts two days");
         helper.assertFalse(npc.isResident(), "a visitor isn't resident");

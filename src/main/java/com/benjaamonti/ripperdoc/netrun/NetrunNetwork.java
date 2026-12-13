@@ -17,7 +17,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /** Messages for quickhacks, breaches and trace-backs. */
-@EventBusSubscriber(modid = Ripperdoc.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = Ripperdoc.MOD_ID)
 public final class NetrunNetwork {
     private NetrunNetwork() {}
 

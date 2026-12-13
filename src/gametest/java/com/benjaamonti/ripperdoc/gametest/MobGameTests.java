@@ -29,7 +29,7 @@ public final class MobGameTests {
     public static void cyberzombieGetsImplants(GameTestHelper helper) {
         CyberZombie zombie = helper.spawn(ModEntities.CYBERZOMBIE.get(), new BlockPos(0, 1, 0));
         zombie.makeBrute();
-        zombie.equip(helper.getLevel().random);
+        zombie.equip(helper.getLevel().getRandom());
         List<ItemStack> implants = zombie.implants();
         helper.assertTrue(implants.size() >= 3 + ZombieWare.BRUTE_EXTRA - 1, "a brute carries several implants, got " + implants.size());
         for (ItemStack stack : implants) {
@@ -45,7 +45,7 @@ public final class MobGameTests {
 
         // Picked once: equipping again changes nothing, and saving keeps it all.
         int count = implants.size();
-        zombie.equip(helper.getLevel().random);
+        zombie.equip(helper.getLevel().getRandom());
         helper.assertValueEqual(zombie.implants().size(), count, "implants picked once");
         CompoundTag tag = new CompoundTag();
         zombie.addAdditionalSaveData(tag);

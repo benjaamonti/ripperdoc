@@ -50,7 +50,9 @@ public class MonowireHook extends ThrowableProjectile {
 
     public MonowireHook(EntityType<? extends MonowireHook> type, Level level) {
         super(type, level);
+        //? if <26.3 {
         this.noCulling = true;
+        //?}
     }
 
     public MonowireHook(Level level, Player owner, int range, float hitDamage) {

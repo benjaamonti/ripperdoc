@@ -1,6 +1,8 @@
 package com.benjaamonti.ripperdoc.surgery;
 
+//? if <26.3 {
 import com.mojang.serialization.MapCodec;
+//?}
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -38,7 +40,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * to the head. {@link #FACING} points from the foot to the head.
  */
 public class SurgeryChamberBlock extends HorizontalDirectionalBlock {
+    //? if <26.3 {
     public static final MapCodec<SurgeryChamberBlock> CODEC = simpleCodec(SurgeryChamberBlock::new);
+    //?}
     public static final IntegerProperty PART_X = IntegerProperty.create("part_x", 0, 2);
     public static final IntegerProperty PART_Y = IntegerProperty.create("part_y", 0, 2);
     public static final IntegerProperty PART_Z = IntegerProperty.create("part_z", 0, 2);
@@ -69,10 +73,12 @@ public class SurgeryChamberBlock extends HorizontalDirectionalBlock {
                 .setValue(PART_Z, 0));
     }
 
+    //? if <26.3 {
     @Override
     protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
         return CODEC;
     }
+    //?}
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -191,7 +197,7 @@ public class SurgeryChamberBlock extends HorizontalDirectionalBlock {
                     BlockPos pos = machine.part(x, y, z);
                     if (pos.getY() >= level.getMaxBuildHeight() || !level.getBlockState(pos).canBeReplaced(context)
                             || !level.isUnobstructed(part(facing, x, y, z), pos, CollisionContext.empty())) {
-                        if (!level.isClientSide && context.getPlayer() != null) {
+                        if (!level.isClientSide() && context.getPlayer() != null) {
                             context.getPlayer().displayClientMessage(Component.translatable("ripperdoc.surgery.no_room"), true);
                         }
                         return null;
@@ -215,30 +221,40 @@ public class SurgeryChamberBlock extends HorizontalDirectionalBlock {
         }
     }
 
+    //? if >=26.3 {
+    /*@Override
+    protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        removeWholeMachine(state, level, pos);
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+    }
+    *///?} else {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock())) {
-            // One part gone takes the whole machine with it; only the broken part drops the item.
-            Machine machine = machine(state, pos);
-            for (int x = 0; x < 3; x++) {
-                for (int y = 0; y < 3; y++) {
-                    for (int z = 0; z < 3; z++) {
-                        BlockPos part = machine.part(x, y, z);
-                        if (!part.equals(pos) && machine.belongs(level.getBlockState(part), x, y, z)) {
-                            level.setBlock(part, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
-                        }
+        if (!state.is(newState.getBlock())) removeWholeMachine(state, level, pos);
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+    //?}
+
+    /** One part gone takes the whole machine with it; only the broken part drops the item. */
+    private static void removeWholeMachine(BlockState state, Level level, BlockPos pos) {
+        Machine machine = machine(state, pos);
+        for (int x = 0; x < 3; x++) {
+            for (int y = 0; y < 3; y++) {
+                for (int z = 0; z < 3; z++) {
+                    BlockPos part = machine.part(x, y, z);
+                    if (!part.equals(pos) && machine.belongs(level.getBlockState(part), x, y, z)) {
+                        level.setBlock(part, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
                     }
                 }
             }
         }
-        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
     // ---- The table ----
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (level.isClientSide || !(player instanceof ServerPlayer serverPlayer)) return InteractionResult.SUCCESS;
+        if (level.isClientSide() || !(player instanceof ServerPlayer serverPlayer)) return InteractionResult.SUCCESS;
         Machine machine = machine(state, pos);
         RobosurgeonBlockEntity surgeon = machine.robosurgeon(level);
         if (surgeon == null) {
@@ -249,6 +265,7 @@ public class SurgeryChamberBlock extends HorizontalDirectionalBlock {
         return InteractionResult.CONSUME;
     }
 
+    //? if <26.3 {
     @Override
     public boolean isBed(BlockState state, BlockGetter level, BlockPos pos, @Nullable LivingEntity sleeper) {
         return state.getValue(PART_X) == 1 && state.getValue(PART_Y) == 0 && state.getValue(PART_Z) == 2;
@@ -263,4 +280,5 @@ public class SurgeryChamberBlock extends HorizontalDirectionalBlock {
     public void setBedOccupied(BlockState state, Level level, BlockPos pos, LivingEntity sleeper, boolean occupied) {
         // Nothing to show: the Robosurgeon keeps track of who is on the table.
     }
+    //?}
 }

@@ -35,7 +35,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * in emeralds, the humanity it costs and what comes out to make room. Paying puts it in on the
  * spot, no machines needed, and leaves the patient woozy for a few seconds.
  */
-@EventBusSubscriber(modid = Ripperdoc.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = Ripperdoc.MOD_ID)
 public final class RipperdocService {
     /** How close the patient has to stand. */
     public static final double REACH = 6.0;
@@ -154,8 +154,13 @@ public final class RipperdocService {
         }
         int price = estimate.price();
         if (price > 0) {
+            //? if >=26.3 {
+            /*player.getInventory().clearOrCountMatchingItems(stack -> stack.is(Items.EMERALD), false, price,
+                    player.inventoryMenu.getCraftSlots());
+            *///?} else {
             player.getInventory().clearOrCountMatchingItems(stack -> stack.is(Items.EMERALD), price,
                     player.inventoryMenu.getCraftSlots());
+            //?}
         }
         Component name = held.getHoverName();
         held.shrink(1);

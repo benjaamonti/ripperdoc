@@ -23,7 +23,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /** The few messages the client and server trade outside of synced data. */
-@EventBusSubscriber(modid = Ripperdoc.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = Ripperdoc.MOD_ID)
 public final class ModNetwork {
     private ModNetwork() {}
 

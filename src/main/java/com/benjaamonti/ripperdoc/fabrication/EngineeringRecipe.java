@@ -4,7 +4,9 @@ import com.benjaamonti.ripperdoc.registry.ModRecipes;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+//? if <26.3 {
 import net.minecraft.core.HolderLookup;
+//?}
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
@@ -24,13 +26,21 @@ import net.minecraft.world.level.Level;
  */
 public record EngineeringRecipe(ItemStack result, List<ItemStack> components) implements Recipe<RecipeInput> {
     public static final MapCodec<EngineeringRecipe> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+            //? if >=26.3 {
+            /*ItemStack.CODEC.fieldOf("result").forGetter(EngineeringRecipe::result),
+            *///?} else {
             ItemStack.STRICT_SINGLE_ITEM_CODEC.fieldOf("result").forGetter(EngineeringRecipe::result),
+            //?}
             ItemStack.CODEC.listOf().fieldOf("components").forGetter(EngineeringRecipe::components)
     ).apply(i, EngineeringRecipe::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, EngineeringRecipe> STREAM_CODEC = StreamCodec.composite(
             ItemStack.STREAM_CODEC, EngineeringRecipe::result,
+            //? if >=26.3 {
+            /*ItemStack.STREAM_CODEC.apply(net.minecraft.network.codec.ByteBufCodecs.list()), EngineeringRecipe::components,
+            *///?} else {
             ItemStack.LIST_STREAM_CODEC, EngineeringRecipe::components,
+            //?}
             EngineeringRecipe::new);
 
     public EngineeringRecipe {
@@ -43,6 +53,32 @@ public record EngineeringRecipe(ItemStack result, List<ItemStack> components) im
         return false;
     }
 
+    //? if >=26.3 {
+    /*@Override
+    public ItemStack assemble(RecipeInput input) {
+        return result.copy();
+    }
+
+    @Override
+    public boolean showNotification() {
+        return false;
+    }
+
+    @Override
+    public String group() {
+        return "";
+    }
+
+    @Override
+    public net.minecraft.world.item.crafting.PlacementInfo placementInfo() {
+        return net.minecraft.world.item.crafting.PlacementInfo.NOT_PLACEABLE;
+    }
+
+    @Override
+    public net.minecraft.world.item.crafting.RecipeBookCategory recipeBookCategory() {
+        return net.minecraft.world.item.crafting.RecipeBookCategories.CRAFTING_MISC;
+    }
+    *///?} else {
     @Override
     public ItemStack assemble(RecipeInput input, HolderLookup.Provider registries) {
         return result.copy();
@@ -57,6 +93,7 @@ public record EngineeringRecipe(ItemStack result, List<ItemStack> components) im
     public ItemStack getResultItem(HolderLookup.Provider registries) {
         return result;
     }
+    //?}
 
     /** Keeps these out of the vanilla recipe book. */
     @Override
@@ -64,6 +101,17 @@ public record EngineeringRecipe(ItemStack result, List<ItemStack> components) im
         return true;
     }
 
+    //? if >=26.3 {
+    /*@Override
+    public RecipeSerializer<EngineeringRecipe> getSerializer() {
+        return ModRecipes.ENGINEERING_SERIALIZER.get();
+    }
+
+    @Override
+    public RecipeType<EngineeringRecipe> getType() {
+        return ModRecipes.ENGINEERING.get();
+    }
+    *///?} else {
     @Override
     public RecipeSerializer<?> getSerializer() {
         return ModRecipes.ENGINEERING_SERIALIZER.get();
@@ -73,7 +121,9 @@ public record EngineeringRecipe(ItemStack result, List<ItemStack> components) im
     public RecipeType<?> getType() {
         return ModRecipes.ENGINEERING.get();
     }
+    //?}
 
+    //? if <26.3 {
     public static final class Serializer implements RecipeSerializer<EngineeringRecipe> {
         @Override
         public MapCodec<EngineeringRecipe> codec() {
@@ -85,4 +135,5 @@ public record EngineeringRecipe(ItemStack result, List<ItemStack> components) im
             return STREAM_CODEC;
         }
     }
+    //?}
 }

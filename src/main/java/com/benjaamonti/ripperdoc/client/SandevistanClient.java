@@ -126,7 +126,7 @@ public final class SandevistanClient {
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onEntityTick(EntityTickEvent.Pre event) {
         Entity entity = event.getEntity();
-        if (!entity.level().isClientSide || entity instanceof LivingEntity || FIELDS.isEmpty()) return;
+        if (!entity.level().isClientSide() || entity instanceof LivingEntity || FIELDS.isEmpty()) return;
         Field field = slowing(entity);
         if (field == null) {
             SLOWED.remove(entity.getId());

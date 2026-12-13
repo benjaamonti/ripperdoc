@@ -40,6 +40,14 @@ public class ChargerBlockEntity extends BlockEntity {
         void spend(int amount) {
             energy -= Math.min(energy, amount);
         }
+
+        //? if >=26.3 {
+        /*// Cables fill it through transactions, which don't go through receiveEnergy.
+        @Override
+        protected void onEnergyChanged(int previousAmount) {
+            setChanged();
+        }
+        *///?}
     }
 
     private final Storage energy = new Storage();
@@ -75,10 +83,23 @@ public class ChargerBlockEntity extends BlockEntity {
         }
         if (charged) {
             server.playSound(null, worldPosition, ModSounds.CHARGER_CHARGE.get(), SoundSource.BLOCKS, 0.35f,
-                    0.9f + server.random.nextFloat() * 0.2f);
+                    0.9f + server.getRandom().nextFloat() * 0.2f);
         }
     }
 
+    //? if >=26.3 {
+    /*@Override
+    protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput output) {
+        super.saveAdditional(output);
+        energy.serialize(output);
+    }
+
+    @Override
+    protected void loadAdditional(net.minecraft.world.level.storage.ValueInput input) {
+        super.loadAdditional(input);
+        energy.deserialize(input);
+    }
+    *///?} else {
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
@@ -90,4 +111,5 @@ public class ChargerBlockEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         if (tag.contains("energy")) energy.deserializeNBT(registries, tag.get("energy"));
     }
+    //?}
 }

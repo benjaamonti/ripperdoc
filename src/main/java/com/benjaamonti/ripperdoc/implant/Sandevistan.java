@@ -155,12 +155,16 @@ public final class Sandevistan {
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onEntityTick(EntityTickEvent.Pre event) {
         Entity entity = event.getEntity();
-        if (entity.level().isClientSide) return;
+        if (entity.level().isClientSide()) return;
         Field field = slowing(entity);
         if (field == null || !skips(entity.level().getGameTime(), entity.getId(), field.slowdown)) return;
         event.setCanceled(true);
         // Keep the hurt cooldown on real time, so the user's quick blows land.
+        //? if >=26.3 {
+        /*if (entity instanceof LivingEntity living && living.getInvulnerableTime() > 0) living.setInvulnerableTime(living.getInvulnerableTime() - 1);
+        *///?} else {
         if (entity instanceof LivingEntity living && living.invulnerableTime > 0) living.invulnerableTime--;
+        //?}
     }
 
     @SubscribeEvent

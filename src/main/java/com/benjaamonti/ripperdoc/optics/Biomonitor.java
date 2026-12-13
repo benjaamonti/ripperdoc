@@ -34,7 +34,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * working and the target is in sight. For players it also reads their humanity and how close
  * they are to cyberpsychosis, so you can tell who is about to snap.
  */
-@EventBusSubscriber(modid = Ripperdoc.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = Ripperdoc.MOD_ID)
 public final class Biomonitor {
     public static final double RANGE = 32.0;
 

@@ -14,7 +14,9 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+//? if <26.3 {
 import net.minecraft.world.item.ArmorItem;
+//?}
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
@@ -91,14 +93,18 @@ public final class BrainEffects {
     }
 
     @SubscribeEvent
+    //? if >=26.3 {
+    /*public static void onChorusTeleport(EntityTeleportEvent.ItemConsumption event) {
+    *///?} else {
     public static void onChorusTeleport(EntityTeleportEvent.ChorusFruit event) {
+    //?}
         if (isJammed(event.getEntity())) event.setCanceled(true);
     }
 
     /** True if the entity or any player near it has a working ender jammer. */
     public static boolean isJammed(Entity entity) {
         Level level = entity.level();
-        if (level.isClientSide) return false;
+        if (level.isClientSide()) return false;
         for (Player player : level.players()) {
             if (player.distanceToSqr(entity) <= JAMMER_RANGE * JAMMER_RANGE && Implants.isActive(player, ModItems.ENDER_JAMMER)) {
                 return true;
@@ -175,7 +181,35 @@ public final class BrainEffects {
 
     /** Armor made of a material that would make a chestplate stronger than iron's chain. */
     public static boolean isHeavy(ItemStack worn) {
+        //? if >=26.3 {
+        /*// Armor items no longer know their material, only the look they wear; match the look to a material.
+        var equippable = worn.get(net.minecraft.core.component.DataComponents.EQUIPPABLE);
+        if (equippable == null || equippable.assetId().isEmpty()) return false;
+        var material = HEAVY_BY_ASSET.get(equippable.assetId().get());
+        if (material != null) return material;
+        // Armor from other mods: heavier than leather in its slot.
+        double[] armor = {0};
+        worn.forEachModifier(equippable.slot(), (attribute, modifier) -> {
+            if (attribute.is(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR)) armor[0] += modifier.amount();
+        });
+        return armor[0] > (equippable.slot() == net.minecraft.world.entity.EquipmentSlot.CHEST ? 3
+                : equippable.slot() == net.minecraft.world.entity.EquipmentSlot.LEGS ? 2 : 1);
+        *///?} else {
         return worn.getItem() instanceof ArmorItem armor
                 && armor.getMaterial().value().getDefense(ArmorItem.Type.CHESTPLATE) > 4;
+        //?}
     }
+
+    //? if >=26.3 {
+    /*private static final java.util.Map<net.minecraft.resources.ResourceKey<net.minecraft.world.item.equipment.EquipmentAsset>, Boolean> HEAVY_BY_ASSET =
+            java.util.stream.Stream.of(
+                    net.minecraft.world.item.equipment.ArmorMaterials.LEATHER, net.minecraft.world.item.equipment.ArmorMaterials.COPPER,
+                    net.minecraft.world.item.equipment.ArmorMaterials.CHAINMAIL, net.minecraft.world.item.equipment.ArmorMaterials.IRON,
+                    net.minecraft.world.item.equipment.ArmorMaterials.GOLD, net.minecraft.world.item.equipment.ArmorMaterials.DIAMOND,
+                    net.minecraft.world.item.equipment.ArmorMaterials.TURTLE_SCUTE, net.minecraft.world.item.equipment.ArmorMaterials.NETHERITE,
+                    com.benjaamonti.ripperdoc.registry.ModArmorMaterials.MIRRORSHADES, com.benjaamonti.ripperdoc.registry.ModArmorMaterials.MIRRORSHADES_ROUND,
+                    com.benjaamonti.ripperdoc.registry.ModArmorMaterials.BIKER_JACKET, com.benjaamonti.ripperdoc.registry.ModArmorMaterials.TRENCH_COAT)
+            .collect(java.util.stream.Collectors.toMap(net.minecraft.world.item.equipment.ArmorMaterial::assetId,
+                    m -> m.defense().getOrDefault(net.minecraft.world.item.equipment.ArmorType.CHESTPLATE, 0) > 4));
+    *///?}
 }

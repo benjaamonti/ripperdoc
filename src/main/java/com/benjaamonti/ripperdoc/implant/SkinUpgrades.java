@@ -181,7 +181,7 @@ public final class SkinUpgrades {
 
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
-        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide) return;
+        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide()) return;
         float amount = reduce(player, event.getSource(), event.getAmount());
         if (amount <= 0) event.setCanceled(true);
         else event.setAmount(amount);

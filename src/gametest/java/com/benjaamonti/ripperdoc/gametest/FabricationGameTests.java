@@ -55,11 +55,11 @@ public final class FabricationGameTests {
         table.items().setStackInSlot(EngineeringTableBlockEntity.INPUT, new ItemStack(ModItems.CYBEREYES.get()));
 
         int full = Components.of(helper.getLevel(), ModItems.CYBEREYES.get()).stream().mapToInt(ItemStack::getCount).sum();
-        helper.assertTrue(table.dismantle(helper.getLevel().random), "dismantling should work");
+        helper.assertTrue(table.dismantle(helper.getLevel().getRandom()), "dismantling should work");
         helper.assertTrue(table.items().getStackInSlot(EngineeringTableBlockEntity.INPUT).isEmpty(), "implant used up");
         int got = partCount(table);
         helper.assertTrue(got >= full - 2 && got < full, "lost one or two parts, got " + got + " of " + full);
-        helper.assertFalse(table.dismantle(helper.getLevel().random), "nothing left to take apart");
+        helper.assertFalse(table.dismantle(helper.getLevel().getRandom()), "nothing left to take apart");
         helper.succeed();
     }
 
@@ -71,7 +71,7 @@ public final class FabricationGameTests {
         for (int i = 0; i < EngineeringTableBlockEntity.PARTS; i++) {
             table.items().setStackInSlot(EngineeringTableBlockEntity.FIRST_PART + i, new ItemStack(ModItems.BLUEPRINT.get()));
         }
-        helper.assertFalse(table.dismantle(helper.getLevel().random), "no room for the parts");
+        helper.assertFalse(table.dismantle(helper.getLevel().getRandom()), "no room for the parts");
         helper.assertFalse(table.items().getStackInSlot(EngineeringTableBlockEntity.INPUT).isEmpty(), "implant kept");
         helper.succeed();
     }

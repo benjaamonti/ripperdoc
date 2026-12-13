@@ -30,7 +30,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
  * Draws monovision and multioptics on the player's face. The lenses glow while the eyes have power.
  * Plain cybereyes leave the face as it is.
  */
-@EventBusSubscriber(modid = Ripperdoc.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = Ripperdoc.MOD_ID, value = Dist.CLIENT)
 public final class OpticsRendering {
     private OpticsRendering() {}
 

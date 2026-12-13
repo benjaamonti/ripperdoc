@@ -174,7 +174,7 @@ public class EngineeringTableBlockEntity extends MachineBlockEntity {
     @Override
     public void serverTick() {
         if (level != null && (level.hasNeighborSignal(worldPosition) || level.hasNeighborSignal(worldPosition.below()))) {
-            if (redstoneTimer == 0) dismantle(level.random);
+            if (redstoneTimer == 0) dismantle(level.getRandom());
             redstoneTimer = (redstoneTimer + 1) % REDSTONE_INTERVAL;
         } else {
             redstoneTimer = 0;

@@ -333,7 +333,7 @@ public class ImplantItem extends Item {
             MutableComponent names = Component.empty();
             for (int i = 0; i < group.size(); i++) {
                 if (i > 0) names.append(Component.translatable("ripperdoc.tooltip.or"));
-                names.append(BuiltInRegistries.ITEM.get(group.get(i)).getDescription());
+                names.append(Component.translatable(BuiltInRegistries.ITEM.get(group.get(i)).getDescriptionId()));
             }
             tooltip.add(Component.translatable("ripperdoc.tooltip.requires", names).withStyle(ChatFormatting.RED));
         }

@@ -90,12 +90,21 @@ public class StorageBlockEntity extends MachineBlockEntity {
         if (kind == Kind.COMPONENT_BOX) components.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(contents()));
     }
 
+    //? if >=26.3 {
+    /*@Override
+    @SuppressWarnings("deprecation")
+    public void removeComponentsFromTag(net.minecraft.world.level.storage.ValueOutput output) {
+        super.removeComponentsFromTag(output);
+        if (kind == Kind.COMPONENT_BOX) output.discard("items");
+    }
+    *///?} else {
     @Override
     @SuppressWarnings("deprecation")
     public void removeComponentsFromTag(CompoundTag tag) {
         super.removeComponentsFromTag(tag);
         if (kind == Kind.COMPONENT_BOX) tag.remove("items");
     }
+    //?}
 
     @Override
     public void writeOpenData(RegistryFriendlyByteBuf buf) {

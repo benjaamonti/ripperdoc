@@ -77,7 +77,7 @@ public final class BrainUpgrades {
 
     @SubscribeEvent
     public static void onPickupXp(PlayerXpEvent.PickupXp event) {
-        if (!event.getEntity().level().isClientSide) {
+        if (!event.getEntity().level().isClientSide()) {
             PICKUP_TICK.put(event.getEntity().getUUID(), event.getEntity().level().getGameTime());
         }
     }
@@ -228,7 +228,11 @@ public final class BrainUpgrades {
             double z = fromZ + (player.getRandom().nextDouble() - 0.5) * BLINK_RANGE;
             var teleport = EventHooks.onEnderTeleport(player, x, y, z);
             if (teleport.isCanceled()) return false;
+            //? if >=26.3 {
+            /*if (player.randomTeleport(teleport.getTargetX(), teleport.getTargetY(), teleport.getTargetZ(), true, net.minecraft.tags.BlockTags.CONSUMABLE_DOES_NOT_TELEPORT_TO)) {
+            *///?} else {
             if (player.randomTeleport(teleport.getTargetX(), teleport.getTargetY(), teleport.getTargetZ(), true)) {
+            //?}
                 tag.putLong("blink", now);
                 player.level().playSound(null, fromX, fromY, fromZ, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1f, 1f);
                 player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
@@ -268,7 +272,7 @@ public final class BrainUpgrades {
         if (tag.contains("idem_ready") && now < tag.getLong("idem_ready")) return IdemResult.COOLDOWN;
 
         ServerLevel from = player.serverLevel();
-        ServerLevel to = player.server.getLevel(destination(from.dimension()));
+        ServerLevel to = player.level().getServer().getLevel(destination(from.dimension()));
         if (to == null) return IdemResult.NO_SPOT;
         double scale = from.dimensionType().coordinateScale() / to.dimensionType().coordinateScale();
         BlockPos spot = findSpot(to, BlockPos.containing(player.getX() * scale, player.getY(), player.getZ() * scale));
@@ -285,7 +289,11 @@ public final class BrainUpgrades {
         tag.putLong("idem_ready", now + IDEM_COOLDOWN);
 
         from.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PORTAL_TRAVEL, SoundSource.PLAYERS, 0.25f, 1.6f);
+        //? if >=26.3 {
+        /*player.teleportTo(to, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, java.util.Set.of(), player.getYRot(), player.getXRot(), true);
+        *///?} else {
         player.teleportTo(to, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, player.getYRot(), player.getXRot());
+        //?}
         player.invulnerableTime = 40;
         player.displayClientMessage(Component.translatable("ripperdoc.idem.out"), true);
         return IdemResult.SHIFTED;
@@ -324,9 +332,13 @@ public final class BrainUpgrades {
         tag.remove("idem_origin");
         tag.remove("idem_return");
         ResourceLocation id = ResourceLocation.tryParse(origin.getString("dimension"));
-        ServerLevel level = id == null ? null : player.server.getLevel(ResourceKey.create(Registries.DIMENSION, id));
-        if (level == null) level = player.server.overworld();
+        ServerLevel level = id == null ? null : player.level().getServer().getLevel(ResourceKey.create(Registries.DIMENSION, id));
+        if (level == null) level = player.level().getServer().overworld();
+        //? if >=26.3 {
+        /*player.teleportTo(level, origin.getDouble("x"), origin.getDouble("y"), origin.getDouble("z"), java.util.Set.of(), player.getYRot(), player.getXRot(), true);
+        *///?} else {
         player.teleportTo(level, origin.getDouble("x"), origin.getDouble("y"), origin.getDouble("z"), player.getYRot(), player.getXRot());
+        //?}
         player.invulnerableTime = 20;
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PORTAL_TRAVEL, SoundSource.PLAYERS, 0.25f, 0.8f);
         player.displayClientMessage(Component.translatable("ripperdoc.idem.back"), true);

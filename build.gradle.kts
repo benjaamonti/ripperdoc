@@ -17,6 +17,177 @@ base {
     archivesName = modId
 }
 
+// Renames between Minecraft versions, applied to the whole code base. The code in src/ uses
+// the 1.21.1 names; Stonecutter swaps them when it builds a newer version. Each pair must
+// stay unique in both directions, so a name never stands for two different things. Code written
+// only for a newer version (in a version comment) uses the 1.21.1 names too, so switching the
+// active version and back gives the same text.
+stonecutter {
+    replacements {
+        string(mc >= "26.3") {
+            // Classes that moved to another package.
+            for ((old, new) in listOf(
+                "client.model.PlayerModel" to "client.model.player.PlayerModel",
+                "client.model.ZombieModel" to "client.model.monster.zombie.ZombieModel",
+                "client.resources.PlayerSkin" to "world.entity.player.PlayerSkin",
+                "world.entity.animal.Cow;" to "world.entity.animal.cow.Cow;",
+                "world.entity.animal.Parrot;" to "world.entity.animal.parrot.Parrot;",
+                "world.entity.animal.Pig;" to "world.entity.animal.pig.Pig;",
+                "world.entity.animal.Wolf;" to "world.entity.animal.wolf.Wolf;",
+                "world.entity.animal.horse.AbstractHorse" to "world.entity.animal.equine.AbstractHorse",
+                "world.entity.monster.AbstractSkeleton" to "world.entity.monster.skeleton.AbstractSkeleton",
+                "world.entity.monster.Skeleton;" to "world.entity.monster.skeleton.Skeleton;",
+                "world.entity.monster.Pillager" to "world.entity.monster.illager.Pillager",
+                "world.entity.monster.Vindicator" to "world.entity.monster.illager.Vindicator",
+                "world.entity.monster.Zombie;" to "world.entity.monster.zombie.Zombie;",
+                "world.entity.monster.ZombifiedPiglin" to "world.entity.monster.zombie.ZombifiedPiglin",
+                "world.entity.npc.AbstractVillager" to "world.entity.npc.villager.AbstractVillager",
+                "world.entity.projectile.AbstractArrow" to "world.entity.projectile.arrow.AbstractArrow",
+                "world.entity.projectile.Arrow;" to "world.entity.projectile.arrow.Arrow;",
+                "world.entity.projectile.SmallFireball" to "world.entity.projectile.hurtingprojectile.SmallFireball",
+                "world.entity.projectile.windcharge.WindCharge" to "world.entity.projectile.hurtingprojectile.windcharge.WindCharge",
+                "world.entity.projectile.ThrowableItemProjectile" to "world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile",
+                "world.level.GameRules;" to "world.level.gamerules.GameRules;",
+                "client.renderer.RenderType;" to "client.renderer.rendertype.RenderType;",
+            )) replace("net.minecraft.$old", "net.minecraft.$new")
+            // Classes that were renamed.
+            replace("ResourceLocation", "Identifier")
+            replace("MobSpawnType", "EntitySpawnReason")
+            replace("PushReaction.BLOCK", "PushReaction.IMMOVEABLE")
+            replace("PushReaction.NORMAL", "PushReaction.PUSH_PULL")
+            replace("PushReaction.DESTROY", "PushReaction.POPPED")
+            for ((old, new) in listOf(
+                "CONFUSION" to "NAUSEA", "DAMAGE_BOOST" to "STRENGTH", "DAMAGE_RESISTANCE" to "RESISTANCE",
+                "DIG_SLOWDOWN" to "MINING_FATIGUE", "DIG_SPEED" to "HASTE", "MOVEMENT_SLOWDOWN" to "SLOWNESS",
+                "MOVEMENT_SPEED" to "SPEED",
+            )) replace("MobEffects.$old", "MobEffects.$new")
+            // NeoForge's slot-based item handlers and energy storage are gone; the mod keeps small
+            // versions of them in its compat package.
+            replace("net.neoforged.neoforge.items.", "com.benjaamonti.ripperdoc.compat.items.")
+            replace("net.neoforged.neoforge.energy.EnergyStorage", "com.benjaamonti.ripperdoc.compat.energy.EnergyStorage")
+            replace("Capabilities.EnergyStorage.BLOCK", "Capabilities.Energy.BLOCK")
+            replace("DataComponentInput", "net.minecraft.core.component.DataComponentGetter")
+            // Methods that were renamed.
+            replace("PacketDistributor.sendToServer(", "net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(")
+            replace("InputConstants.Type.KEYSYM", "InputConstants.Type.KEYBOARD")
+            replace(".moveTo(", ".snapTo(")
+            replace("restrictTo(", "setHomeTo(")
+            replace(".getMinBuildHeight()", ".getMinY()")
+            replace(".getMaxBuildHeight()", ".getMaxY() + 1")
+            replace("s -> s.hasPermission(2)", "Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)")
+            replace(".hurtMarked", ".syncVelocity")
+            replace("inventory.getSelected()", "inventory.getSelectedItem()")
+            replace("ClientboundSetCarriedItemPacket", "ClientboundSetHeldSlotPacket")
+            replace(".isDay()", ".isBrightOutside()")
+            replace("getBoolean(GameRules.RULE_KEEPINVENTORY)", "get(GameRules.KEEP_INVENTORY)")
+            replace("getBoolean(GameRules.RULE_DOMOBSPAWNING)", "get(GameRules.SPAWN_MOBS)")
+            replace(".dimension().location()", ".dimension().identifier()")
+            replace("ResourceKey::location", "ResourceKey::identifier")
+            replace("hasImpulse = true", "needsSync = true")
+            replace("ModConfig.Type.SERVER", "ModConfig.Type.SYNCED")
+            replace("Direction.getNearest(", "Direction.getApproximateNearest(")
+            replace("inventory.items", "inventory.getNonEquipmentItems()")
+            replace("server.tell(new TickTask", "server.schedule(new TickTask")
+            replace("RecipeIngredientRole.CATALYST", "RecipeIngredientRole.CRAFTING_STATION")
+        }
+        // Overlay messages to the player have their own method; a call can run over several lines.
+        regex(mc >= "26.3") {
+            replace("""\.displayClientMessage\(([^;]*),\s*true\);""", ".sendOverlayMessage($1);",
+                    """\.sendOverlayMessage\(([^;]*)\);""", ".displayClientMessage($1, true);")
+            // Registry lookups by id return the entry itself under getValue.
+            replace("""(BuiltInRegistries\.[A-Z_]+)\.get\(""", "$1.getValue(",
+                    """(BuiltInRegistries\.[A-Z_]+)\.getValue\(""", "$1.get(")
+            // NBT getters return Optional now; the ...Or forms keep the old defaults. They match
+            // only a quoted key or a constant name, which is how this mod reads saved data.
+            val key = "(\"[^\"]*\"|[A-Z][A-Z0-9_]*)"
+            for ((type, default) in listOf(
+                "Int" to "0", "Long" to "0L", "Boolean" to "false", "Double" to "0.0", "Float" to "0f", "String" to "\"\"",
+            )) replace("""\.get$type\($key\)""", ".get${type}Or($1, $default)",
+                       """\.get${type}Or\($key, ${Regex.escape(default)}\)""", ".get$type($1)")
+            replace("""\.getCompound\($key\)""", ".getCompoundOrEmpty($1)",
+                    """\.getCompoundOrEmpty\($key\)""", ".getCompound($1)")
+            // The damage cooldown is private, behind a getter and a setter.
+            replace("""\.invulnerableTime = ([^;]+);""", ".setInvulnerableTime($1);",
+                    """\.setInvulnerableTime\(([^;]+)\);""", ".invulnerableTime = $1;")
+            replace("""\.invulnerableTime\b(?!\s*=)""", ".getInvulnerableTime()",
+                    """\.getInvulnerableTime\(\)""", ".invulnerableTime")
+            // Tooltip lines go to a consumer; TooltipList lets the old list-based code feed it.
+            replace("""appendHoverText\(ItemStack (\w+), (\w+\.)?TooltipContext (\w+), List<Component> (\w+), TooltipFlag (\w+)\) \{""",
+                    "appendHoverText(ItemStack $1, $2TooltipContext $3, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> $4Sink, TooltipFlag $5) { List<Component> $4 = new com.benjaamonti.ripperdoc.compat.TooltipList($4Sink);",
+                    """appendHoverText\(ItemStack (\w+), (\w+\.)?TooltipContext (\w+), net\.minecraft\.world\.item\.component\.TooltipDisplay display, java\.util\.function\.Consumer<Component> (\w+)Sink, TooltipFlag (\w+)\) \{ List<Component> \4 = new com\.benjaamonti\.ripperdoc\.compat\.TooltipList\(\4Sink\);""",
+                    "appendHoverText(ItemStack $1, $2TooltipContext $3, List<Component> $4, TooltipFlag $5) {")
+            // Dyed blocks and items are grouped by color, and copper blocks by how weathered they are.
+            val color = "(WHITE|ORANGE|MAGENTA|LIGHT_BLUE|YELLOW|LIME|PINK|LIGHT_GRAY|GRAY|CYAN|PURPLE|BLUE|BROWN|GREEN|RED|BLACK)"
+            val dyed = "(BANNER|BED|CARPET|CONCRETE_POWDER|CONCRETE|STAINED_GLASS_PANE|STAINED_GLASS|WOOL|DYE)"
+            replace("""(Blocks|Items)\.${color}_$dyed\b""", "$1.$3.pick(net.minecraft.world.item.DyeColor.$2)",
+                    """(Blocks|Items)\.$dyed\.pick\(net\.minecraft\.world\.item\.DyeColor\.$color\)""", "$1.$3_$2")
+            replace("""Blocks\.LIGHTNING_ROD\b(?!\.weathering)""", "Blocks.LIGHTNING_ROD.weathering().unaffected()",
+                    """Blocks\.LIGHTNING_ROD\.weathering\(\)\.unaffected\(\)""", "Blocks.LIGHTNING_ROD")
+            // Entities save through ValueOutput and load through ValueInput.
+            replace("""addAdditionalSaveData\(CompoundTag (\w+)\)""", "addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput $1)",
+                    """addAdditionalSaveData\(net\.minecraft\.world\.level\.storage\.ValueOutput (\w+)\)""", "addAdditionalSaveData(CompoundTag $1)")
+            replace("""readAdditionalSaveData\(CompoundTag (\w+)\)""", "readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput $1)",
+                    """readAdditionalSaveData\(net\.minecraft\.world\.level\.storage\.ValueInput (\w+)\)""", "readAdditionalSaveData(CompoundTag $1)")
+            // Moving items for a player on the server says the client didn't predict it.
+            val args = "([^()]*(?:\\([^()]*\\)[^()]*)*)"
+            replace("""\.placeItemBackInInventory\($args\)""", ".placeItemBackInInventory($1, net.minecraft.util.Prediction.SERVER_ONLY)",
+                    """\.placeItemBackInInventory\((.*?), net\.minecraft\.util\.Prediction\.SERVER_ONLY\)""", ".placeItemBackInInventory($1)")
+            replace("""player\.drop\($args, (true|false)\)""", "player.drop($1, $2, net.minecraft.util.Prediction.SERVER_ONLY)",
+                    """player\.drop\((.*?), (true|false), net\.minecraft\.util\.Prediction\.SERVER_ONLY\)""", "player.drop($1, $2)")
+            // The selected hotbar slot is private.
+            replace("""inventory\.selected = ([^;]+);""", "inventory.setSelectedSlot($1);",
+                    """inventory\.setSelectedSlot\(([^;]+)\);""", "inventory.selected = $1;")
+            replace("""inventory\.selected\b(?!\s*=)""", "inventory.getSelectedSlot()",
+                    """inventory\.getSelectedSlot\(\)""", "inventory.selected")
+            replace("""\bUseAnim\b""", "ItemUseAnimation", """\bItemUseAnimation\b""", "UseAnim")
+            // A server player's level() is already the ServerLevel.
+            replace("""ServerLevel (\w+) = (\w+)\.serverLevel\(\);""", "ServerLevel $1 = $2.level();",
+                    """ServerLevel (\w+) = (\w+)\.level\(\);""", "ServerLevel $1 = $2.serverLevel();")
+            // Vanilla entity types are constants of EntityTypes.
+            replace("""\bEntityType\.([A-Z][A-Z0-9_]+)\b""", "net.minecraft.world.entity.EntityTypes.$1",
+                    """net\.minecraft\.world\.entity\.EntityTypes\.""", "EntityType.")
+            // Entity and block entity types are built with their registry key.
+            replace("""\.build\(Ripperdoc\.MOD_ID \+ ":([a-z0-9_]+)"\)""",
+                    ".build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, Ripperdoc.id(\"$1\")))",
+                    """\.build\(net\.minecraft\.resources\.ResourceKey\.create\(net\.minecraft\.core\.registries\.Registries\.ENTITY_TYPE, Ripperdoc\.id\("([a-z0-9_]+)"\)\)\)""",
+                    ".build(Ripperdoc.MOD_ID + \":$1\")")
+            replace("""BlockEntityType\.Builder\.of\((.*)\)\.build\(null\)\);""", "new BlockEntityType<>($1));",
+                    """new BlockEntityType<>\((.*)\)\);""", "BlockEntityType.Builder.of($1).build(null));")
+            // Mobs get the server level in their AI step and melee attack.
+            replace("""void customServerAiStep\(\)""", "void customServerAiStep(net.minecraft.server.level.ServerLevel serverLevelArg)",
+                    """void customServerAiStep\(net.minecraft.server.level.ServerLevel serverLevelArg\)""", "void customServerAiStep()")
+            replace("""super\.customServerAiStep\(\)""", "super.customServerAiStep(serverLevelArg)",
+                    """super\.customServerAiStep\(serverLevelArg\)""", "super.customServerAiStep()")
+            replace("""boolean doHurtTarget\(Entity (\w+)\)""", "boolean doHurtTarget(net.minecraft.server.level.ServerLevel serverLevelArg, Entity $1)",
+                    """boolean doHurtTarget\(net.minecraft.server.level.ServerLevel serverLevelArg, Entity (\w+)\)""", "boolean doHurtTarget(Entity $1)")
+            replace("""super\.doHurtTarget\((\w+)\)""", "super.doHurtTarget(serverLevelArg, $1)",
+                    """super\.doHurtTarget\(serverLevelArg, (\w+)\)""", "super.doHurtTarget($1)")
+            // Dropping an item needs the server level.
+            replace("""(?<![\w.])spawnAtLocation\(""", "spawnAtLocation((net.minecraft.server.level.ServerLevel) level(), ",
+                    """(?<![\w.])spawnAtLocation\(\(net\.minecraft\.server\.level\.ServerLevel\) level\(\), """, "spawnAtLocation(")
+            replace("""(\w+)\.spawnAtLocation\(""", "$1.spawnAtLocation((net.minecraft.server.level.ServerLevel) $1.level(), ",
+                    """(\w+)\.spawnAtLocation\(\(net\.minecraft\.server\.level\.ServerLevel\) \1\.level\(\), """, "$1.spawnAtLocation(")
+            // Boss bars take an id.
+            replace("""new ServerBossEvent\(""", "new ServerBossEvent(java.util.UUID.randomUUID(), ",
+                    """new ServerBossEvent\(java\.util\.UUID\.randomUUID\(\), """, "new ServerBossEvent(")
+            // Game rules live on the server level.
+            replace("""(\w+)\.level\(\)\.getGameRules\(\)""", "((net.minecraft.server.level.ServerLevel) $1.level()).getGameRules()",
+                    """\(\(net\.minecraft\.server\.level\.ServerLevel\) (\w+)\.level\(\)\)\.getGameRules\(\)""", "$1.level().getGameRules()")
+            // A pet's owner is an entity reference.
+            replace("""(\w+)\.getOwnerUUID\(\)""", "($1.getOwnerReference() == null ? null : $1.getOwnerReference().getUUID())",
+                    """\((\w+)\.getOwnerReference\(\) == null \? null : \1\.getOwnerReference\(\)\.getUUID\(\)\)""", "$1.getOwnerUUID()")
+            replace("""(net\.minecraft\.world\.entity\.)?LivingEntity\.getSlotForHand\(([\w.]+(?:\(\))?)\)""", "$2.asEquipmentSlot()",
+                    """([\w.]+(?:\(\))?)\.asEquipmentSlot\(\)""", "net.minecraft.world.entity.LivingEntity.getSlotForHand($1)")
+            // Dye colors no longer say whether they show in the tooltip.
+            replace("""new DyedItemColor\(([^,()]+), true\)""", "new DyedItemColor($1)",
+                    """new DyedItemColor\(([^,()]+)\)""", "new DyedItemColor($1, true)")
+            // Codec attachments are written as a map.
+            replace("""\.serialize\(([\w.]+\.CODEC)\)""", ".serialize($1.fieldOf(\"value\"))",
+                    """\.serialize\(([\w.]+\.CODEC)\.fieldOf\("value"\)\)""", ".serialize($1)")
+        }
+    }
+}
+
 java.toolchain.languageVersion = JavaLanguageVersion.of(prop("java_version").toInt())
 
 sourceSets.main {

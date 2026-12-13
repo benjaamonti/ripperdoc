@@ -1,6 +1,8 @@
 package com.benjaamonti.ripperdoc.fabrication;
 
+//? if <26.3 {
 import com.mojang.serialization.MapCodec;
+//?}
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -26,10 +28,12 @@ public class MachineBlock extends BaseEntityBlock {
         this.ticks = ticks;
     }
 
+    //? if <26.3 {
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
         return simpleCodec(properties -> new MachineBlock(properties, type, ticks));
     }
+    //?}
 
     @Override
     protected RenderShape getRenderShape(BlockState state) {
@@ -46,18 +50,23 @@ public class MachineBlock extends BaseEntityBlock {
     @Override
     @SuppressWarnings("unchecked")
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
-        if (level.isClientSide || !ticks || blockEntityType != type.get()) return null;
+        if (level.isClientSide() || !ticks || blockEntityType != type.get()) return null;
         return (lvl, pos, st, be) -> ((MachineBlockEntity) be).serverTick();
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof MachineBlockEntity machine) {
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof MachineBlockEntity machine) {
             player.openMenu(machine, machine::writeOpenData);
         }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        //? if >=26.3 {
+        /*return InteractionResult.SUCCESS;
+        *///?} else {
+        return InteractionResult.sidedSuccess(level.isClientSide());
+        //?}
     }
 
+    //? if <26.3 {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof MachineBlockEntity machine && machine.dropsContents()) {
@@ -65,4 +74,5 @@ public class MachineBlock extends BaseEntityBlock {
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
+    //?}
 }

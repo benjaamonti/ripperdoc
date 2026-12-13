@@ -44,8 +44,8 @@ public class IridiumForgeBlock extends HorizontalDirectionalBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!level.isClientSide) player.openMenu(state.getMenuProvider(level, pos));
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        if (!level.isClientSide()) player.openMenu(state.getMenuProvider(level, pos));
+        return InteractionResult.sidedSuccess(level.isClientSide());
     }
 
     @Override

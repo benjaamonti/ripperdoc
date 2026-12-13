@@ -17,7 +17,11 @@ public final class ModRecipes {
     public static final Supplier<RecipeType<EngineeringRecipe>> ENGINEERING = TYPES.register("engineering",
             () -> RecipeType.simple(Ripperdoc.id("engineering")));
     public static final Supplier<RecipeSerializer<EngineeringRecipe>> ENGINEERING_SERIALIZER = SERIALIZERS.register("engineering",
+            //? if >=26.3 {
+            /*() -> new RecipeSerializer<>(EngineeringRecipe.CODEC, EngineeringRecipe.STREAM_CODEC));
+            *///?} else {
             EngineeringRecipe.Serializer::new);
+            //?}
 
     private ModRecipes() {}
 }

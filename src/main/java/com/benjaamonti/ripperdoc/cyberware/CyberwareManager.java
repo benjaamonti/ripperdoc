@@ -489,8 +489,8 @@ public final class CyberwareManager {
         Implants.state(player).emergencyPowerUntil = player.level().getGameTime() + EMERGENCY_POWER_SECONDS * 20L;
         CyberwareData data = ensureInitialized(player);
         if (!data.hasWorkingEssential(Essential.HEART) || !data.hasWorkingEssential(Essential.LUNGS)) {
-            player.displayClientMessage(Component.translatable("ripperdoc.emergency_power", EMERGENCY_POWER_SECONDS)
-                    .withStyle(ChatFormatting.RED), false);
+            player.sendSystemMessage(Component.translatable("ripperdoc.emergency_power", EMERGENCY_POWER_SECONDS)
+                    .withStyle(ChatFormatting.RED));
         }
     }
 

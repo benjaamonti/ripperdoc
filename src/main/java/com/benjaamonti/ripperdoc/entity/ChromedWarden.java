@@ -78,7 +78,7 @@ public class ChromedWarden extends Warden implements Chromed {
 
     @Override
     public void tick() {
-        if (!equipped && !level().isClientSide) equip();
+        if (!equipped && !level().isClientSide()) equip();
         super.tick();
     }
 
@@ -142,7 +142,7 @@ public class ChromedWarden extends Warden implements Chromed {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Equipped", equipped);
-        tag.put("Implants", ChromedMobs.save(implants, registryAccess()));
+        ChromedMobs.save(tag, "Implants", implants, registryAccess());
     }
 
     @Override

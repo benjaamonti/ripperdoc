@@ -2,7 +2,9 @@ package com.benjaamonti.ripperdoc.machine;
 
 import com.benjaamonti.ripperdoc.registry.ModBlockEntities;
 import com.benjaamonti.ripperdoc.registry.ModBlocks;
+//? if <26.3 {
 import com.mojang.serialization.MapCodec;
+//?}
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,7 +28,11 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+//? if >=26.3 {
+/*import net.minecraft.world.level.block.state.properties.EnumProperty;
+*///?} else {
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+//?}
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.List;
@@ -37,7 +43,11 @@ import java.util.List;
  * Either one stops broadcasting while it gets a redstone signal.
  */
 public class RadioBlock extends BaseEntityBlock {
+    //? if >=26.3 {
+    /*public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
+    *///?} else {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+    //?}
     public static final int TOWER_HEIGHT = 10;
     public static final int TOWER_BASE_HEIGHT = 4;
 
@@ -60,10 +70,12 @@ public class RadioBlock extends BaseEntityBlock {
         return tier == RadioBeacons.Tier.LARGE_RADIO;
     }
 
+    //? if <26.3 {
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
         return simpleCodec(properties -> new RadioBlock(properties, tier));
     }
+    //?}
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -92,6 +104,16 @@ public class RadioBlock extends BaseEntityBlock {
         return under.is(ModBlocks.RADIO_POST.get()) || under.isFaceSturdy(level, below, Direction.UP);
     }
 
+    //? if >=26.3 {
+    /*@Override
+    protected BlockState updateShape(BlockState state, LevelReader level, net.minecraft.world.level.ScheduledTickAccess ticks,
+                                     BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighbor,
+                                     net.minecraft.util.RandomSource random) {
+        return direction == Direction.DOWN && !canSurvive(state, level, pos)
+                ? Blocks.AIR.defaultBlockState()
+                : super.updateShape(state, level, ticks, pos, direction, neighborPos, neighbor, random);
+    }
+    *///?} else {
     @Override
     protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbor, LevelAccessor level,
                                      BlockPos pos, BlockPos neighborPos) {
@@ -99,6 +121,7 @@ public class RadioBlock extends BaseEntityBlock {
                 ? Blocks.AIR.defaultBlockState()
                 : super.updateShape(state, direction, neighbor, level, pos, neighborPos);
     }
+    //?}
 
     /** True if the tower under a Radio Beacon is complete. */
     public static boolean hasTower(BlockGetter level, BlockPos radio) {
@@ -121,12 +144,6 @@ public class RadioBlock extends BaseEntityBlock {
         return hasTower(level, pos) && !level.hasNeighborSignal(pos.below(TOWER_HEIGHT));
     }
 
-    @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable(isLarge() ? "ripperdoc.radio.large.desc" : "ripperdoc.radio.kit.desc")
-                .withStyle(ChatFormatting.GRAY));
-    }
-
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
@@ -136,6 +153,6 @@ public class RadioBlock extends BaseEntityBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide ? null : createTickerHelper(type, ModBlockEntities.RADIO.get(), (lvl, pos, st, be) -> be.serverTick());
+        return level.isClientSide() ? null : createTickerHelper(type, ModBlockEntities.RADIO.get(), (lvl, pos, st, be) -> be.serverTick());
     }
 }

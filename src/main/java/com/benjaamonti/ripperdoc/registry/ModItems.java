@@ -15,18 +15,29 @@ import com.benjaamonti.ripperdoc.item.MemoryEngramItem;
 import com.benjaamonti.ripperdoc.item.NeuropozyneItem;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
-import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.component.DyedItemColor;
+//? if >=26.3 {
+/*import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorType;
+*///?} else {
+import net.minecraft.core.Holder;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
+//?}
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -90,39 +101,36 @@ public final class ModItems {
 
     // ---- Materials and consumables ----
 
-    public static final DeferredItem<Item> RAW_TITANIUM = ITEMS.registerSimpleItem("raw_titanium", new Item.Properties());
-    public static final DeferredItem<Item> TITANIUM_INGOT = ITEMS.registerSimpleItem("titanium_ingot", new Item.Properties());
+    public static final DeferredItem<Item> RAW_TITANIUM = ITEMS.registerSimpleItem("raw_titanium");
+    public static final DeferredItem<Item> TITANIUM_INGOT = ITEMS.registerSimpleItem("titanium_ingot");
     /** Ammo for the arm cannon: a guided rocket that blows up on impact. */
-    public static final DeferredItem<Item> MISSILE = ITEMS.registerSimpleItem("missile", new Item.Properties().stacksTo(16));
+    public static final DeferredItem<Item> MISSILE = item("missile", Item::new, p -> p.stacksTo(16));
     /** Ammo for the arm machine gun: a small rocket with a small blast. */
-    public static final DeferredItem<Item> MINI_MISSILE = ITEMS.registerSimpleItem("mini_missile", new Item.Properties());
+    public static final DeferredItem<Item> MINI_MISSILE = ITEMS.registerSimpleItem("mini_missile");
     /** What iridium ore smelts into. Four of it and four titanium ingots make an iridium ingot. */
-    public static final DeferredItem<Item> IRIDIUM_SCRAP = ITEMS.registerSimpleItem("iridium_scrap", new Item.Properties().fireResistant());
+    public static final DeferredItem<Item> IRIDIUM_SCRAP = item("iridium_scrap", Item::new, p -> p.fireResistant());
     /** The metal of the last upgrade: titanium parts made over in it never wear. */
-    public static final DeferredItem<Item> IRIDIUM_INGOT = ITEMS.registerSimpleItem("iridium_ingot",
-            new Item.Properties().fireResistant().rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<Item> IRIDIUM_INGOT = item("iridium_ingot", Item::new,
+            p -> p.fireResistant().rarity(Rarity.UNCOMMON));
     /** A cyberpsycho's neural core. Installed in a Robosurgeon, it starts the conversion to full borg. */
-    public static final DeferredItem<com.benjaamonti.ripperdoc.borg.NeuralCoreItem> NEURAL_CORE = ITEMS.register("neural_core",
-            () -> new com.benjaamonti.ripperdoc.borg.NeuralCoreItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
+    public static final DeferredItem<com.benjaamonti.ripperdoc.borg.NeuralCoreItem> NEURAL_CORE = item("neural_core",
+            com.benjaamonti.ripperdoc.borg.NeuralCoreItem::new, p -> p.stacksTo(1).rarity(Rarity.EPIC).fireResistant());
     /** Only the icon of the Ripperdoc creative tab: it has no recipe and is left out of the tab itself. */
-    public static final DeferredItem<Item> TAB_ICON = ITEMS.registerSimpleItem("tab_icon", new Item.Properties());
+    public static final DeferredItem<Item> TAB_ICON = ITEMS.registerSimpleItem("tab_icon");
 
     // ---- Fabrication ----
 
-    public static final DeferredItem<BlueprintItem> BLUEPRINT = ITEMS.register("blueprint",
-            () -> new BlueprintItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<BlueprintItem> BLUEPRINT = item("blueprint", BlueprintItem::new, p -> p.stacksTo(1));
 
     static {
-        for (String component : Components.ALL) ITEMS.registerSimpleItem(component, new Item.Properties());
+        for (String component : Components.ALL) ITEMS.registerSimpleItem(component);
     }
 
     /** Holds off cyberware rejection for a while. */
-    public static final DeferredItem<NeuropozyneItem> NEUROPOZYNE = ITEMS.register("neuropozyne",
-            () -> new NeuropozyneItem(new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<NeuropozyneItem> NEUROPOZYNE = item("neuropozyne", NeuropozyneItem::new, p -> p.stacksTo(16));
 
     /** The in-game guide. */
-    public static final DeferredItem<FieldManualItem> FIELD_MANUAL = ITEMS.register("field_manual",
-            () -> new FieldManualItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<FieldManualItem> FIELD_MANUAL = item("field_manual", FieldManualItem::new, p -> p.stacksTo(1));
 
     // ---- Pet implants ----
 
@@ -132,51 +140,68 @@ public final class ModItems {
     public static final DeferredItem<com.benjaamonti.ripperdoc.pet.PetImplantItem> PET_NANITE_REGENERATOR = petImplant(com.benjaamonti.ripperdoc.pet.PetImplant.NANITE_REGENERATOR);
 
     private static DeferredItem<com.benjaamonti.ripperdoc.pet.PetImplantItem> petImplant(com.benjaamonti.ripperdoc.pet.PetImplant implant) {
-        return ITEMS.register(implant.itemName(), () -> new com.benjaamonti.ripperdoc.pet.PetImplantItem(implant, new Item.Properties().stacksTo(16)));
+        return item(implant.itemName(), p -> new com.benjaamonti.ripperdoc.pet.PetImplantItem(implant, p), p -> p.stacksTo(16));
     }
 
     /** Raises maximum humanity for good. Only found in rare chests and on bosses. */
-    public static final DeferredItem<MemoryEngramItem> MEMORY_ENGRAM = ITEMS.register("memory_engram",
-            () -> new MemoryEngramItem(new Item.Properties().stacksTo(16).rarity(Rarity.EPIC)));
+    public static final DeferredItem<MemoryEngramItem> MEMORY_ENGRAM = item("memory_engram", MemoryEngramItem::new, p -> p.stacksTo(16).rarity(Rarity.EPIC));
 
     /** Experience saved by a cortical stack when its owner died. */
-    public static final DeferredItem<ExperienceCapsuleItem> EXPERIENCE_CAPSULE = ITEMS.register("experience_capsule",
-            () -> new ExperienceCapsuleItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<ExperienceCapsuleItem> EXPERIENCE_CAPSULE = item("experience_capsule", ExperienceCapsuleItem::new, p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
 
     // ---- Gear ----
 
     public static final int TRENCH_COAT_COLOR = 0x333333;
 
-    public static final DeferredItem<KatanaItem> KATANA = ITEMS.register("katana", () -> new KatanaItem(new Item.Properties()));
+    public static final DeferredItem<KatanaItem> KATANA = item("katana", KatanaItem::new, p -> p);
 
-    public static final DeferredItem<ArmorItem> MIRRORSHADES = clothing("mirrorshades", ModArmorMaterials.MIRRORSHADES, ArmorItem.Type.HELMET, UnaryOperator.identity());
-    public static final DeferredItem<ArmorItem> MIRRORSHADES_ROUND = clothing("mirrorshades_round", ModArmorMaterials.MIRRORSHADES_ROUND, ArmorItem.Type.HELMET, UnaryOperator.identity());
-    public static final DeferredItem<ArmorItem> BIKER_JACKET = clothing("biker_jacket", ModArmorMaterials.BIKER_JACKET, ArmorItem.Type.CHESTPLATE, UnaryOperator.identity());
+    public static final DeferredItem<Item> MIRRORSHADES = clothing("mirrorshades", ModArmorMaterials.MIRRORSHADES, EquipmentSlot.HEAD, UnaryOperator.identity());
+    public static final DeferredItem<Item> MIRRORSHADES_ROUND = clothing("mirrorshades_round", ModArmorMaterials.MIRRORSHADES_ROUND, EquipmentSlot.HEAD, UnaryOperator.identity());
+    public static final DeferredItem<Item> BIKER_JACKET = clothing("biker_jacket", ModArmorMaterials.BIKER_JACKET, EquipmentSlot.CHEST, UnaryOperator.identity());
     /** Dyeable; dark grey until it's dyed. */
-    public static final DeferredItem<ArmorItem> TRENCH_COAT = clothing("trench_coat", ModArmorMaterials.TRENCH_COAT, ArmorItem.Type.CHESTPLATE,
+    public static final DeferredItem<Item> TRENCH_COAT = clothing("trench_coat", ModArmorMaterials.TRENCH_COAT, EquipmentSlot.CHEST,
+            //? if >=26.3 {
+            /*p -> p.component(DataComponents.DYED_COLOR, new DyedItemColor(TRENCH_COAT_COLOR)));
+            *///?} else {
             p -> p.component(DataComponents.DYED_COLOR, new DyedItemColor(TRENCH_COAT_COLOR, true)));
+            //?}
 
-    public static final DeferredItem<DeferredSpawnEggItem> CYBERZOMBIE_SPAWN_EGG = ITEMS.register("cyberzombie_spawn_egg",
-            () -> new DeferredSpawnEggItem(ModEntities.CYBERZOMBIE, 0x6B6B6B, 0x799C65, new Item.Properties()));
+    public static final DeferredItem<Item> CYBERZOMBIE_SPAWN_EGG = spawnEgg("cyberzombie_spawn_egg", ModEntities.CYBERZOMBIE, 0x6B6B6B, 0x799C65);
+    public static final DeferredItem<Item> CYBER_SKELETON_SPAWN_EGG = spawnEgg("cyber_skeleton_spawn_egg", ModEntities.CYBER_SKELETON, 0xC1C1C1, 0xC8202C);
+    public static final DeferredItem<Item> EMP_CREEPER_SPAWN_EGG = spawnEgg("emp_creeper_spawn_egg", ModEntities.EMP_CREEPER, 0x0DA70B, 0x2EC8E6);
+    public static final DeferredItem<Item> ELITE_PIGLIN_BRUTE_SPAWN_EGG = spawnEgg("elite_piglin_brute_spawn_egg", ModEntities.ELITE_PIGLIN_BRUTE, 0x592A10, 0x9AA2B4);
+    public static final DeferredItem<Item> CHROMED_WARDEN_SPAWN_EGG = spawnEgg("chromed_warden_spawn_egg", ModEntities.CHROMED_WARDEN, 0x0F4649, 0xB8C2D2);
+    public static final DeferredItem<Item> CYBERPSYCHO_SPAWN_EGG = spawnEgg("cyberpsycho_spawn_egg", ModEntities.CYBERPSYCHO, 0x24242A, 0xE0303A);
+    public static final DeferredItem<Item> RIPPERDOC_SPAWN_EGG = spawnEgg("ripperdoc_spawn_egg", ModEntities.RIPPERDOC, 0xD8DEE4, 0x2EC4DE);
 
-    public static final DeferredItem<DeferredSpawnEggItem> CYBER_SKELETON_SPAWN_EGG = ITEMS.register("cyber_skeleton_spawn_egg",
-            () -> new DeferredSpawnEggItem(ModEntities.CYBER_SKELETON, 0xC1C1C1, 0xC8202C, new Item.Properties()));
-    public static final DeferredItem<DeferredSpawnEggItem> EMP_CREEPER_SPAWN_EGG = ITEMS.register("emp_creeper_spawn_egg",
-            () -> new DeferredSpawnEggItem(ModEntities.EMP_CREEPER, 0x0DA70B, 0x2EC8E6, new Item.Properties()));
-    public static final DeferredItem<DeferredSpawnEggItem> ELITE_PIGLIN_BRUTE_SPAWN_EGG = ITEMS.register("elite_piglin_brute_spawn_egg",
-            () -> new DeferredSpawnEggItem(ModEntities.ELITE_PIGLIN_BRUTE, 0x592A10, 0x9AA2B4, new Item.Properties()));
-    public static final DeferredItem<DeferredSpawnEggItem> CHROMED_WARDEN_SPAWN_EGG = ITEMS.register("chromed_warden_spawn_egg",
-            () -> new DeferredSpawnEggItem(ModEntities.CHROMED_WARDEN, 0x0F4649, 0xB8C2D2, new Item.Properties()));
-    public static final DeferredItem<DeferredSpawnEggItem> CYBERPSYCHO_SPAWN_EGG = ITEMS.register("cyberpsycho_spawn_egg",
-            () -> new DeferredSpawnEggItem(ModEntities.CYBERPSYCHO, 0x24242A, 0xE0303A, new Item.Properties()));
-    public static final DeferredItem<DeferredSpawnEggItem> RIPPERDOC_SPAWN_EGG = ITEMS.register("ripperdoc_spawn_egg",
-            () -> new DeferredSpawnEggItem(ModEntities.RIPPERDOC, 0xD8DEE4, 0x2EC4DE, new Item.Properties()));
-
-    private static DeferredItem<ArmorItem> clothing(String name, Holder<ArmorMaterial> material, ArmorItem.Type type,
-                                                     UnaryOperator<Item.Properties> extra) {
-        return ITEMS.register(name, () -> new ArmorItem(material, type,
-                extra.apply(new Item.Properties().durability(type.getDurability(ModArmorMaterials.DURABILITY)))));
+    /** The clothes, which other code treats like armor. */
+    public static boolean isClothing(Item item) {
+        return item == MIRRORSHADES.get() || item == MIRRORSHADES_ROUND.get() || item == BIKER_JACKET.get() || item == TRENCH_COAT.get();
     }
+
+    //? if >=26.3 {
+    /*private static DeferredItem<Item> clothing(String name, ArmorMaterial material, EquipmentSlot slot,
+                                               UnaryOperator<Item.Properties> extra) {
+        ArmorType type = java.util.Arrays.stream(ArmorType.values()).filter(t -> t.getSlot() == slot).findFirst().orElseThrow();
+        return item(name, Item::new, p -> extra.apply(p.humanoidArmor(material, type)));
+    }
+
+    // Spawn eggs are drawn from their own textures here; the colors only apply to the older versions.
+    private static DeferredItem<Item> spawnEgg(String name, Supplier<? extends EntityType<? extends Mob>> type, int base, int spots) {
+        return item(name, SpawnEggItem::new, p -> p.spawnEgg(type.get()));
+    }
+    *///?} else {
+    private static DeferredItem<Item> clothing(String name, Holder<ArmorMaterial> material, EquipmentSlot slot,
+                                               UnaryOperator<Item.Properties> extra) {
+        ArmorItem.Type type = java.util.Arrays.stream(ArmorItem.Type.values()).filter(t -> t.getSlot() == slot).findFirst().orElseThrow();
+        return item(name, p -> new ArmorItem(material, type, p),
+                p -> extra.apply(p.durability(type.getDurability(ModArmorMaterials.DURABILITY))));
+    }
+
+    private static DeferredItem<Item> spawnEgg(String name, Supplier<? extends EntityType<? extends Mob>> type, int base, int spots) {
+        return ITEMS.register(name, () -> new DeferredSpawnEggItem(type, base, spots, new Item.Properties()));
+    }
+    //?}
 
     // ---- Natural body parts ----
 
@@ -185,8 +210,8 @@ public final class ModItems {
     static {
         for (Essential essential : Essential.values()) {
             String name = essential == Essential.ORGANS ? "human_stomach" : "human_" + essential.id();
-            NATURAL_PARTS.put(essential, ITEMS.register(name,
-                    () -> ImplantItem.builder(essential.slot()).natural().essential(essential).build(new Item.Properties().stacksTo(1))));
+            NATURAL_PARTS.put(essential, item(name,
+                    p -> ImplantItem.builder(essential.slot()).natural().essential(essential).build(p), p -> p.stacksTo(1)));
         }
     }
 
@@ -449,11 +474,11 @@ public final class ModItems {
             .incompatibleWith(INTERNAL_BATTERY_ID));
 
     /** Endless energy, for creative mode and testing. */
-    public static final DeferredItem<ImplantItem> CREATIVE_CAPACITOR = ITEMS.register("creative_capacitor",
-            () -> ImplantItem.builder(BodySlot.ORGANS)
+    public static final DeferredItem<ImplantItem> CREATIVE_CAPACITOR = item("creative_capacitor",
+            p -> ImplantItem.builder(BodySlot.ORGANS)
                     .energyCapacity(1_000_000)
                     .energyProduction(1_000_000)
-                    .build(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+                    .build(p), p -> p.stacksTo(1).rarity(Rarity.EPIC));
 
     // ---- Skin ----
 
@@ -779,7 +804,7 @@ public final class ModItems {
     }
 
     private static DeferredItem<ImplantItem> implant(String name, BodySlot slot, UnaryOperator<ImplantItem.Builder> setup) {
-        return ITEMS.register(name, () -> setup.apply(ImplantItem.builder(slot)).build(implantProperties()));
+        return item(name, p -> setup.apply(ImplantItem.builder(slot)).build(p), p -> p.stacksTo(16));
     }
 
     /**
@@ -817,8 +842,14 @@ public final class ModItems {
                 Ripperdoc.id("iridium_" + limb + "_left"), Ripperdoc.id("iridium_" + limb + "_right")};
     }
 
-    private static Item.Properties implantProperties() {
-        return new Item.Properties().stacksTo(16);
+    /** Registers an item built from its properties, so the registry can give the properties the item's id. */
+    private static <I extends Item> DeferredItem<I> item(String name, Function<Item.Properties, ? extends I> factory,
+                                                         UnaryOperator<Item.Properties> properties) {
+        //? if >=26.3 {
+        /*return ITEMS.registerItem(name, factory, properties);
+        *///?} else {
+        return ITEMS.registerItem(name, factory, properties.apply(new Item.Properties()));
+        //?}
     }
 
     private ModItems() {}

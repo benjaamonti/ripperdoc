@@ -58,8 +58,13 @@ public final class HeartEffects {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         ImplantState state = Implants.state(player);
         state.lastHurtTime = player.level().getGameTime();
+        //? if >=26.3 {
+        /*if (Implants.isInstalled(player, ModItems.STEM_CELL_SYNTHESIZER) && event.getHealthDamage() > 0) {
+            state.stemCellDamage = event.getHealthDamage();
+        *///?} else {
         if (Implants.isInstalled(player, ModItems.STEM_CELL_SYNTHESIZER) && event.getNewDamage() > 0) {
             state.stemCellDamage = event.getNewDamage();
+        //?}
             state.stemCellHurtTime = player.level().getGameTime();
         }
     }

@@ -54,7 +54,7 @@ public final class KeyBinds {
 
     private KeyBinds() {}
 
-    @EventBusSubscriber(modid = Ripperdoc.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+    @EventBusSubscriber(modid = Ripperdoc.MOD_ID, value = Dist.CLIENT)
     public static final class Registration {
         private Registration() {}
 

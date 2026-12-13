@@ -6,6 +6,7 @@ import com.benjaamonti.ripperdoc.cyberware.CyberwareManager;
 import com.benjaamonti.ripperdoc.cyberware.Essential;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.food.FoodProperties;
 import net.neoforged.bus.api.ICancellableEvent;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -49,10 +50,12 @@ public final class BodyPartEvents {
         blockIfNoArm(event.getEntity(), event.getHand(), event);
     }
 
+    //? if <26.3 {
     @SubscribeEvent
     public static void onEntityInteractSpecific(PlayerInteractEvent.EntityInteractSpecific event) {
         blockIfNoArm(event.getEntity(), event.getHand(), event);
     }
+    //?}
 
     @SubscribeEvent
     public static void onAttack(AttackEntityEvent event) {
@@ -68,18 +71,40 @@ public final class BodyPartEvents {
     @SubscribeEvent
     public static void onStartEating(LivingEntityUseItemEvent.Start event) {
         if (!(event.getEntity() instanceof Player player)) return;
-        FoodProperties food = event.getItem().getFoodProperties(player);
+        FoodProperties food = event.getItem().get(DataComponents.FOOD);
         if (food != null && !hasWorking(player, Essential.ORGANS)) event.setCanceled(true);
     }
 
     /** ...and hunger stands still: nothing is digested, nothing is burned. */
+    //? if >=26.3 {
+    /*// Exhaustion can't be set any more, so the food level and saturation from before the tick are
+    // put back after it.
+    private static final java.util.Map<Player, float[]> HUNGER_BEFORE_TICK = new java.util.WeakHashMap<>();
+
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Pre event) {
         Player player = event.getEntity();
-        if (!player.level().isClientSide && !hasWorking(player, Essential.ORGANS)) {
+        if (!player.level().isClientSide() && !hasWorking(player, Essential.ORGANS)) {
+            HUNGER_BEFORE_TICK.put(player, new float[] {player.getFoodData().getFoodLevel(), player.getFoodData().getSaturationLevel()});
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerTickPost(PlayerTickEvent.Post event) {
+        float[] before = HUNGER_BEFORE_TICK.remove(event.getEntity());
+        if (before == null) return;
+        event.getEntity().getFoodData().setFoodLevel((int) before[0]);
+        event.getEntity().getFoodData().setSaturation(before[1]);
+    }
+    *///?} else {
+    @SubscribeEvent
+    public static void onPlayerTick(PlayerTickEvent.Pre event) {
+        Player player = event.getEntity();
+        if (!player.level().isClientSide() && !hasWorking(player, Essential.ORGANS)) {
             player.getFoodData().setExhaustion(0);
         }
     }
+    //?}
 
     /** Skin is the first layer of armor; without it, everything hurts more. */
     @SubscribeEvent

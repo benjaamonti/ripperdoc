@@ -193,7 +193,7 @@ public final class ArmUpgrades {
                 || event.getSource().getDirectEntity() != attacker) return;
 
         if (canSmash(attacker)) {
-            float fall = attacker.fallDistance;
+            float fall = (float) attacker.fallDistance;
             event.setAmount(event.getAmount() + smashDamage(fall));
             smashEffects(level, attacker, target, fall);
             attacker.resetFallDistance();
@@ -205,7 +205,11 @@ public final class ArmUpgrades {
             event.setAmount(event.getAmount() + TITANIUM_BLADE_EXECUTE);
         }
         if (blade == LimbTier.IRON && target instanceof Player defender && defender.isBlocking()) {
+            //? if >=26.3 {
+            /*defender.getCooldowns().addCooldown(defender.getUseItem(), IRON_BLADE_SHIELD_TICKS);
+            *///?} else {
             defender.getCooldowns().addCooldown(defender.getUseItem().getItem(), IRON_BLADE_SHIELD_TICKS);
+            //?}
             defender.stopUsingItem();
             level.broadcastEntityEvent(defender, (byte) 30);
         }

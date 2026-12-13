@@ -596,8 +596,8 @@ public final class Netrunning {
         if (!hasDeck && Ice.tier(victim) == Ice.NONE) return TraceResult.NO_GEAR;
 
         hacker.addEffect(new MobEffectInstance(MobEffects.GLOWING, TRACE_GLOW_TICKS, 0, false, false));
-        victim.displayClientMessage(Component.translatable("ripperdoc.netrun.traced", hacker.getDisplayName(),
-                (int) Math.sqrt(victim.distanceToSqr(hacker))).withStyle(ChatFormatting.GOLD), false);
+        victim.sendSystemMessage(Component.translatable("ripperdoc.netrun.traced", hacker.getDisplayName(),
+                (int) Math.sqrt(victim.distanceToSqr(hacker))).withStyle(ChatFormatting.GOLD));
         hacker.displayClientMessage(Component.translatable("ripperdoc.netrun.you_were_traced").withStyle(ChatFormatting.RED), true);
 
         if (hasDeck && spendRam(victim, TRACE_RAM)) {

@@ -59,7 +59,11 @@ public final class MobReplacements {
     /** Puts an elite brute where the brute stands and adds it. The brute itself isn't touched. */
     @Nullable
     public static EliteBrute replaceBrute(ServerLevelAccessor level, PiglinBrute brute, MobSpawnType type) {
+        //? if >=26.3 {
+        /*EliteBrute elite = ModEntities.ELITE_PIGLIN_BRUTE.get().create(level.getLevel(), MobSpawnType.CONVERSION);
+        *///?} else {
         EliteBrute elite = ModEntities.ELITE_PIGLIN_BRUTE.get().create(level.getLevel());
+        //?}
         if (elite == null) return null;
         elite.moveTo(brute.getX(), brute.getY(), brute.getZ(), brute.getYRot(), brute.getXRot());
         elite.setYHeadRot(brute.getYHeadRot());
@@ -72,7 +76,11 @@ public final class MobReplacements {
     /** Puts a chromed warden, rising out of the ground, where the warden would have. */
     @Nullable
     public static ChromedWarden replaceWarden(ServerLevel level, Warden warden) {
+        //? if >=26.3 {
+        /*ChromedWarden chromed = ModEntities.CHROMED_WARDEN.get().create(level, MobSpawnType.CONVERSION);
+        *///?} else {
         ChromedWarden chromed = ModEntities.CHROMED_WARDEN.get().create(level);
+        //?}
         if (chromed == null) return null;
         chromed.moveTo(warden.getX(), warden.getY(), warden.getZ(), warden.getYRot(), warden.getXRot());
         chromed.yHeadRot = warden.getYRot();

@@ -28,7 +28,7 @@ public final class Ripperdoc {
 
     public Ripperdoc(IEventBus modBus, ModContainer container) {
         ModBlocks.BLOCKS.register(modBus);
-        ModArmorMaterials.MATERIALS.register(modBus);
+        ModArmorMaterials.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModEntities.ENTITIES.register(modBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modBus);

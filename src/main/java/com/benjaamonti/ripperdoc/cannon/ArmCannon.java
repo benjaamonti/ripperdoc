@@ -166,9 +166,15 @@ public final class ArmCannon {
         Vec3 end = eye.add(look.scale(range));
         BlockHitResult block = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
         Vec3 stop = block.getType() == HitResult.Type.MISS ? end : block.getLocation();
+        //? if >=26.3 {
+        /*EntityHitResult hit = ProjectileUtil.getEntityHitResult(level, player, eye, stop,
+                player.getBoundingBox().expandTowards(look.scale(range)).inflate(1.0),
+                entity -> entity.isPickable() && !entity.isSpectator() && entity != player, 0.0f);
+        *///?} else {
         EntityHitResult hit = ProjectileUtil.getEntityHitResult(level, player, eye, stop,
                 player.getBoundingBox().expandTowards(look.scale(range)).inflate(1.0),
                 entity -> entity.isPickable() && !entity.isSpectator() && entity != player);
+        //?}
         if (hit != null) {
             Entity target = hit.getEntity();
             target.hurt(player.damageSources().playerAttack(player), RipperdocConfig.ARM_CANNON_NUGGET_DAMAGE.get().floatValue());

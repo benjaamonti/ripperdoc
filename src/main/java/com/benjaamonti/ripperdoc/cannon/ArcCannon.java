@@ -103,12 +103,16 @@ public final class ArcCannon {
         for (int i = 0; i <= steps; i++) {
             double t = (double) i / steps;
             double jitter = Math.sin(t * Math.PI) * 0.35;
-            Vec3 point = start.add(path.scale(t)).add((level.random.nextDouble() - 0.5) * jitter,
-                    (level.random.nextDouble() - 0.5) * jitter, (level.random.nextDouble() - 0.5) * jitter);
+            Vec3 point = start.add(path.scale(t)).add((level.getRandom().nextDouble() - 0.5) * jitter,
+                    (level.getRandom().nextDouble() - 0.5) * jitter, (level.getRandom().nextDouble() - 0.5) * jitter);
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK, point.x, point.y, point.z, 2, 0.02, 0.02, 0.02, 0.0);
         }
 
+        //? if >=26.3 {
+        /*LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level, net.minecraft.world.entity.MobSpawnType.TRIGGERED);
+        *///?} else {
         LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
+        //?}
         if (bolt != null) {
             bolt.moveTo(target.getX(), target.getY(), target.getZ());
             bolt.setVisualOnly(true);

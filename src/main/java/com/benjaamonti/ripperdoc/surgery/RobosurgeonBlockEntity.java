@@ -274,7 +274,18 @@ public class RobosurgeonBlockEntity extends BlockEntity {
             return;
         }
 
+        //? if >=26.3 {
+        /*// Only vanilla beds can be slept in now, so the patient is laid on the table by hand.
+        player.stopRiding();
+        player.setPos(bed.getX() + 0.5, bed.getY() + 0.6875, bed.getZ() + 0.5);
+        player.setPose(Pose.SLEEPING);
+        player.setSleepingPos(bed);
+        player.setDeltaMovement(Vec3.ZERO);
+        player.needsSync = true;
+        player.connection.teleport(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
+        *///?} else {
         player.startSleeping(bed);
+        //?}
         patient = player;
         chamber = machine;
         progress = 0;
@@ -345,7 +356,7 @@ public class RobosurgeonBlockEntity extends BlockEntity {
         Vec3 center = Vec3.atBottomCenterOf(bed);
         if (progress % 15 == 0) {
             level.playSound(null, bed, ModSounds.SURGERY_CUT.get(), SoundSource.BLOCKS, 0.7f,
-                    0.6f + level.random.nextFloat() * 0.3f);
+                    0.6f + level.getRandom().nextFloat() * 0.3f);
         }
         if (level instanceof ServerLevel serverLevel && progress % 5 == 0) {
             serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
@@ -412,7 +423,7 @@ public class RobosurgeonBlockEntity extends BlockEntity {
         if (progress >= HOLD_FROM && progress < OPERATE_AT && (progress - HOLD_FROM) % 10 == 0) {
             BlockPos bed = chamber.bed();
             level.playSound(null, bed, ModSounds.SURGERY_CUT.get(), SoundSource.BLOCKS, 0.8f,
-                    0.9f + level.random.nextFloat() * 0.2f);
+                    0.9f + level.getRandom().nextFloat() * 0.2f);
             if (!CyberwareManager.isProtected(patient)) {
                 patient.invulnerableTime = 0;
                 patient.hurt(ModDamageTypes.source(level, ModDamageTypes.SURGERY), CUT_DAMAGE);
@@ -493,7 +504,11 @@ public class RobosurgeonBlockEntity extends BlockEntity {
         for (BlockPos spot : List.of(machine.exit(), machine.part(1, 3, 1))) {
             Vec3 feet = Vec3.atBottomCenterOf(spot);
             if (level.noCollision(player, player.getDimensions(Pose.STANDING).makeBoundingBox(feet))) {
+                //? if >=26.3 {
+                /*player.teleportTo((ServerLevel) level, feet.x, feet.y, feet.z, java.util.Set.of(), machine.facing().toYRot(), 0, true);
+                *///?} else {
                 player.teleportTo((ServerLevel) level, feet.x, feet.y, feet.z, machine.facing().toYRot(), 0);
+                //?}
                 return;
             }
         }
@@ -507,6 +522,13 @@ public class RobosurgeonBlockEntity extends BlockEntity {
         finish(false);
     }
 
+    //? if >=26.3 {
+    /*@Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        cancel();
+        dropContents();
+    }
+    *///?}
     public void dropContents() {
         if (level == null) return;
         cancel();
@@ -518,6 +540,26 @@ public class RobosurgeonBlockEntity extends BlockEntity {
 
     // ---- Saving ----
 
+    //? if >=26.3 {
+    /*@Override
+    protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput output) {
+        super.saveAdditional(output);
+        staged.serialize(output.child("staged"));
+        output.store("marks", SurgeryPlan.Mark.CODEC.listOf(), marks);
+        output.storeNullable("planner", net.minecraft.core.UUIDUtil.CODEC, planner);
+        output.storeNullable("subject", net.minecraft.core.UUIDUtil.CODEC, subject);
+    }
+
+    @Override
+    protected void loadAdditional(net.minecraft.world.level.storage.ValueInput input) {
+        super.loadAdditional(input);
+        input.child("staged").ifPresent(staged::deserialize);
+        marks.clear();
+        input.read("marks", SurgeryPlan.Mark.CODEC.listOf()).ifPresent(marks::addAll);
+        planner = input.read("planner", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
+        subject = input.read("subject", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
+    }
+    *///?} else {
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
@@ -538,4 +580,5 @@ public class RobosurgeonBlockEntity extends BlockEntity {
         planner = tag.hasUUID("planner") ? tag.getUUID("planner") : null;
         subject = tag.hasUUID("subject") ? tag.getUUID("subject") : null;
     }
+    //?}
 }

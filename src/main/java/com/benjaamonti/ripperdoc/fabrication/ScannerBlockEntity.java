@@ -98,7 +98,7 @@ public class ScannerBlockEntity extends MachineBlockEntity {
             return;
         }
         ticks = 0;
-        if (level.random.nextFloat() < chancePercent() / 100f) {
+        if (level.getRandom().nextFloat() < chancePercent() / 100f) {
             items.setStackInSlot(OUTPUT, BlueprintItem.of(items.getStackInSlot(SCAN).getItem()));
             items.extractItem(PAPER, 1, false);
             level.playSound(null, worldPosition, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundSource.BLOCKS, 1.0f, 1.0f);
@@ -106,6 +106,19 @@ public class ScannerBlockEntity extends MachineBlockEntity {
         setChanged();
     }
 
+    //? if >=26.3 {
+    /*@Override
+    protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput output) {
+        super.saveAdditional(output);
+        output.putInt("ticks", ticks);
+    }
+
+    @Override
+    protected void loadAdditional(net.minecraft.world.level.storage.ValueInput input) {
+        super.loadAdditional(input);
+        ticks = input.getIntOr("ticks", 0);
+    }
+    *///?} else {
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
@@ -117,6 +130,7 @@ public class ScannerBlockEntity extends MachineBlockEntity {
         super.loadAdditional(tag, registries);
         ticks = tag.getInt("ticks");
     }
+    //?}
 
     @Override
     public Component getDisplayName() {

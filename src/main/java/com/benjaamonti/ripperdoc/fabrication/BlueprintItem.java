@@ -32,7 +32,7 @@ public class BlueprintItem extends Item {
         Item target = target(stack);
         return target == null
                 ? Component.translatable("item.ripperdoc.blueprint.blank")
-                : Component.translatable("item.ripperdoc.blueprint.of", target.getDescription());
+                : Component.translatable("item.ripperdoc.blueprint.of", Component.translatable(target.getDescriptionId()));
     }
 
     @Override

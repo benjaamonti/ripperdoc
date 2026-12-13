@@ -74,7 +74,7 @@ public class EliteBrute extends PiglinBrute implements Chromed {
 
     @Override
     public void tick() {
-        if (!equipped && !level().isClientSide) equip(getRandom().nextBoolean());
+        if (!equipped && !level().isClientSide()) equip(getRandom().nextBoolean());
         super.tick();
     }
 
@@ -122,7 +122,7 @@ public class EliteBrute extends PiglinBrute implements Chromed {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Blades", hasBlades());
         tag.putBoolean("Equipped", equipped);
-        tag.put("Implants", ChromedMobs.save(implants, registryAccess()));
+        ChromedMobs.save(tag, "Implants", implants, registryAccess());
     }
 
     @Override

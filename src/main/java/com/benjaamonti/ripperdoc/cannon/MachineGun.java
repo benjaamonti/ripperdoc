@@ -85,7 +85,7 @@ public final class MachineGun {
             missile.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0f, MISSILE_SPEED, MISSILE_SPREAD);
             level.addFreshEntity(missile);
             level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.FIREWORK_ROCKET_LAUNCH,
-                    SoundSource.PLAYERS, 0.7f, 1.5f + level.random.nextFloat() * 0.2f);
+                    SoundSource.PLAYERS, 0.7f, 1.5f + level.getRandom().nextFloat() * 0.2f);
             return true;
         }
         if (!(ammo.getItem() instanceof ArrowItem arrowItem)) return false;
@@ -96,7 +96,7 @@ public final class MachineGun {
         arrow.getPersistentData().putBoolean(ROUND_TAG, true);
         level.addFreshEntity(arrow);
         level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.DISPENSER_LAUNCH,
-                SoundSource.PLAYERS, 0.5f, 1.7f + level.random.nextFloat() * 0.2f);
+                SoundSource.PLAYERS, 0.5f, 1.7f + level.getRandom().nextFloat() * 0.2f);
         return true;
     }
 

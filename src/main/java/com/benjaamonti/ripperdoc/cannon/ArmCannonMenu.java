@@ -39,7 +39,7 @@ public class ArmCannonMenu extends SlotMenu {
         this.cannon = cannon;
         this.weapon = weapon;
         if (cannon != null && inventory.player instanceof ServerPlayer player) {
-            magazine.addListener(container -> save(player, (SimpleContainer) container));
+            if (magazine instanceof Magazine tracked) tracked.onChange = () -> save(player, magazine);
         }
         for (int i = 0; i < ArmWeapon.SLOTS; i++) {
             addSlot(new Slot(magazine, i, 44 + i * 18, 20) {
@@ -53,7 +53,7 @@ public class ArmCannonMenu extends SlotMenu {
     }
 
     private static SimpleContainer load(ItemStack cannon) {
-        SimpleContainer magazine = new SimpleContainer(ArmWeapon.SLOTS);
+        SimpleContainer magazine = new Magazine();
         List<ItemStack> items = ArmWeapon.magazine(cannon);
         for (int i = 0; i < ArmWeapon.SLOTS; i++) magazine.setItem(i, items.get(i));
         return magazine;
@@ -71,5 +71,20 @@ public class ArmCannonMenu extends SlotMenu {
     public boolean stillValid(Player player) {
         // Closes if the cannon is taken out while the magazine is open, so nothing is written to a stale stack.
         return cannon == null || (player.isAlive() && weapon != null && weapon.installed(player) == cannon);
+    }
+
+    /** Tells the menu about every change, so it can be written back to the implant. */
+    private static final class Magazine extends SimpleContainer {
+        private Runnable onChange = () -> {};
+
+        Magazine() {
+            super(ArmWeapon.SLOTS);
+        }
+
+        @Override
+        public void setChanged() {
+            super.setChanged();
+            onChange.run();
+        }
     }
 }

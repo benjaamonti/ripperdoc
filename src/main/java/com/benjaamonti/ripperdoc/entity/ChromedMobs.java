@@ -56,12 +56,21 @@ public final class ChromedMobs {
         }
     }
 
-    public static ListTag save(List<ItemStack> implants, HolderLookup.Provider registries) {
+    //? if >=26.3 {
+    /*public static void save(net.minecraft.world.level.storage.ValueOutput tag, String key, List<ItemStack> implants, HolderLookup.Provider registries) {
+        tag.store(key, ItemStack.CODEC.listOf(), implants.stream().filter(stack -> !stack.isEmpty()).toList());
+    }
+
+    public static List<ItemStack> load(net.minecraft.world.level.storage.ValueInput tag, String key, HolderLookup.Provider registries) {
+        return new ArrayList<>(tag.read(key, ItemStack.CODEC.listOf()).orElse(List.of()));
+    }
+    *///?} else {
+    public static void save(CompoundTag tag, String key, List<ItemStack> implants, HolderLookup.Provider registries) {
         ListTag list = new ListTag();
         for (ItemStack stack : implants) {
             if (!stack.isEmpty()) list.add(stack.save(registries));
         }
-        return list;
+        tag.put(key, list);
     }
 
     public static List<ItemStack> load(CompoundTag tag, String key, HolderLookup.Provider registries) {
@@ -72,13 +81,14 @@ public final class ChromedMobs {
         }
         return implants;
     }
+    //?}
 
     /** The chance, in percent, that a killed implanted mob drops a part: the config, looting and a ripper claw. */
     public static double dropChance(LivingEntity mob, DamageSource source) {
         int looting = 0;
         if (source.getEntity() instanceof LivingEntity killer) {
             looting = EnchantmentHelper.getEnchantmentLevel(mob.level().registryAccess()
-                    .registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.LOOTING), killer);
+                    .lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.LOOTING), killer);
         }
         return Math.min(100.0, RipperdocConfig.CYBERZOMBIE_DROP_CHANCE.get() + looting * 5.0
                 + ArmUpgrades.salvageBonus(source.getEntity()));

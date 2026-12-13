@@ -88,11 +88,15 @@ public final class RadioBeacons {
         if (!RipperdocConfig.CYBERZOMBIES.get()) return;
         ServerLevel level = event.getLevel().getLevel();
         Tier tier = strongestAt(level, event.getX(), event.getY(), event.getZ());
-        if (tier == null || level.random.nextFloat() * 100f >= tier.chance) return;
+        if (tier == null || level.getRandom().nextFloat() * 100f >= tier.chance) return;
 
+        //? if >=26.3 {
+        /*CyberZombie cyber = ModEntities.CYBERZOMBIE.get().create(level, MobSpawnType.NATURAL);
+        *///?} else {
         CyberZombie cyber = ModEntities.CYBERZOMBIE.get().create(level);
+        //?}
         if (cyber == null) return;
-        if (level.random.nextFloat() * 100f < BRUTE_CHANCE) cyber.makeBrute();
+        if (level.getRandom().nextFloat() * 100f < BRUTE_CHANCE) cyber.makeBrute();
         cyber.moveTo(event.getX(), event.getY(), event.getZ(), event.getEntity().getYRot(), event.getEntity().getXRot());
         cyber.finalizeSpawn(level, event.getDifficulty(), MobSpawnType.NATURAL, null);
         level.addFreshEntity(cyber);

@@ -38,7 +38,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
  * the prongs of the arc cannon and the heavy knuckles; under the cyberlegs the ocelot paws. The models,
  * their textures and their placement are taken from Cybernetics by Perigrine33 (MIT), models by Artistic VoidK.
  */
-@EventBusSubscriber(modid = Ripperdoc.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = Ripperdoc.MOD_ID, value = Dist.CLIENT)
 public final class LimbAttachments {
     private LimbAttachments() {}
 

@@ -2,6 +2,7 @@ package com.benjaamonti.ripperdoc.compat.jei;
 
 import com.benjaamonti.ripperdoc.Ripperdoc;
 import com.benjaamonti.ripperdoc.fabrication.BlueprintItem;
+import com.benjaamonti.ripperdoc.fabrication.Components;
 import com.benjaamonti.ripperdoc.fabrication.EngineeringRecipe;
 import com.benjaamonti.ripperdoc.registry.ModBlocks;
 import com.benjaamonti.ripperdoc.registry.ModItems;
@@ -60,11 +61,13 @@ public class RipperdocJeiPlugin implements IModPlugin {
                 return BlueprintItem.target(stack);
             }
 
+            //? if <26.3 {
             @Override
             public String getLegacyStringSubtypeInfo(ItemStack stack, UidContext context) {
                 Item target = BlueprintItem.target(stack);
                 return target == null ? "" : BuiltInRegistries.ITEM.getKey(target).toString();
             }
+            //?}
         });
     }
 
@@ -78,7 +81,7 @@ public class RipperdocJeiPlugin implements IModPlugin {
     public void registerRecipes(IRecipeRegistration registration) {
         var level = Minecraft.getInstance().level;
         if (level == null) return;
-        List<RecipeHolder<EngineeringRecipe>> recipes = level.getRecipeManager().getAllRecipesFor(ModRecipes.ENGINEERING.get());
+        List<RecipeHolder<EngineeringRecipe>> recipes = List.copyOf(Components.all(level));
         registration.addRecipes(FABRICATION, recipes);
         registration.addRecipes(DISMANTLING, recipes);
     }

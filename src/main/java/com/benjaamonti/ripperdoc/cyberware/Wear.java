@@ -100,6 +100,10 @@ public final class Wear {
         set(output, wear - used * REPAIR_PER_PLATING);
         event.setOutput(output);
         event.setMaterialCost(used);
+        //? if >=26.3 {
+        /*event.setXpCost(used);
+        *///?} else {
         event.setCost(used);
+        //?}
     }
 }

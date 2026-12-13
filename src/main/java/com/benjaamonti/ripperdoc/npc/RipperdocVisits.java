@@ -38,9 +38,30 @@ public final class RipperdocVisits extends SavedData {
     private UUID visitor;
 
     public static RipperdocVisits get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(RipperdocVisits::new, RipperdocVisits::load, null), NAME);
+        //? if >=26.3 {
+        /*return level.getDataStorage().computeIfAbsent(TYPE);
     }
 
+    private static final com.mojang.serialization.Codec<RipperdocVisits> CODEC =
+            com.mojang.serialization.codecs.RecordCodecBuilder.create(i -> i.group(
+                    com.mojang.serialization.Codec.INT.fieldOf("TicksLeft").forGetter(v -> v.ticksLeft),
+                    com.mojang.serialization.Codec.INT.fieldOf("Chance").forGetter(v -> v.chance),
+                    net.minecraft.core.UUIDUtil.CODEC.optionalFieldOf("Visitor").forGetter(v -> java.util.Optional.ofNullable(v.visitor))
+            ).apply(i, (ticksLeft, chance, visitor) -> {
+                RipperdocVisits visits = new RipperdocVisits();
+                visits.ticksLeft = ticksLeft;
+                visits.chance = chance;
+                visits.visitor = visitor.orElse(null);
+                return visits;
+            }));
+    private static final net.minecraft.world.level.saveddata.SavedDataType<RipperdocVisits> TYPE =
+            new net.minecraft.world.level.saveddata.SavedDataType<>(com.benjaamonti.ripperdoc.Ripperdoc.id(NAME), RipperdocVisits::new, CODEC);
+        *///?} else {
+        return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(RipperdocVisits::new, RipperdocVisits::load, null), NAME);
+    }
+        //?}
+
+    //? if <26.3 {
     private static RipperdocVisits load(CompoundTag tag, HolderLookup.Provider registries) {
         RipperdocVisits visits = new RipperdocVisits();
         visits.ticksLeft = tag.getInt("TicksLeft");
@@ -56,6 +77,7 @@ public final class RipperdocVisits extends SavedData {
         if (visitor != null) tag.putUUID("Visitor", visitor);
         return tag;
     }
+    //?}
 
     @SubscribeEvent
     public static void onTick(LevelTickEvent.Post event) {
@@ -76,10 +98,10 @@ public final class RipperdocVisits extends SavedData {
         if (visitor != null && level.getEntity(visitor) instanceof RipperdocNpc npc && npc.isAlive()) return;
         int roll = chance;
         chance = Math.min(75, chance + 25);
-        if (level.random.nextInt(100) >= roll) return;
+        if (level.getRandom().nextInt(100) >= roll) return;
         Player player = level.getRandomPlayer();
         if (player == null || player.isSpectator()) return;
-        RipperdocNpc npc = visit(level, player.blockPosition(), level.random);
+        RipperdocNpc npc = visit(level, player.blockPosition(), level.getRandom());
         if (npc != null) {
             visitor = npc.getUUID();
             chance = RipperdocConfig.RIPPERDOC_VISIT_CHANCE.get();

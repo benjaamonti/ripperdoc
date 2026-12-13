@@ -54,7 +54,11 @@ public final class RipperdocCommand {
                         .then(Commands.argument("targets", EntityArgument.players())
                                 .then(Commands.argument("implant", ItemArgument.item(context))
                                         .executes(c -> install(c.getSource(), EntityArgument.getPlayers(c, "targets"),
+                                                //? if >=26.3 {
+                                                /*ItemArgument.getItem(c, "implant").createItemStack(1))))))
+                                                *///?} else {
                                                 ItemArgument.getItem(c, "implant").createItemStack(1, false))))))
+                                                //?}
                 .then(Commands.literal("remove")
                         .requires(s -> s.hasPermission(2))
                         .then(Commands.argument("target", EntityArgument.player())

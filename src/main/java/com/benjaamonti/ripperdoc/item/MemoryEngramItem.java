@@ -13,7 +13,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
+//? if >=26.3 {
+/*import net.minecraft.world.InteractionResult;
+*///?} else {
 import net.minecraft.world.InteractionResultHolder;
+//?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -27,13 +31,25 @@ public class MemoryEngramItem extends Item {
     }
 
     @Override
+    //? if >=26.3 {
+    /*public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    *///?} else {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    //?}
         ItemStack stack = player.getItemInHand(hand);
-        if (level.isClientSide) return InteractionResultHolder.success(stack);
+        //? if >=26.3 {
+        /*if (level.isClientSide()) return InteractionResult.SUCCESS;
+        *///?} else {
+        if (level.isClientSide()) return InteractionResultHolder.success(stack);
+        //?}
         int added = absorb((ServerPlayer) player);
         if (added <= 0) {
             player.displayClientMessage(Component.translatable("ripperdoc.engram.full").withStyle(ChatFormatting.GRAY), true);
+            //? if >=26.3 {
+            /*return InteractionResult.FAIL;
+            *///?} else {
             return InteractionResultHolder.fail(stack);
+            //?}
         }
         player.displayClientMessage(Component.translatable("ripperdoc.engram.used", added,
                 CyberwareManager.data(player).maxHumanity()).withStyle(ChatFormatting.AQUA), true);
@@ -42,7 +58,11 @@ public class MemoryEngramItem extends Item {
         ((ServerLevel) level).sendParticles(ParticleTypes.END_ROD, player.getX(), player.getEyeY(), player.getZ(),
                 16, 0.4, 0.4, 0.4, 0.02);
         stack.consume(1, player);
+        //? if >=26.3 {
+        /*return InteractionResult.CONSUME;
+        *///?} else {
         return InteractionResultHolder.consume(stack);
+        //?}
     }
 
     /**

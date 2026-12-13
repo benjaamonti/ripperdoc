@@ -6,9 +6,10 @@ import com.benjaamonti.ripperdoc.item.KatanaItem;
 import com.benjaamonti.ripperdoc.registry.ModItems;
 import com.benjaamonti.ripperdoc.registry.ModRecipes;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.item.ArmorItem;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -41,11 +42,32 @@ public final class Components {
     @Nullable
     public static EngineeringRecipe recipe(@Nullable Level level, Item item) {
         if (level == null) return null;
-        for (RecipeHolder<EngineeringRecipe> holder : level.getRecipeManager().getAllRecipesFor(ModRecipes.ENGINEERING.get())) {
+        for (RecipeHolder<EngineeringRecipe> holder : all(level)) {
             if (holder.value().result().is(item)) return holder.value();
         }
         return null;
     }
+
+    /** Every Engineering Table recipe the level knows about. */
+    public static Collection<RecipeHolder<EngineeringRecipe>> all(@Nullable Level level) {
+        if (level == null) return List.of();
+        //? if >=26.3 {
+        /*if (level instanceof ServerLevel server) return server.recipeAccess().recipeMap().byType(ModRecipes.ENGINEERING.get());
+        return clientRecipes;
+        *///?} else {
+        return level.getRecipeManager().getAllRecipesFor(ModRecipes.ENGINEERING.get());
+        //?}
+    }
+
+    //? if >=26.3 {
+    /*// The client doesn't load recipes itself: the server sends these when a player joins or the
+    // data packs reload, see RecipeSync.
+    private static Collection<RecipeHolder<EngineeringRecipe>> clientRecipes = List.of();
+
+    public static void setClientRecipes(Collection<RecipeHolder<EngineeringRecipe>> recipes) {
+        clientRecipes = List.copyOf(recipes);
+    }
+    *///?}
 
     /** The components an item is made of, or an empty list if it can't be taken apart. */
     public static List<ItemStack> of(@Nullable Level level, Item item) {
@@ -72,7 +94,7 @@ public final class Components {
                     && item != ModItems.PSYCHO_DRIVE.get()
                     // Iridium parts come out of the iridium forge, not off a blueprint.
                     && !com.benjaamonti.ripperdoc.forge.IridiumForge.isIridiumPart(item);
-            if (implant || item instanceof KatanaItem || item instanceof ArmorItem
+            if (implant || item instanceof KatanaItem || ModItems.isClothing(item)
                     || item instanceof com.benjaamonti.ripperdoc.pet.PetImplantItem) items.add(item);
         }
         items.sort((a, b) -> BuiltInRegistries.ITEM.getKey(a).compareTo(BuiltInRegistries.ITEM.getKey(b)));

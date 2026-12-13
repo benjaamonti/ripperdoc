@@ -93,7 +93,7 @@ public class CyberZombie extends Zombie implements com.benjaamonti.ripperdoc.net
      */
     @Override
     public void tick() {
-        if (!equipped && !level().isClientSide) {
+        if (!equipped && !level().isClientSide()) {
             if (implants.isEmpty()) equip(getRandom());
             else equipped = true;
         }
@@ -167,7 +167,7 @@ public class CyberZombie extends Zombie implements com.benjaamonti.ripperdoc.net
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Brute", isBrute());
         tag.putBoolean("Equipped", equipped);
-        tag.put("Implants", ChromedMobs.save(implants, registryAccess()));
+        ChromedMobs.save(tag, "Implants", implants, registryAccess());
     }
 
     @Override

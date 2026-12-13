@@ -179,7 +179,11 @@ public class ClinicPiece extends ScatteredFeaturePiece {
         BlockPos pos = getWorldPos(DOC_X, 1, DOC_Z).immutable();
         if (!box.isInside(pos)) return;
         spawnedDoc = true;
+        //? if >=26.3 {
+        /*RipperdocNpc doc = ModEntities.RIPPERDOC.get().create(level.getLevel(), MobSpawnType.STRUCTURE);
+        *///?} else {
         RipperdocNpc doc = ModEntities.RIPPERDOC.get().create(level.getLevel());
+        //?}
         if (doc == null) return;
         doc.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
         doc.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.STRUCTURE, null);

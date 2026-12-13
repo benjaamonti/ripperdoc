@@ -26,12 +26,12 @@ public final class ModDamageTypes {
     }
 
     public static DamageSource source(Level level, ResourceKey<DamageType> type) {
-        return new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(type));
+        return new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(type));
     }
 
     /** Damage caused by someone, like a hacker. */
     public static DamageSource source(Level level, ResourceKey<DamageType> type, net.minecraft.world.entity.Entity attacker) {
-        return new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(type), attacker);
+        return new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(type), attacker);
     }
 
     public static DamageSource rejection(Level level) {

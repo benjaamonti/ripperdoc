@@ -30,8 +30,12 @@ public class Missile extends ThrowableItemProjectile {
     }
 
     public Missile(Level level, LivingEntity shooter, ItemStack ammo) {
+        //? if >=26.3 {
+        /*super(ModEntities.MISSILE.get(), shooter, level, ammo.copyWithCount(1));
+        *///?} else {
         super(ModEntities.MISSILE.get(), shooter, level);
         setItem(ammo.copyWithCount(1));
+        //?}
     }
 
     @Override

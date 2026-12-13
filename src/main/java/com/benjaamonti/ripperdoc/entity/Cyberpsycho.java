@@ -152,7 +152,7 @@ public class Cyberpsycho extends Monster implements Chromed {
 
     @Override
     public void tick() {
-        if (!equipped && !level().isClientSide) equip();
+        if (!equipped && !level().isClientSide()) equip();
         super.tick();
     }
 
@@ -291,7 +291,7 @@ public class Cyberpsycho extends Monster implements Chromed {
         tag.putBoolean("Equipped", equipped);
         tag.putBoolean("Frenzy", frenzy);
         if (lesser) tag.putBoolean("Lesser", true);
-        tag.put("Implants", ChromedMobs.save(implants, registryAccess()));
+        ChromedMobs.save(tag, "Implants", implants, registryAccess());
     }
 
     @Override

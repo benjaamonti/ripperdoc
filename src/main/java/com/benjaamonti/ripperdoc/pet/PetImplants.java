@@ -67,7 +67,7 @@ public final class PetImplants {
     /** Whether this pet can take the implant at all (the jaw only fits pets that bite). */
     public static boolean fits(LivingEntity pet, PetImplant implant) {
         return implant != PetImplant.TITANIUM_JAW
-                || pet.getType().is(PETS_THAT_BITE) && pet.getAttribute(Attributes.ATTACK_DAMAGE) != null;
+                || pet.getType().builtInRegistryHolder().is(PETS_THAT_BITE) && pet.getAttribute(Attributes.ATTACK_DAMAGE) != null;
     }
 
     /** Puts an implant in a pet if the player may. Only changes anything on the server. */
@@ -79,7 +79,7 @@ public final class PetImplants {
         PetCyberware current = get(pet);
         if (current.has(implant)) return Result.ALREADY;
         if (!fits(pet, implant)) return Result.DOESNT_FIT;
-        if (!pet.level().isClientSide) set(pet, current.with(implant));
+        if (!pet.level().isClientSide()) set(pet, current.with(implant));
         return Result.OK;
     }
 
@@ -90,7 +90,7 @@ public final class PetImplants {
         PetCyberware current = get(pet);
         if (current.isEmpty()) return ItemStack.EMPTY;
         PetImplant last = current.implants().get(current.implants().size() - 1);
-        if (!pet.level().isClientSide) set(pet, current.withoutLast());
+        if (!pet.level().isClientSide()) set(pet, current.withoutLast());
         return new ItemStack(PetImplantItem.byImplant(last));
     }
 
@@ -129,8 +129,12 @@ public final class PetImplants {
             Result result = install(player, target, item.implant());
             if (result == Result.NOT_A_PET) return;
             event.setCanceled(true);
-            event.setCancellationResult(InteractionResult.sidedSuccess(player.level().isClientSide));
-            if (player.level().isClientSide) return;
+            //? if >=26.3 {
+            /*event.setCancellationResult(InteractionResult.SUCCESS);
+            *///?} else {
+            event.setCancellationResult(InteractionResult.sidedSuccess(player.level().isClientSide()));
+            //?}
+            if (player.level().isClientSide()) return;
             if (result == Result.OK) {
                 Component name = held.getHoverName();
                 held.consume(1, player);
@@ -150,8 +154,12 @@ public final class PetImplants {
             ItemStack removed = removeLast(player, target);
             if (removed.isEmpty()) return;
             event.setCanceled(true);
-            event.setCancellationResult(InteractionResult.sidedSuccess(player.level().isClientSide));
-            if (player.level().isClientSide) return;
+            //? if >=26.3 {
+            /*event.setCancellationResult(InteractionResult.SUCCESS);
+            *///?} else {
+            event.setCancellationResult(InteractionResult.sidedSuccess(player.level().isClientSide()));
+            //?}
+            if (player.level().isClientSide()) return;
             held.hurtAndBreak(1, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(event.getHand()));
             player.level().playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.SHEEP_SHEAR,
                     SoundSource.NEUTRAL, 0.8f, 1.4f);
@@ -163,13 +171,13 @@ public final class PetImplants {
 
     @SubscribeEvent
     public static void onJoin(EntityJoinLevelEvent event) {
-        if (event.getLevel().isClientSide || !(event.getEntity() instanceof LivingEntity pet)) return;
+        if (event.getLevel().isClientSide() || !(event.getEntity() instanceof LivingEntity pet)) return;
         if (pet.hasData(ModAttachments.PET_CYBERWARE)) apply(pet, get(pet));
     }
 
     @SubscribeEvent
     public static void onTick(EntityTickEvent.Post event) {
-        if (!(event.getEntity() instanceof LivingEntity pet) || pet.level().isClientSide) return;
+        if (!(event.getEntity() instanceof LivingEntity pet) || pet.level().isClientSide()) return;
         if (pet.tickCount % REGEN_INTERVAL != 0 || !pet.isAlive() || pet.getHealth() >= pet.getMaxHealth()) return;
         if (pet.hasData(ModAttachments.PET_CYBERWARE) && get(pet).has(PetImplant.NANITE_REGENERATOR)) pet.heal(1);
     }

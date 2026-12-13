@@ -34,13 +34,13 @@ public class RadioBlockEntity extends BlockEntity {
 
     @Override
     public void setRemoved() {
-        if (level != null && !level.isClientSide) RadioBeacons.set(level, worldPosition, block().tier(), false);
+        if (level != null && !level.isClientSide()) RadioBeacons.set(level, worldPosition, block().tier(), false);
         super.setRemoved();
     }
 
     @Override
     public void onChunkUnloaded() {
-        if (level != null && !level.isClientSide) RadioBeacons.set(level, worldPosition, block().tier(), false);
+        if (level != null && !level.isClientSide()) RadioBeacons.set(level, worldPosition, block().tier(), false);
         on = false;
         super.onChunkUnloaded();
     }
