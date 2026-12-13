@@ -77,6 +77,15 @@ any other content mod.
   also takes a third of the fall damage. Either one can carry a **Titanium Skull**,
   which stops you hurting yourself flying into walls and halves damage from falling
   blocks. The frame and the flexible skeleton can't be installed together.
+- **Optics.** **Monovision** replaces both eyes with one visor that has the hudjack
+  built in, and **Multioptics** (four builds) replace them with a cluster of lenses.
+  Working cyber-optics of any kind shrug off blindness and darkness, and the face shows
+  them, glowing while they have power. Three eye modules sit on top of a hudjack or
+  monovision: the **Navigation Chip** draws a minimap with your position and heading,
+  the **Trajectory Calculator** traces where a drawn bow, charged crossbow, trident or
+  anything thrown will land (red when it would hit someone), and the **Biomonitor**
+  reads health, armor, hunger, effects and implants off whoever you look at within
+  32 blocks. The original's waypoint database for the navigation chip was left out.
 - **Titanium.** The premium metal. Titanium ore generates in the Overworld from
   y 32 down to bedrock, most of it around y -16, so you'll find it in deepslate more
   often than in stone. It needs an iron pickaxe and drops raw titanium (more with
@@ -116,7 +125,7 @@ any other content mod.
 | **H** | With a cyberdeck, opens the quickhack menu for the target you point at; while someone hacks you, traces the intrusion |
 
 The energy readout and notifications (like a dodge from the threat matrix) show on
-screen only with a hudjack or a hudlens installed. Cybernetic arms and legs are
+screen only with a hudjack, a hudlens or monovision installed. Cybernetic arms and legs are
 drawn on the player, in first person too.
 
 ## Commands
@@ -147,7 +156,9 @@ Ripperdoc exists thanks to the mods that came before it:
 
   The arm cannon's ammunition, speeds and reload times are adapted from its arm cannon,
   the breach puzzle's code-matrix generator from its breach protocol, and the plated
-  cyberlimbs, the Linear Frame and the Titanium Skull from its implants of the same name.
+  cyberlimbs, the Linear Frame, the Titanium Skull, Monovision, Multioptics, the Navigation
+  Chip, the Trajectory Calculator and the Biomonitor from its implants of the same name.
+  The monovision and multioptics face textures are its own.
 - **[Yori3o's Grappling Hooks](https://github.com/yori3o/Yori3osGrapplingHooks)** by **yori3o**.
   The monowire's swinging, reeling and jump-off are adapted from its hook physics.
 

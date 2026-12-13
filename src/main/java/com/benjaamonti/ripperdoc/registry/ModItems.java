@@ -37,6 +37,11 @@ public final class ModItems {
     // Ids used for requirements and incompatibilities, so items can refer to ones registered later.
     private static final ResourceLocation CYBEREYES_ID = Ripperdoc.id("cybereyes");
     private static final ResourceLocation HUDJACK_ID = Ripperdoc.id("hudjack");
+    private static final ResourceLocation MONOVISION_ID = Ripperdoc.id("monovision");
+    /** Every set of replacement eyes: plain cybereyes, monovision and the four multioptics. */
+    private static final ResourceLocation[] CYBEREYE_IDS = {
+            CYBEREYES_ID, MONOVISION_ID, Ripperdoc.id("multioptics_1"), Ripperdoc.id("multioptics_2"),
+            Ripperdoc.id("multioptics_3"), Ripperdoc.id("multioptics_4")};
     private static final ResourceLocation CYBERHEART_ID = Ripperdoc.id("cyberheart");
     private static final ResourceLocation CORTICAL_STACK_ID = Ripperdoc.id("cortical_stack");
     private static final ResourceLocation CONSCIOUSNESS_TRANSMITTER_ID = Ripperdoc.id("consciousness_transmitter");
@@ -129,27 +134,65 @@ public final class ModItems {
     public static final DeferredItem<ImplantItem> LOW_LIGHT_VISION = implant("low_light_vision", BodySlot.EYES, b -> b
             .humanity(2)
             .toggleable()
-            .requiresAnyOf(CYBEREYES_ID)
+            .requiresAnyOf(CYBEREYE_IDS)
             .onSecond(ImplantTickers::nightVision));
 
     public static final DeferredItem<ImplantItem> LIQUID_REFRACTION_CALIBRATOR = implant("liquid_refraction_calibrator", BodySlot.EYES, b -> b
             .humanity(2)
-            .requiresAnyOf(CYBEREYES_ID));
+            .requiresAnyOf(CYBEREYE_IDS));
 
     /** Shows power and implant info on screen, and lets other implants draw on it. */
     public static final DeferredItem<ImplantItem> HUDJACK = implant("hudjack", BodySlot.EYES, b -> b
             .humanity(1)
-            .requiresAnyOf(CYBEREYES_ID));
+            .requiresAnyOf(CYBEREYE_IDS)
+            .incompatibleWith(MONOVISION_ID));
 
     public static final DeferredItem<ImplantItem> TARGETING_OVERLAY = implant("targeting_overlay", BodySlot.EYES, b -> b
             .humanity(1)
             .toggleable()
-            .requiresAnyOf(CYBEREYES_ID)
-            .requiresAnyOf(HUDJACK_ID));
+            .requiresAnyOf(CYBEREYE_IDS)
+            .requiresAnyOf(HUDJACK_ID, MONOVISION_ID));
 
     public static final DeferredItem<ImplantItem> DISTANCE_ENHANCER = implant("distance_enhancer", BodySlot.EYES, b -> b
             .humanity(1)
-            .requiresAnyOf(CYBEREYES_ID));
+            .requiresAnyOf(CYBEREYE_IDS));
+
+    /** A visor in place of both eyes that is its own hudjack. Shrugs off blindness and darkness. */
+    public static final DeferredItem<ImplantItem> MONOVISION = implant("monovision", BodySlot.EYES, b -> b
+            .essential(Essential.EYES)
+            .humanity(10)
+            .energyUse(2)
+            .onSecond(ImplantTickers::optics));
+
+    /** Cybereyes with a different look. Shrug off blindness and darkness. */
+    public static final DeferredItem<ImplantItem> MULTIOPTICS_1 = multioptics(1);
+    public static final DeferredItem<ImplantItem> MULTIOPTICS_2 = multioptics(2);
+    public static final DeferredItem<ImplantItem> MULTIOPTICS_3 = multioptics(3);
+    public static final DeferredItem<ImplantItem> MULTIOPTICS_4 = multioptics(4);
+
+    /** A minimap in the corner of your vision. */
+    public static final DeferredItem<ImplantItem> NAVIGATION_CHIP = implant("navigation_chip", BodySlot.EYES, b -> b
+            .humanity(2)
+            .energyUse(1)
+            .toggleable()
+            .requiresAnyOf(CYBEREYE_IDS)
+            .requiresAnyOf(HUDJACK_ID, MONOVISION_ID));
+
+    /** Draws where a held bow, crossbow, trident or throwable will land. */
+    public static final DeferredItem<ImplantItem> TRAJECTORY_CALCULATOR = implant("trajectory_calculator", BodySlot.EYES, b -> b
+            .humanity(2)
+            .energyUse(1)
+            .toggleable()
+            .requiresAnyOf(CYBEREYE_IDS)
+            .requiresAnyOf(HUDJACK_ID, MONOVISION_ID));
+
+    /** Shows the vitals, effects and implants of whatever you look at. */
+    public static final DeferredItem<ImplantItem> BIOMONITOR = implant("biomonitor", BodySlot.EYES, b -> b
+            .humanity(2)
+            .energyUse(1)
+            .toggleable()
+            .requiresAnyOf(CYBEREYE_IDS)
+            .requiresAnyOf(HUDJACK_ID, MONOVISION_ID));
 
     /** A HUD for organic eyes. */
     public static final DeferredItem<ImplantItem> HUDLENS = implant("hudlens", BodySlot.EYES, b -> b
@@ -460,6 +503,14 @@ public final class ModItems {
             if (tier.armor() > 0) b.attribute(Attributes.ARMOR, tier.armor(), Operation.ADD_VALUE);
             return b;
         });
+    }
+
+    private static DeferredItem<ImplantItem> multioptics(int variant) {
+        return implant("multioptics_" + variant, BodySlot.EYES, b -> b
+                .essential(Essential.EYES)
+                .humanity(8)
+                .energyUse(1)
+                .onSecond(ImplantTickers::optics));
     }
 
     private static ResourceLocation[] limbIds(String limb) {

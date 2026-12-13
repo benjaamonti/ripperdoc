@@ -85,9 +85,10 @@ public final class CyberwareHud {
         }
     }
 
-    /** A working hudjack (on cybereyes) or hudlens. */
+    /** A working hudjack (on cybereyes), monovision or hudlens. */
     public static boolean hasHud(Player player) {
-        return Implants.isActive(player, ModItems.HUDJACK) || Implants.isActive(player, ModItems.HUDLENS);
+        return Implants.isActive(player, ModItems.HUDJACK) || Implants.isActive(player, ModItems.MONOVISION)
+                || Implants.isActive(player, ModItems.HUDLENS);
     }
 
     private static void drawBar(GuiGraphics graphics, int x, int y, int value, int max, int color) {

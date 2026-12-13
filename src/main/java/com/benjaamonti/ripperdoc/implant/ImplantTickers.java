@@ -26,6 +26,13 @@ public final class ImplantTickers {
         if (active) player.removeEffect(MobEffects.BLINDNESS);
     }
 
+    /** Monovision and multioptics filter out darkness as well as blindness. */
+    public static void optics(ServerPlayer player, ItemStack stack, boolean active) {
+        if (!active) return;
+        player.removeEffect(MobEffects.BLINDNESS);
+        player.removeEffect(MobEffects.DARKNESS);
+    }
+
     public static void nightVision(ServerPlayer player, ItemStack stack, boolean active) {
         if (!active || !CyberwareManager.data(player).isActive(stack)) return;
         MobEffectInstance current = player.getEffect(MobEffects.NIGHT_VISION);

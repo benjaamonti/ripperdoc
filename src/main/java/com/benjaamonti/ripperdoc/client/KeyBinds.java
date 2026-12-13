@@ -76,6 +76,8 @@ public final class KeyBinds {
         TargetingOverlay.tick(player);
         HudNotifications.tick(player);
         NetrunClient.tick(player);
+        BiomonitorHud.tick(player);
+        NavigationHud.tick(player);
 
         while (MENU.consumeClick()) {
             if (mc.screen != null) continue;
@@ -104,5 +106,7 @@ public final class KeyBinds {
         TargetingOverlay.clear();
         HudNotifications.clear();
         NetrunClient.clear();
+        BiomonitorHud.clear();
+        NavigationHud.clear();
     }
 }

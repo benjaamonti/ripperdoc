@@ -1,0 +1,24 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:multioptics_3"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:chrome_plating",
+      "count": 1
+    },
+    {
+      "id": "ripperdoc:fiber_optics",
+      "count": 3
+    },
+    {
+      "id": "ripperdoc:synthetic_nerves",
+      "count": 2
+    },
+    {
+      "id": "minecraft:redstone",
+      "count": 2
+    }
+  ]
+}
