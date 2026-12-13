@@ -104,7 +104,7 @@ public final class NetrunningGameTests {
         CyberZombie zombie = zombie(helper, ModItems.CYBEREYES, ModItems.BONELACING, ModItems.HUDLENS);
         float health = zombie.getHealth();
         helper.assertValueEqual(Netrunning.cast(hacker, zombie, Quickhack.SHORT_CIRCUIT, -1), Netrunning.Result.STARTED, "cast");
-        helper.assertValueEqual(Netrunning.ram(Netrunning.deck(hacker)), Netrunning.maxRam() - Quickhack.SHORT_CIRCUIT.ram(), "RAM spent");
+        helper.assertValueEqual(Netrunning.ram(hacker), Netrunning.maxRam() - Quickhack.SHORT_CIRCUIT.ram(), "RAM spent");
         helper.assertValueEqual(Netrunning.cast(hacker, zombie, Quickhack.PING, -1), Netrunning.Result.BUSY, "one upload at a time");
         helper.assertValueEqual(Netrunning.upload(hacker).total(), Quickhack.SHORT_CIRCUIT.uploadTicks(), "no ICE, no delay");
         helper.assertTrue(zombie.getHealth() == health, "nothing happens before the upload ends");
@@ -181,7 +181,7 @@ public final class NetrunningGameTests {
         helper.assertValueEqual(Netrunning.trace(netrunner), Netrunning.TraceResult.CUT, "cut off");
         helper.assertFalse(Netrunning.isBusy(hacker), "the upload is gone");
         helper.assertTrue(hacker.hasEffect(MobEffects.GLOWING), "the hacker is marked");
-        helper.assertValueEqual(Netrunning.ram(Netrunning.deck(netrunner)), Netrunning.maxRam() - Netrunning.TRACE_RAM, "trace RAM");
+        helper.assertValueEqual(Netrunning.ram(netrunner), Netrunning.maxRam() - Netrunning.TRACE_RAM, "trace RAM");
         cleanUp(hacker, netrunner);
         helper.succeed();
     }

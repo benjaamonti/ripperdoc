@@ -62,6 +62,10 @@ public final class Netrunning {
     public static final int CRASH_SECONDS = 8;
     /** RAM a trace-back costs to cut an upload off. */
     public static final int TRACE_RAM = 2;
+    /** Extra RAM from each ramdeck. */
+    public static final int RAMDECK_RAM = 4;
+    /** Extra RAM from a neural processor. */
+    public static final int NEURAL_PROCESSOR_RAM = 2;
     /** How long a traced hacker glows. */
     private static final int TRACE_GLOW_TICKS = 15 * 20;
     private static final int EFFECT_TICKS = Quickhack.JAM_SECONDS * 20;
@@ -132,16 +136,34 @@ public final class Netrunning {
 
     // ---- RAM ----
 
+    /** RAM a plain cyberdeck holds. */
     public static int maxRam() {
         return RipperdocConfig.CYBERDECK_RAM.get();
     }
 
-    public static int ram(ItemStack deck) {
-        return Math.max(0, Math.min(maxRam(), deck.getOrDefault(ModDataComponents.RAM.get(), maxRam())));
+    /** RAM the player's cyberdeck holds, with ramdecks and a neural processor added. */
+    public static int maxRam(Player player) {
+        return maxRam() + RAMDECK_RAM * installed(player, ModItems.RAMDECK.get())
+                + NEURAL_PROCESSOR_RAM * Math.min(1, installed(player, ModItems.NEURAL_PROCESSOR.get()));
     }
 
-    public static void setRam(ItemStack deck, int ram) {
-        if (ram >= maxRam()) deck.remove(ModDataComponents.RAM.get());
+    private static int installed(Player player, net.minecraft.world.item.Item item) {
+        CyberwareData data = CyberwareManager.data(player);
+        return data.isInitialized() ? data.countInstalled(item) : 0;
+    }
+
+    /** RAM left in the player's cyberdeck. */
+    public static int ram(Player player) {
+        int max = maxRam(player);
+        ItemStack deck = deck(player);
+        if (deck.isEmpty()) return 0;
+        return Math.max(0, Math.min(max, deck.getOrDefault(ModDataComponents.RAM.get(), max)));
+    }
+
+    public static void setRam(Player player, int ram) {
+        ItemStack deck = deck(player);
+        if (deck.isEmpty()) return;
+        if (ram >= maxRam(player)) deck.remove(ModDataComponents.RAM.get());
         else deck.set(ModDataComponents.RAM.get(), Math.max(0, ram));
     }
 
@@ -151,21 +173,22 @@ public final class Netrunning {
         return data.isInitialized() ? data.findInstalled(ModItems.CYBERDECK.get()) : ItemStack.EMPTY;
     }
 
-    /** A powered cyberdeck gets RAM back over time. */
+    /** A powered cyberdeck gets RAM back over time; each powered ramdeck adds one more. */
     public static void regenerateRam(ServerPlayer player, ItemStack deck, boolean active) {
         if (!active) return;
-        int ram = ram(deck);
-        if (ram >= maxRam()) return;
+        int ram = ram(player);
+        int max = maxRam(player);
+        if (ram >= max) return;
         if (player.level().getGameTime() / 20 % RipperdocConfig.RAM_REGEN_SECONDS.get() != 0) return;
-        setRam(deck, ram + 1);
+        setRam(player, Math.min(max, ram + 1 + Implants.active(player, ModItems.RAMDECK)));
         player.syncData(ModAttachments.CYBERWARE);
     }
 
-    private static boolean spendRam(ServerPlayer player, ItemStack deck, int cost) {
+    private static boolean spendRam(ServerPlayer player, int cost) {
         if (player.getAbilities().instabuild) return true;
-        int ram = ram(deck);
+        int ram = ram(player);
         if (ram < cost) return false;
-        setRam(deck, ram - cost);
+        setRam(player, ram - cost);
         player.syncData(ModAttachments.CYBERWARE);
         return true;
     }
@@ -270,8 +293,7 @@ public final class Netrunning {
             hacker.displayClientMessage(problem.message().withStyle(ChatFormatting.RED), true);
             return;
         }
-        ItemStack deck = deck(hacker);
-        int ram = hacker.getAbilities().instabuild ? maxRam() : ram(deck);
+        int ram = hacker.getAbilities().instabuild ? maxRam(hacker) : ram(hacker);
         List<NetrunNetwork.Option> options = new ArrayList<>();
         for (Quickhack hack : Quickhack.values()) {
             if (hack == Quickhack.SHUTDOWN) continue;
@@ -282,7 +304,7 @@ public final class Netrunning {
                 ? shutdownCandidates(target).stream().map(ItemStack::copy).toList()
                 : List.of();
         ModNetwork.sendIfListening(hacker, new NetrunNetwork.Menu(target.getId(), target.getDisplayName().getString(),
-                ram, maxRam(), options, exposed));
+                ram, maxRam(hacker), options, exposed));
     }
 
     // ---- Casting ----
@@ -292,7 +314,7 @@ public final class Netrunning {
         Result problem = check(hacker, target, hack, implant);
         if (problem != null) return problem;
         if (UPLOADS.containsKey(hacker.getUUID()) || BREACHES.containsKey(hacker.getUUID())) return Result.BUSY;
-        if (!spendRam(hacker, deck(hacker), cost(hacker, target, hack))) return Result.NO_RAM;
+        if (!spendRam(hacker, cost(hacker, target, hack))) return Result.NO_RAM;
 
         boolean iceDown = iceDown(hacker, target);
         int tier = iceDown ? Ice.NONE : Ice.tier(target);
@@ -572,7 +594,7 @@ public final class Netrunning {
                 (int) Math.sqrt(victim.distanceToSqr(hacker))).withStyle(ChatFormatting.GOLD), false);
         hacker.displayClientMessage(Component.translatable("ripperdoc.netrun.you_were_traced").withStyle(ChatFormatting.RED), true);
 
-        if (hasDeck && spendRam(victim, deck(victim), TRACE_RAM)) {
+        if (hasDeck && spendRam(victim, TRACE_RAM)) {
             UPLOADS.remove(hacker.getUUID());
             BREACHES.remove(hacker.getUUID());
             clearStatus(hacker, victim);

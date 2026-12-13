@@ -1,0 +1,24 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:berserk"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:synthetic_nerves",
+      "count": 2
+    },
+    {
+      "id": "ripperdoc:microelectric_cells",
+      "count": 2
+    },
+    {
+      "id": "minecraft:blaze_powder",
+      "count": 2
+    },
+    {
+      "id": "minecraft:iron_ingot",
+      "count": 3
+    }
+  ]
+}

@@ -461,5 +461,20 @@
   "item.ripperdoc.metal_detector.desc": "Beeps when you walk over metal ore or metal blocks up to 15 blocks down. The nearer, the louder.",
   "item.ripperdoc.ocelot_paws": "Ocelot Paws",
   "item.ripperdoc.ocelot_paws.desc": "With two cyberlegs, your steps and landings make no sound and set off no sculk or wardens.",
-  "subtitles.ripperdoc.metal_detector_beeps": "Metal detector beeps"
+  "subtitles.ripperdoc.metal_detector_beeps": "Metal detector beeps",
+  "item.ripperdoc.ramdeck": "Ramdeck",
+  "item.ripperdoc.ramdeck.desc": "Adds 4 RAM to your cyberdeck and, while powered, speeds up how fast RAM comes back. Up to three.",
+  "item.ripperdoc.neural_processor": "Neural Processor",
+  "item.ripperdoc.neural_processor.desc": "Faster swings, half again as much experience from orbs, and 2 more RAM for a cyberdeck.",
+  "item.ripperdoc.kerenzikov": "Kerenzikov",
+  "item.ripperdoc.kerenzikov.desc": "Sometimes sidesteps a blow or a shot and dashes out of the line of attack.",
+  "item.ripperdoc.berserk": "Berserk",
+  "item.ripperdoc.berserk.desc": "When you drop to a quarter of your health, gives Strength II and Speed II for 30 seconds. Burns energy while it lasts and needs 4 minutes to recover.",
+  "item.ripperdoc.eye_of_defender": "Eye of Defender",
+  "item.ripperdoc.eye_of_defender.desc": "Blinks you away like an enderman from arrows and other projectiles about to hit you.",
+  "item.ripperdoc.idem": "IDEM",
+  "item.ripperdoc.idem.desc": "A hit that would leave you badly hurt sends you to the Nether instead (or back to the Overworld), and 15 seconds later you return where you were. Uses 50 energy; 30 seconds to recover.",
+  "ripperdoc.berserk.start": "Berserk!",
+  "ripperdoc.idem.out": "IDEM pulled you out of harm's way",
+  "ripperdoc.idem.back": "IDEM brought you back"
 }

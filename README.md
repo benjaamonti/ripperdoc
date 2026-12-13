@@ -176,7 +176,9 @@ Ripperdoc exists thanks to the mods that came before it:
   cyberlimbs, the Linear Frame, the Titanium Skull, Monovision, Multioptics, the Navigation
   Chip, the Trajectory Calculator, the Biomonitor and the arm weapons (Drill Fist,
   Firestarter, Pneumatic Wrist, Ripper Claw, Arc Cannon, Heavy Knuckles and Mantis
-  Blades), the Metal Detector and Ocelot Paws from its implants of the same name. The monovision and multioptics face
+  Blades), the Metal Detector, Ocelot Paws and the brain upgrades (Ramdeck, Neural
+  Processor, Kerenzikov, Berserk, Eye of Defender and IDEM) from its implants of the
+  same name. The monovision and multioptics face
   textures, the arm weapon and ocelot paw models and their textures, and the metal
   detector's beeping are its own.
 - **[Yori3o's Grappling Hooks](https://github.com/yori3o/Yori3osGrapplingHooks)** by **yori3o**.
