@@ -508,5 +508,13 @@
   "entity.ripperdoc.emp_creeper": "EMP Creeper",
   "entity.ripperdoc.elite_piglin_brute": "Elite Piglin Brute",
   "entity.ripperdoc.chromed_warden": "Chromed Warden",
-  "ripperdoc.emp.hit": "EMP! Your implants shut down"
+  "ripperdoc.emp.hit": "EMP! Your implants shut down",
+  "item.ripperdoc.memory_engram": "Memory Engram",
+  "item.ripperdoc.memory_engram.desc": "A recorded memory of being human. Use it to raise your maximum humanity for good.",
+  "ripperdoc.tooltip.mounted": "Mounted in a cyberlimb: no extra humanity",
+  "ripperdoc.engram.used": "+%s maximum humanity (now %s)",
+  "ripperdoc.engram.full": "Your mind can't hold any more humanity",
+  "ripperdoc.psychosis.breakdown": "Your mind is breaking down: %s seconds left",
+  "ripperdoc.command.humanity_set": "Set bonus humanity to %s for %s player(s)",
+  "death.attack.ripperdoc.cyberpsychosis": "%1$s lost themselves to cyberpsychosis"
 }

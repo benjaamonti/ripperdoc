@@ -11,13 +11,7 @@ import com.benjaamonti.ripperdoc.implant.Emp;
 import com.benjaamonti.ripperdoc.registry.ModDataComponents;
 import com.benjaamonti.ripperdoc.registry.ModEntities;
 import com.benjaamonti.ripperdoc.registry.ModItems;
-import com.mojang.authlib.GameProfile;
-import io.netty.channel.embedded.EmbeddedChannel;
-import java.util.UUID;
 import java.util.function.Supplier;
-import net.minecraft.network.Connection;
-import net.minecraft.network.protocol.PacketFlow;
-import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -33,7 +27,6 @@ import net.minecraft.world.entity.monster.piglin.PiglinBrute;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -44,30 +37,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class ImplantedMobGameTests {
     private ImplantedMobGameTests() {}
 
-    /**
-     * A test player that, unlike the helper's, isn't creative underneath, and whose first three
-     * seconds of spawn protection are over, so mobs can target it and it takes damage.
-     */
     private static ServerPlayer survivor(GameTestHelper helper) {
-        CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-survivor"), false);
-        ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), cookie.gameProfile(),
-                cookie.clientInformation()) {
-            @Override
-            public boolean isSpectator() {
-                return false;
-            }
-
-            @Override
-            public boolean isCreative() {
-                return false;
-            }
-        };
-        Connection connection = new Connection(PacketFlow.SERVERBOUND);
-        new EmbeddedChannel(connection);
-        helper.getLevel().getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
-        player.setGameMode(GameType.SURVIVAL);
-        for (int i = 0; i < 61; i++) player.tick();
-        return player;
+        return TestPlayers.survivor(helper);
     }
 
     private static ServerPlayer chromed(GameTestHelper helper, Vec3 at) {
@@ -141,7 +112,9 @@ public final class ImplantedMobGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", timeoutTicks = 100)
+    // In a batch of its own, so finishing the test next door can't clear away the creeper,
+    // which stands outside the one-block template.
+    @GameTest(template = "empty", timeoutTicks = 100, batch = "emp_blast")
     public static void empCreeperBlastIsAPulse(GameTestHelper helper) {
         ServerPlayer player = chromed(helper, new Vec3(1.5, 2, 1.5));
         player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 200, 4));

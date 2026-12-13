@@ -11,8 +11,13 @@ public final class RipperdocConfig {
     public static final ModConfigSpec SPEC;
 
     public static final ModConfigSpec.IntValue MAX_HUMANITY;
+    public static final ModConfigSpec.IntValue HUMANITY_CAP;
+    public static final ModConfigSpec.IntValue ENGRAM_HUMANITY;
+    public static final ModConfigSpec.IntValue MOUNTED_UPGRADE_HUMANITY;
 
-    public static final ModConfigSpec.BooleanValue CYBERPSYCHOSIS_ENABLED;
+    public static final ModConfigSpec.EnumValue<PsychosisMode> PSYCHOSIS_MODE;
+    public static final ModConfigSpec.BooleanValue LAST_STAGE_DEATH;
+    public static final ModConfigSpec.IntValue LAST_STAGE_SECONDS;
     public static final ModConfigSpec.IntValue LEVEL_1_BELOW;
     public static final ModConfigSpec.IntValue LEVEL_2_BELOW;
     public static final ModConfigSpec.IntValue LEVEL_3_BELOW;
@@ -64,21 +69,39 @@ public final class RipperdocConfig {
         MAX_HUMANITY = builder
                 .comment("Humanity a player has with no implants installed.")
                 .defineInRange("maxHumanity", 100, 1, 10_000);
+        HUMANITY_CAP = builder
+                .comment("The most maximum humanity a player can reach by using memory engrams.",
+                        "Has no effect when it is at or below maxHumanity.")
+                .defineInRange("humanityCap", 150, 1, 10_000);
+        ENGRAM_HUMANITY = builder
+                .comment("Maximum humanity each memory engram adds, for good.")
+                .defineInRange("engramHumanity", 5, 0, 10_000);
+        MOUNTED_UPGRADE_HUMANITY = builder
+                .comment("Percent of their usual humanity cost that upgrades mounted in a cyberarm or cyberleg cost.",
+                        "0 means the limb pays for them; 100 means they cost as much as any other implant.")
+                .defineInRange("mountedUpgradeHumanityPercent", 0, 0, 100);
         builder.pop();
 
-        builder.comment("Cyberpsychosis sets in when humanity drops too low.").push("cyberpsychosis");
-        CYBERPSYCHOSIS_ENABLED = builder
-                .comment("Set to false to turn off every cyberpsychosis effect.")
-                .define("enabled", true);
+        builder.comment("Cyberpsychosis sets in when implants push humanity too low. A body with no implants never gets it.")
+                .push("cyberpsychosis");
+        PSYCHOSIS_MODE = builder
+                .comment("OFF turns it off. VISUAL keeps only the hallucinations. FULL adds the penalties from level 2 on.")
+                .defineEnum("mode", PsychosisMode.FULL);
         LEVEL_1_BELOW = builder
-                .comment("Level 1 (occasional nausea) starts below this much humanity.")
+                .comment("Level 1 (hallucinations: glitches on screen, sounds that aren't there) starts below this much humanity.")
                 .defineInRange("level1Below", 25, -10_000, 10_000);
         LEVEL_2_BELOW = builder
-                .comment("Level 2 (weakness, hunger, more nausea) starts below this much humanity.")
+                .comment("Level 2 (figures that vanish when you look, nausea, weakness, hunger) starts below this much humanity.")
                 .defineInRange("level2Below", 15, -10_000, 10_000);
         LEVEL_3_BELOW = builder
                 .comment("Level 3 (slowness, darkness, rejection damage) starts below this much humanity.")
                 .defineInRange("level3Below", 0, -10_000, 10_000);
+        LAST_STAGE_DEATH = builder
+                .comment("If true, staying at level 3 in FULL mode for lastStageSeconds without neuropozyne kills the player.")
+                .define("lastStageDeath", false);
+        LAST_STAGE_SECONDS = builder
+                .comment("Seconds at level 3 before a full breakdown, when lastStageDeath is on. Time below level 3 winds it back.")
+                .defineInRange("lastStageSeconds", 300, 1, 86_400);
         REJECTION_DAMAGE = builder
                 .comment("Damage dealt by cyberware rejection at level 3.")
                 .defineInRange("rejectionDamage", 1.0, 0.0, 100.0);
@@ -201,5 +224,13 @@ public final class RipperdocConfig {
 
     public enum DeathMode { KEEP, DROP, DROP_DAMAGED }
 
+    /** How cyberpsychosis plays out on this server. */
+    public enum PsychosisMode { OFF, VISUAL, FULL }
+
     private RipperdocConfig() {}
+
+    /** The value, or its default while the server config isn't loaded (like on the title screen). */
+    public static int get(ModConfigSpec.IntValue value) {
+        return SPEC.isLoaded() ? value.getAsInt() : value.getDefault();
+    }
 }

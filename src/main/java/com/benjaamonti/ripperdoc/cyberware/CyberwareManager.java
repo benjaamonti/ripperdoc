@@ -250,7 +250,7 @@ public final class CyberwareManager {
         }
 
         applyMissingEssentials(player, data);
-        applyPsychosis(player, data.psychosisLevel());
+        Psychosis.apply(player, data);
         if (Wear.isDue(player)) {
             Wear.wearDown(player);
             changed = false;
@@ -311,9 +311,11 @@ public final class CyberwareManager {
     }
 
     private static boolean updateStatus(CyberwareData data, EnergyMath.Result energy, List<ImplantStats> stats) {
-        int maxHumanity = RipperdocConfig.MAX_HUMANITY.getAsInt();
+        int maxHumanity = Humanity.max(RipperdocConfig.MAX_HUMANITY.getAsInt(), RipperdocConfig.HUMANITY_CAP.getAsInt(),
+                data.bonusHumanity());
         int humanity = Humanity.compute(maxHumanity, stats);
-        int level = RipperdocConfig.CYBERPSYCHOSIS_ENABLED.getAsBoolean()
+        // Only implants bring it on: a body with none stays sane however low the server sets humanity.
+        int level = Psychosis.mode() != RipperdocConfig.PsychosisMode.OFF && !data.hasNoCyberware()
                 ? Humanity.psychosisLevel(humanity,
                         RipperdocConfig.LEVEL_1_BELOW.getAsInt(),
                         RipperdocConfig.LEVEL_2_BELOW.getAsInt(),
@@ -454,42 +456,6 @@ public final class CyberwareManager {
 
     // ---- Cyberpsychosis ----
 
-    private static void applyPsychosis(ServerPlayer player, int level) {
-        if (level <= 0 || isProtected(player)) return;
-        if (player.hasEffect(ModEffects.NEUROPOZYNE)) return;
-        RandomSource random = player.getRandom();
-
-        float nauseaChance = switch (level) {
-            case 1 -> 0.03f;
-            case 2 -> 0.06f;
-            default -> 0.10f;
-        };
-        if (random.nextFloat() < nauseaChance && !player.hasEffect(MobEffects.CONFUSION)) {
-            player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 200, 0, true, true));
-        }
-
-        if (level >= 2) {
-            refreshEffect(player, MobEffects.WEAKNESS);
-            refreshEffect(player, MobEffects.HUNGER);
-        }
-
-        if (level >= 3) {
-            refreshEffect(player, MobEffects.MOVEMENT_SLOWDOWN);
-            refreshEffect(player, ModEffects.REJECTION);
-            if (random.nextFloat() < 0.05f) {
-                player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 100, 0, true, true));
-            }
-            int interval = RipperdocConfig.REJECTION_INTERVAL.getAsInt();
-            if ((player.tickCount / 20) % interval == 0) {
-                player.hurt(ModDamageTypes.source(player.level(), ModDamageTypes.REJECTION),
-                        (float) RipperdocConfig.REJECTION_DAMAGE.getAsDouble());
-            }
-        }
-    }
-
-    private static void refreshEffect(ServerPlayer player, Holder<MobEffect> effect) {
-        player.addEffect(new MobEffectInstance(effect, 60, 0, true, true));
-    }
 
     // ---- Helpers ----
 

@@ -1,5 +1,6 @@
 package com.benjaamonti.ripperdoc.cyberware;
 
+import com.benjaamonti.ripperdoc.RipperdocConfig;
 import com.benjaamonti.ripperdoc.registry.ModDataComponents;
 import java.util.ArrayList;
 import java.util.List;
@@ -52,6 +53,7 @@ public class ImplantItem extends Item {
     private final int energyCapacity;
     private final int maxInstalled;
     private final boolean natural;
+    private final boolean mounted;
     @Nullable
     private final Essential essential;
     private final List<AttributeBonus> attributes;
@@ -74,6 +76,7 @@ public class ImplantItem extends Item {
         this.energyCapacity = builder.energyCapacity;
         this.maxInstalled = builder.maxInstalled;
         this.natural = builder.natural;
+        this.mounted = builder.mounted;
         this.essential = builder.essential;
         this.attributes = List.copyOf(builder.attributes);
         this.requires = builder.requires.stream().map(List::copyOf).toList();
@@ -103,9 +106,20 @@ public class ImplantItem extends Item {
             base = humanityTotals[i] - (i == 0 ? 0 : humanityTotals[i - 1]);
         }
         // Scavenged implants cost half again as much.
-        if (!isScavenged(stack) || base == 0) return base;
-        int extra = (int) Math.ceil(Math.abs(base) / 2.0);
-        return base > 0 ? base + extra : base - extra;
+        if (isScavenged(stack) && base != 0) {
+            int extra = (int) Math.ceil(Math.abs(base) / 2.0);
+            base = base > 0 ? base + extra : base - extra;
+        }
+        // The cyberlimb an upgrade sits in already paid for most of it.
+        if (mounted && base > 0) {
+            base = Math.round(base * RipperdocConfig.get(RipperdocConfig.MOUNTED_UPGRADE_HUMANITY) / 100f);
+        }
+        return base;
+    }
+
+    /** Whether this upgrade is built into a cyberarm or cyberleg rather than the body. */
+    public boolean isMounted() {
+        return mounted;
     }
 
     public ImplantStats stats(ItemStack stack) {
@@ -260,6 +274,8 @@ public class ImplantItem extends Item {
                     .withStyle(ChatFormatting.GOLD));
         } else if (cost > 0) {
             tooltip.add(Component.translatable("ripperdoc.tooltip.humanity", cost).withStyle(ChatFormatting.GOLD));
+        } else if (mounted && humanityCost > 0) {
+            tooltip.add(Component.translatable("ripperdoc.tooltip.mounted").withStyle(ChatFormatting.GOLD));
         } else if (cost < 0) {
             tooltip.add(Component.translatable("ripperdoc.tooltip.humanity_gain", -cost).withStyle(ChatFormatting.GREEN));
         }
@@ -302,6 +318,7 @@ public class ImplantItem extends Item {
         private int energyCapacity;
         private int maxInstalled = 1;
         private boolean natural;
+        private boolean mounted;
         private Essential essential;
         private final List<AttributeBonus> attributes = new ArrayList<>();
         private final List<List<ResourceLocation>> requires = new ArrayList<>();
@@ -374,6 +391,15 @@ public class ImplantItem extends Item {
         public Builder attribute(Holder<Attribute> attribute, double amount, AttributeModifier.Operation operation) {
             this.attributes.add(new AttributeBonus(attribute, amount, operation));
             return this;
+        }
+
+        /**
+         * Built into one of the given cyberlimbs, which must be installed. Costs only part of its
+         * humanity, as the server config says.
+         */
+        public Builder mountedIn(ResourceLocation... limbs) {
+            this.mounted = true;
+            return requiresAnyOf(limbs);
         }
 
         /** Requires at least one of the given items to be installed. */

@@ -27,6 +27,7 @@ public final class ClientEvents {
                 CyberwareHud::render);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, Ripperdoc.id("biomonitor"), BiomonitorHud::render);
         event.registerAbove(VanillaGuiLayers.HOTBAR, Ripperdoc.id("navigation_map"), NavigationHud::render);
+        event.registerAboveAll(Ripperdoc.id("psychosis_glitch"), Hallucinations::render);
     }
 
     @SubscribeEvent
