@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "ripperdoc:titanium_block"
+    "ripperdoc:titanium_block",
+    "ripperdoc:iridium_block"
   ]
 }

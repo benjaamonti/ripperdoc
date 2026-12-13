@@ -69,7 +69,9 @@ public final class Components {
             // psycho drive only off a cyberpsycho, so none of them has a recipe.
             boolean implant = item instanceof ImplantItem implantItem && !implantItem.isNatural()
                     && item != ModItems.CREATIVE_CAPACITOR.get() && item != ModItems.SONAR_IMPLANT.get()
-                    && item != ModItems.PSYCHO_DRIVE.get();
+                    && item != ModItems.PSYCHO_DRIVE.get()
+                    // Iridium parts come out of the iridium forge, not off a blueprint.
+                    && !com.benjaamonti.ripperdoc.forge.IridiumForge.isIridiumPart(item);
             if (implant || item instanceof KatanaItem || item instanceof ArmorItem
                     || item instanceof com.benjaamonti.ripperdoc.pet.PetImplantItem) items.add(item);
         }

@@ -37,8 +37,7 @@ public final class Wear {
     /** Iridium parts, and anything coated in iridium at the forge, never wear. */
     public static boolean isIridium(ItemStack stack) {
         return Boolean.TRUE.equals(stack.get(com.benjaamonti.ripperdoc.registry.ModDataComponents.IRIDIUM_COATED.get()))
-                || net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().startsWith("iridium_")
-                || net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().equals("flexible_iridium_skeleton");
+                || com.benjaamonti.ripperdoc.forge.IridiumForge.isIridiumPart(stack.getItem());
     }
 
     public static int get(ItemStack stack) {

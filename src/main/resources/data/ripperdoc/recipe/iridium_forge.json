@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "T": {
+      "tag": "c:storage_blocks/titanium"
+    },
+    "D": {
+      "item": "minecraft:diamond_block"
+    },
+    "I": {
+      "tag": "c:ingots/iridium"
+    },
+    "E": {
+      "item": "ripperdoc:engineering_table"
+    }
+  },
+  "pattern": [
+    "TDT",
+    "IEI",
+    "T T"
+  ],
+  "result": {
+    "id": "ripperdoc:iridium_forge",
+    "count": 1
+  }
+}

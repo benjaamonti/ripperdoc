@@ -72,6 +72,29 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> TITANIUM_BLOCK = BLOCKS.register("titanium_block",
             () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).mapColor(MapColor.METAL).strength(6.0f, 8.0f)));
 
+    // Iridium: rarer than netherite. Only in the deepest deepslate and on the End's outer islands.
+    public static final DeferredBlock<Block> DEEPSLATE_IRIDIUM_ORE = BLOCKS.register("deepslate_iridium_ore",
+            () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_DIAMOND_ORE).strength(25.0f, 1200.0f)));
+
+    public static final DeferredBlock<Block> END_IRIDIUM_ORE = BLOCKS.register("end_iridium_ore",
+            () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.END_STONE).strength(25.0f, 1200.0f)
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<Block> IRIDIUM_BLOCK = BLOCKS.register("iridium_block",
+            () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.NETHERITE_BLOCK).mapColor(MapColor.COLOR_LIGHT_GRAY)));
+
+    public static final DeferredBlock<com.benjaamonti.ripperdoc.forge.IridiumForgeBlock> IRIDIUM_FORGE = BLOCKS.register("iridium_forge",
+            () -> new com.benjaamonti.ripperdoc.forge.IridiumForgeBlock(machine().strength(50.0f, 1200.0f)));
+
+    public static final DeferredItem<BlockItem> DEEPSLATE_IRIDIUM_ORE_ITEM = ModItems.ITEMS.register("deepslate_iridium_ore",
+            () -> new BlockItem(DEEPSLATE_IRIDIUM_ORE.get(), new Item.Properties().fireResistant()));
+    public static final DeferredItem<BlockItem> END_IRIDIUM_ORE_ITEM = ModItems.ITEMS.register("end_iridium_ore",
+            () -> new BlockItem(END_IRIDIUM_ORE.get(), new Item.Properties().fireResistant()));
+    public static final DeferredItem<BlockItem> IRIDIUM_BLOCK_ITEM = ModItems.ITEMS.register("iridium_block",
+            () -> new BlockItem(IRIDIUM_BLOCK.get(), new Item.Properties().fireResistant()));
+    public static final DeferredItem<BlockItem> IRIDIUM_FORGE_ITEM = ModItems.ITEMS.register("iridium_forge",
+            () -> new BlockItem(IRIDIUM_FORGE.get(), new Item.Properties().fireResistant().rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
+
     public static final DeferredItem<BlockItem> TITANIUM_ORE_ITEM = ModItems.ITEMS.registerSimpleBlockItem(TITANIUM_ORE);
     public static final DeferredItem<BlockItem> DEEPSLATE_TITANIUM_ORE_ITEM = ModItems.ITEMS.registerSimpleBlockItem(DEEPSLATE_TITANIUM_ORE);
     public static final DeferredItem<BlockItem> RAW_TITANIUM_BLOCK_ITEM = ModItems.ITEMS.registerSimpleBlockItem(RAW_TITANIUM_BLOCK);

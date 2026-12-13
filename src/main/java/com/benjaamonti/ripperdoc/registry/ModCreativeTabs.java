@@ -32,18 +32,23 @@ public final class ModCreativeTabs {
                     })
                     .build());
 
-    /** Titanium also shows up next to the vanilla ores and ingots. */
+    /** Titanium and iridium also show up next to the vanilla ores and ingots. */
     @SubscribeEvent
     public static void addToVanillaTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
             event.accept(ModBlocks.TITANIUM_ORE_ITEM.get());
             event.accept(ModBlocks.DEEPSLATE_TITANIUM_ORE_ITEM.get());
             event.accept(ModBlocks.RAW_TITANIUM_BLOCK_ITEM.get());
+            event.accept(ModBlocks.DEEPSLATE_IRIDIUM_ORE_ITEM.get());
+            event.accept(ModBlocks.END_IRIDIUM_ORE_ITEM.get());
         } else if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
             event.accept(ModBlocks.TITANIUM_BLOCK_ITEM.get());
+            event.accept(ModBlocks.IRIDIUM_BLOCK_ITEM.get());
         } else if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             event.accept(ModItems.RAW_TITANIUM.get());
             event.accept(ModItems.TITANIUM_INGOT.get());
+            event.accept(ModItems.IRIDIUM_SCRAP.get());
+            event.accept(ModItems.IRIDIUM_INGOT.get());
         }
     }
 

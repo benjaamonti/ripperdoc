@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "ripperdoc:deepslate_iridium_ore",
+    "ripperdoc:end_iridium_ore",
+    "ripperdoc:iridium_block",
+    "ripperdoc:iridium_forge"
+  ]
+}

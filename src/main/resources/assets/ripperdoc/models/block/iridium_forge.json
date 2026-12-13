@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "ripperdoc:block/iridium_forge_top",
+    "front": "ripperdoc:block/iridium_forge_front",
+    "side": "ripperdoc:block/iridium_forge_side"
+  }
+}

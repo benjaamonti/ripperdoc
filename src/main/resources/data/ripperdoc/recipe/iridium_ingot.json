@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "iridium_ingot",
+  "ingredients": [
+    {
+      "item": "ripperdoc:iridium_scrap"
+    },
+    {
+      "item": "ripperdoc:iridium_scrap"
+    },
+    {
+      "item": "ripperdoc:iridium_scrap"
+    },
+    {
+      "item": "ripperdoc:iridium_scrap"
+    },
+    {
+      "tag": "c:ingots/titanium"
+    },
+    {
+      "tag": "c:ingots/titanium"
+    },
+    {
+      "tag": "c:ingots/titanium"
+    },
+    {
+      "tag": "c:ingots/titanium"
+    }
+  ],
+  "result": {
+    "id": "ripperdoc:iridium_ingot",
+    "count": 1
+  }
+}

@@ -30,5 +30,8 @@ public final class ModMenus {
     public static final Supplier<MenuType<ArmCannonMenu>> ARM_CANNON = MENUS.register("arm_cannon",
             () -> new MenuType<>(ArmCannonMenu::new, net.minecraft.world.flag.FeatureFlags.VANILLA_SET));
 
+    public static final Supplier<MenuType<com.benjaamonti.ripperdoc.forge.IridiumForgeMenu>> IRIDIUM_FORGE = MENUS.register("iridium_forge",
+            () -> new MenuType<>(com.benjaamonti.ripperdoc.forge.IridiumForgeMenu::new, net.minecraft.world.flag.FeatureFlags.VANILLA_SET));
+
     private ModMenus() {}
 }

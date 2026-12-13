@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "ripperdoc:block/iridium_forge"
+    },
+    "facing=east": {
+      "model": "ripperdoc:block/iridium_forge",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "ripperdoc:block/iridium_forge",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "ripperdoc:block/iridium_forge",
+      "y": 270
+    }
+  }
+}

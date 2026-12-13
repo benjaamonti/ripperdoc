@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "group": "iridium_scrap",
+  "cookingtime": 100,
+  "experience": 2.0,
+  "ingredient": {
+    "tag": "c:ores/iridium"
+  },
+  "result": {
+    "id": "ripperdoc:iridium_scrap"
+  }
+}

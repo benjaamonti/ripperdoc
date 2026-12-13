@@ -283,6 +283,9 @@ public class ImplantItem extends Item {
         if (isMilitaryGrade(stack)) {
             tooltip.add(Component.translatable("ripperdoc.quality.military_grade").withStyle(ChatFormatting.GOLD));
         }
+        if (Wear.isIridium(stack) && !isNatural() && essential() == null) {
+            tooltip.add(Component.translatable("ripperdoc.wear.iridium").withStyle(ChatFormatting.AQUA));
+        }
         if (Wear.isBroken(stack)) {
             tooltip.add(Component.translatable("ripperdoc.wear.broken").withStyle(ChatFormatting.RED));
         } else if (Wear.get(stack) > 0) {

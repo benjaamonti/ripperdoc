@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "iridium_ingot",
+  "ingredients": [
+    {
+      "item": "ripperdoc:iridium_block"
+    }
+  ],
+  "result": {
+    "id": "ripperdoc:iridium_ingot",
+    "count": 9
+  }
+}
