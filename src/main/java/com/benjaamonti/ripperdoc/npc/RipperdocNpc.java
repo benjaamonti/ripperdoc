@@ -3,6 +3,7 @@ package com.benjaamonti.ripperdoc.npc;
 import com.benjaamonti.ripperdoc.cyberware.ImplantItem;
 import com.benjaamonti.ripperdoc.entity.CyberZombie;
 import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,9 +28,9 @@ import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.TradeWithPlayerGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
-import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.monster.Pillager;
 import net.minecraft.world.entity.monster.Vindicator;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -45,6 +46,15 @@ public class RipperdocNpc extends AbstractVillager {
     private int despawnDelay;
     private boolean resident;
     private int sales;
+
+    /** How far from their clinic a resident ripperdoc wanders. */
+    public static final int HOME_RADIUS = 5;
+    /** A resident ripperdoc restocks once a day. */
+    public static final int RESTOCK_TICKS = 24000;
+
+    @Nullable
+    private BlockPos home;
+    private int restockIn;
 
     public RipperdocNpc(EntityType<? extends RipperdocNpc> type, Level level) {
         super(type, level);
@@ -130,6 +140,24 @@ public class RipperdocNpc extends AbstractVillager {
         if (resident) despawnDelay = 0;
     }
 
+    /** Makes this ripperdoc live at {@code home}: they stay for good, keep near it and restock every day. */
+    public void settle(BlockPos home) {
+        setResident(true);
+        setPersistenceRequired();
+        this.home = home.immutable();
+        restrictTo(this.home, HOME_RADIUS);
+    }
+
+    @Nullable
+    public BlockPos home() {
+        return home;
+    }
+
+    /** Puts every trade back to unused. */
+    public void restock() {
+        getOffers().forEach(MerchantOffer::resetUses);
+    }
+
     public void setDespawnDelay(int ticks) {
         despawnDelay = ticks;
     }
@@ -144,6 +172,8 @@ public class RipperdocNpc extends AbstractVillager {
         tag.putInt("DespawnDelay", despawnDelay);
         tag.putBoolean("Resident", resident);
         tag.putInt("Sales", sales);
+        if (home != null) tag.putLong("Home", home.asLong());
+        tag.putInt("Restock", restockIn);
     }
 
     @Override
@@ -152,6 +182,11 @@ public class RipperdocNpc extends AbstractVillager {
         despawnDelay = tag.getInt("DespawnDelay");
         resident = tag.getBoolean("Resident");
         sales = tag.getInt("Sales");
+        if (tag.contains("Home")) {
+            home = BlockPos.of(tag.getLong("Home"));
+            restrictTo(home, HOME_RADIUS);
+        }
+        restockIn = tag.getInt("Restock");
         setAge(Math.max(0, getAge()));
     }
 
@@ -163,7 +198,12 @@ public class RipperdocNpc extends AbstractVillager {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (!level().isClientSide && !resident && despawnDelay > 0 && !isTrading() && --despawnDelay == 0) discard();
+        if (level().isClientSide) return;
+        if (!resident && despawnDelay > 0 && !isTrading() && --despawnDelay == 0) discard();
+        if (resident && !isTrading() && ++restockIn >= RESTOCK_TICKS) {
+            restockIn = 0;
+            restock();
+        }
     }
 
     @Override

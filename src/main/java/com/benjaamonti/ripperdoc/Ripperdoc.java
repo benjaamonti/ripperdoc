@@ -12,6 +12,7 @@ import com.benjaamonti.ripperdoc.registry.ModItems;
 import com.benjaamonti.ripperdoc.registry.ModMenus;
 import com.benjaamonti.ripperdoc.registry.ModRecipes;
 import com.benjaamonti.ripperdoc.registry.ModSounds;
+import com.benjaamonti.ripperdoc.registry.ModStructures;
 import com.mojang.logging.LogUtils;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
@@ -39,6 +40,8 @@ public final class Ripperdoc {
         ModSounds.SOUNDS.register(modBus);
         ModRecipes.TYPES.register(modBus);
         ModRecipes.SERIALIZERS.register(modBus);
+        ModStructures.TYPES.register(modBus);
+        ModStructures.PIECES.register(modBus);
 
         container.registerConfig(ModConfig.Type.SERVER, RipperdocConfig.SPEC);
         container.registerConfig(ModConfig.Type.CLIENT, RipperdocClientConfig.SPEC);
