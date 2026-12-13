@@ -107,6 +107,18 @@ public final class ModNetwork {
         }
     }
 
+    /** Right-click with an empty hand: fire the arc cannon. */
+    public record ArcCannonFire() implements CustomPacketPayload {
+        public static final ArcCannonFire INSTANCE = new ArcCannonFire();
+        public static final Type<ArcCannonFire> TYPE = new Type<>(Ripperdoc.id("arc_cannon_fire"));
+        public static final StreamCodec<ByteBuf, ArcCannonFire> CODEC = StreamCodec.unit(INSTANCE);
+
+        @Override
+        public Type<ArcCannonFire> type() {
+            return TYPE;
+        }
+    }
+
     /** Select the next loaded magazine slot. */
     public record ArmCannonCycle() implements CustomPacketPayload {
         public static final ArmCannonCycle INSTANCE = new ArmCannonCycle();
@@ -147,6 +159,9 @@ public final class ModNetwork {
         });
         registrar.playToServer(ArmCannonFire.TYPE, ArmCannonFire.CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player) ArmCannon.fire(player);
+        });
+        registrar.playToServer(ArcCannonFire.TYPE, ArcCannonFire.CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player) com.benjaamonti.ripperdoc.cannon.ArcCannon.fire(player);
         });
         registrar.playToServer(ArmCannonCycle.TYPE, ArmCannonCycle.CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player) ArmCannon.cycle(player);

@@ -1,0 +1,28 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:drill_fist"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:actuator",
+      "count": 3
+    },
+    {
+      "id": "ripperdoc:chrome_plating",
+      "count": 2
+    },
+    {
+      "id": "minecraft:iron_ingot",
+      "count": 4
+    },
+    {
+      "id": "minecraft:diamond",
+      "count": 1
+    },
+    {
+      "id": "ripperdoc:storage_cell",
+      "count": 1
+    }
+  ]
+}

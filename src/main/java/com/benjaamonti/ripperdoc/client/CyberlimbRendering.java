@@ -131,6 +131,15 @@ public final class CyberlimbRendering {
         arm.xRot = 0f;
         arm.render(event.getPoseStack(), event.getMultiBufferSource().getBuffer(RenderType.entitySolid(texture(tier))),
                 event.getPackedLight(), OverlayTexture.NO_OVERLAY);
+
+        // The arm weapons follow the arm, as on the model.
+        ModelPart sleeve = left ? model.leftSleeve : model.rightSleeve;
+        sleeve.copyFrom(arm);
+        ArmAttachments.knuckles(player, event.getArm(), sleeve, event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight());
+        event.getPoseStack().pushPose();
+        arm.translateAndRotate(event.getPoseStack());
+        ArmAttachments.render(player, event.getArm(), event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), true);
+        event.getPoseStack().popPose();
     }
 
     /** Draws the metal limbs in the pose of the player's own model. */

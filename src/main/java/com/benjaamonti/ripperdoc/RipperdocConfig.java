@@ -45,6 +45,10 @@ public final class RipperdocConfig {
     public static final ModConfigSpec.IntValue ARM_CANNON_ENERGY;
     public static final ModConfigSpec.DoubleValue ARM_CANNON_NUGGET_DAMAGE;
     public static final ModConfigSpec.IntValue ARM_CANNON_RANGE;
+    public static final ModConfigSpec.IntValue ARC_CANNON_ENERGY;
+    public static final ModConfigSpec.DoubleValue ARC_CANNON_DAMAGE;
+    public static final ModConfigSpec.IntValue ARC_CANNON_RANGE;
+    public static final ModConfigSpec.IntValue ARC_CANNON_COOLDOWN;
     public static final ModConfigSpec.BooleanValue NETRUN_PVP;
     public static final ModConfigSpec.IntValue NETRUN_RANGE;
     public static final ModConfigSpec.IntValue CYBERDECK_RAM;
@@ -103,6 +107,13 @@ public final class RipperdocConfig {
         ARM_CANNON_ENERGY = builder.comment("Energy spent on each shot.").defineInRange("energyPerShot", 25, 0, 10000);
         ARM_CANNON_NUGGET_DAMAGE = builder.comment("Damage a nugget round does to what it hits.").defineInRange("nuggetDamage", 6.0, 0.0, 100.0);
         ARM_CANNON_RANGE = builder.comment("How far a nugget round reaches, in blocks.").defineInRange("nuggetRange", 64, 4, 256);
+        builder.pop();
+
+        builder.comment("The arc cannon in a cyberarm.").push("arcCannon");
+        ARC_CANNON_ENERGY = builder.comment("Energy spent on each arc. An internal battery holds 3000.").defineInRange("energyPerShot", 2500, 0, 1000000);
+        ARC_CANNON_DAMAGE = builder.comment("Damage the arc does to what it hits, on top of setting it alight.").defineInRange("damage", 8.0, 0.0, 100.0);
+        ARC_CANNON_RANGE = builder.comment("How far the arc reaches, in blocks.").defineInRange("range", 25, 4, 128);
+        ARC_CANNON_COOLDOWN = builder.comment("Seconds between arcs.").defineInRange("cooldownSeconds", 5, 0, 3600);
         builder.pop();
 
         builder.comment("Quickhacks and breaches from a cyberdeck against players and implanted mobs.").push("netrunning");

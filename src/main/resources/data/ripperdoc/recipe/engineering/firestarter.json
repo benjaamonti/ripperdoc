@@ -1,0 +1,24 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:firestarter"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:chrome_plating",
+      "count": 1
+    },
+    {
+      "id": "ripperdoc:microelectric_cells",
+      "count": 1
+    },
+    {
+      "id": "minecraft:flint_and_steel",
+      "count": 1
+    },
+    {
+      "id": "minecraft:blaze_powder",
+      "count": 2
+    }
+  ]
+}

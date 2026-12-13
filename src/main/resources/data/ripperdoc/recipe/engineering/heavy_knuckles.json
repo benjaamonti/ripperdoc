@@ -1,0 +1,24 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:heavy_knuckles"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:actuator",
+      "count": 2
+    },
+    {
+      "id": "minecraft:iron_block",
+      "count": 2
+    },
+    {
+      "id": "ripperdoc:chrome_plating",
+      "count": 2
+    },
+    {
+      "id": "minecraft:heavy_core",
+      "count": 1
+    }
+  ]
+}

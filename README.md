@@ -86,6 +86,18 @@ any other content mod.
   anything thrown will land (red when it would hit someone), and the **Biomonitor**
   reads health, armor, hunger, effects and implants off whoever you look at within
   32 blocks. The original's waypoint database for the navigation chip was left out.
+- **Arm weapons.** Hand tools that need a cyberarm behind them and an empty main hand,
+  one to a hand. The **Drill Fist** mines anything at diamond pickaxe speed; the
+  **Ripper Claw** hits harder, and cyberzombies killed with it give up their implants
+  more often; **Heavy Knuckles** are slow and crushing, and landing a hit while falling
+  smashes the ground like a mace. **Mantis Blades** come in copper (drains energy from a
+  chromed target), iron (knocks down a raised shield) and titanium (faster, and harder on
+  wounded targets); the gold, diamond and netherite blades of the original were left out
+  so the tiers stay copper, iron and titanium. Beside them, the **Firestarter** sets a
+  block or creature alight (sneak and right-click), the **Pneumatic Wrist** adds reach
+  and knockback, and the **Arc Cannon** strikes what you aim at with lightning on the same
+  right-click as the arm cannon, which it can't share an arm with. The blades, claw, drill,
+  cannon prongs and knuckle plating show on the arm.
 - **Titanium.** The premium metal. Titanium ore generates in the Overworld from
   y 32 down to bedrock, most of it around y -16, so you'll find it in deepslate more
   often than in stone. It needs an iron pickaxe and drops raw titanium (more with
@@ -157,8 +169,10 @@ Ripperdoc exists thanks to the mods that came before it:
   The arm cannon's ammunition, speeds and reload times are adapted from its arm cannon,
   the breach puzzle's code-matrix generator from its breach protocol, and the plated
   cyberlimbs, the Linear Frame, the Titanium Skull, Monovision, Multioptics, the Navigation
-  Chip, the Trajectory Calculator and the Biomonitor from its implants of the same name.
-  The monovision and multioptics face textures are its own.
+  Chip, the Trajectory Calculator, the Biomonitor and the arm weapons (Drill Fist,
+  Firestarter, Pneumatic Wrist, Ripper Claw, Arc Cannon, Heavy Knuckles and Mantis
+  Blades) from its implants of the same name. The monovision and multioptics face
+  textures, and the arm weapon models and their textures, are its own.
 - **[Yori3o's Grappling Hooks](https://github.com/yori3o/Yori3osGrapplingHooks)** by **yori3o**.
   The monowire's swinging, reeling and jump-off are adapted from its hook physics.
 

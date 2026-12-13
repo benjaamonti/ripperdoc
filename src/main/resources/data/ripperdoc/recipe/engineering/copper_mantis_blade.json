@@ -1,0 +1,24 @@
+{
+  "type": "ripperdoc:engineering",
+  "result": {
+    "id": "ripperdoc:copper_mantis_blade"
+  },
+  "components": [
+    {
+      "id": "ripperdoc:actuator",
+      "count": 2
+    },
+    {
+      "id": "minecraft:copper_ingot",
+      "count": 6
+    },
+    {
+      "id": "ripperdoc:microelectric_cells",
+      "count": 1
+    },
+    {
+      "id": "minecraft:redstone",
+      "count": 2
+    }
+  ]
+}
