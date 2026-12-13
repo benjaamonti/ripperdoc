@@ -277,7 +277,7 @@ crafted from a book and redstone dust.
 
 All of these can be changed in Options, Controls, Key Binds, under Ripperdoc.
 
-The HUD pieces (humanity and energy, the biomonitor's readout and the navigation map)
+The HUD pieces (the status lines, the biomonitor's readout and the navigation map)
 can be dragged anywhere on screen, or hidden with a right-click, in the HUD editor. Open
 it from Mods, Ripperdoc, Config, or with its key. Each piece is tied to the nearest corner,
 edge or the center when you drop it, so it stays in place on other window sizes and GUI
@@ -288,8 +288,11 @@ The client config (`config/ripperdoc-client.toml`) sets how many afterimages a
 Sandevistan user leaves (fewer are drawn when the frame rate drops, none below 20
 frames a second) and whether your screen is tinted while yours runs.
 
-The energy readout and notifications (like a dodge from the threat matrix) show on
-screen only with a hudjack, a hudlens or monovision installed. Cybernetic arms and legs are
+Humanity and energy are part of the vanilla HUD. As humanity drops, your health hearts
+turn to chrome one by one, in step with the humanity lost. With a hudjack, a hudlens or
+monovision, stored energy shows as a row of charges just above the food bar, and
+notifications (like a dodge from the threat matrix) show with the status lines. A full
+borg doesn't eat, so batteries showing the stored energy take the place of the food bar. Cybernetic arms and legs are
 drawn on the player, in first person too.
 
 ## Commands

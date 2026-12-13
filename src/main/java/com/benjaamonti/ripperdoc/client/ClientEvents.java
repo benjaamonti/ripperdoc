@@ -25,6 +25,8 @@ public final class ClientEvents {
         event.registerAbove(VanillaGuiLayers.HOTBAR,
                 ResourceLocation.fromNamespaceAndPath(Ripperdoc.MOD_ID, "cyberware_status"),
                 CyberwareHud::render);
+        event.registerAbove(VanillaGuiLayers.FOOD_LEVEL, Ripperdoc.id("energy_level"), VitalsHud::renderEnergy);
+        event.wrapLayer(VanillaGuiLayers.FOOD_LEVEL, VitalsHud::food);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, Ripperdoc.id("biomonitor"), BiomonitorHud::render);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, Ripperdoc.id("arm_weapon_cooldown"), ArmWeaponClient::renderCooldown);
         event.registerAbove(VanillaGuiLayers.HOTBAR, Ripperdoc.id("navigation_map"), NavigationHud::render);
