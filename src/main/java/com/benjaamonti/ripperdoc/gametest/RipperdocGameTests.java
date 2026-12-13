@@ -1,0 +1,129 @@
+package com.benjaamonti.ripperdoc.gametest;
+
+import com.benjaamonti.ripperdoc.Ripperdoc;
+import com.benjaamonti.ripperdoc.cyberware.CyberwareManager;
+import com.benjaamonti.ripperdoc.cyberware.Essential;
+import com.benjaamonti.ripperdoc.cyberware.ImplantItem;
+import com.benjaamonti.ripperdoc.cyberware.Wear;
+import com.benjaamonti.ripperdoc.npc.RipperdocNpc;
+import com.benjaamonti.ripperdoc.npc.RipperdocService;
+import com.benjaamonti.ripperdoc.npc.RipperdocService.Result;
+import com.benjaamonti.ripperdoc.npc.RipperdocVisits;
+import com.benjaamonti.ripperdoc.registry.ModEntities;
+import com.benjaamonti.ripperdoc.registry.ModItems;
+import java.util.function.BiConsumer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+@GameTestHolder(Ripperdoc.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class RipperdocGameTests {
+    private RipperdocGameTests() {}
+
+    private static void withPatient(GameTestHelper helper, BiConsumer<ServerPlayer, RipperdocNpc> test) {
+        ServerPlayer player = TestPlayers.survivor(helper);
+        try {
+            RipperdocNpc npc = helper.spawn(ModEntities.RIPPERDOC.get(), new BlockPos(0, 1, 0));
+            Vec3 at = helper.absoluteVec(new Vec3(1.5, 1, 0.5));
+            player.moveTo(at.x, at.y, at.z, 0, 0);
+            player.getInventory().clearContent();
+            test.accept(player, npc);
+            npc.discard();
+            helper.succeed();
+        } finally {
+            player.getServer().getPlayerList().remove(player);
+        }
+    }
+
+    @GameTest(template = "empty")
+    public static void ripperdocInstallsForEmeralds(GameTestHelper helper) {
+        withPatient(helper, (player, npc) -> {
+            ItemStack eyes = new ItemStack(ModItems.CYBEREYES.get());
+            int price = RipperdocService.price(eyes);
+            helper.assertTrue(price > 0, "installing costs something");
+            player.setItemInHand(InteractionHand.MAIN_HAND, eyes);
+            player.getInventory().add(new ItemStack(Items.EMERALD, price + 5));
+
+            RipperdocService.Estimate estimate = RipperdocService.estimate(player, npc, eyes);
+            helper.assertValueEqual(estimate.result(), Result.OK, "quote");
+            helper.assertTrue(estimate.humanityAfter() < estimate.humanityNow(), "the quote shows the humanity it costs");
+            helper.assertTrue(estimate.returned().stream().anyMatch(s -> s.is(ModItems.naturalPart(
+                    Essential.EYES))), "the quote says the human eyes come out");
+
+            helper.assertValueEqual(RipperdocService.install(player, npc, InteractionHand.MAIN_HAND), Result.OK, "install");
+            helper.assertTrue(CyberwareManager.data(player).countInstalled(ModItems.CYBEREYES.get()) == 1, "cybereyes in");
+            helper.assertValueEqual(player.getInventory().countItem(ModItems.CYBEREYES.get()), 0, "the implant was used");
+            helper.assertValueEqual(player.getInventory().countItem(Items.EMERALD), 5, "paid the price");
+            helper.assertValueEqual(player.getInventory().countItem(ModItems.naturalPart(
+                    Essential.EYES)), 1, "got the old eyes back");
+            helper.assertTrue(player.hasEffect(MobEffects.CONFUSION), "dizzy after a street install");
+            helper.assertValueEqual(npc.sales(), 1, "counted as a sale");
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void ripperdocRefusesWhatTheyShould(GameTestHelper helper) {
+        withPatient(helper, (player, npc) -> {
+            ItemStack battery = new ItemStack(ModItems.INTERNAL_BATTERY.get());
+            player.setItemInHand(InteractionHand.MAIN_HAND, battery);
+            player.getInventory().add(new ItemStack(Items.EMERALD, 1));
+            helper.assertValueEqual(RipperdocService.install(player, npc, InteractionHand.MAIN_HAND), Result.CANT_AFFORD,
+                    "one emerald isn't enough");
+            helper.assertValueEqual(player.getInventory().countItem(Items.EMERALD), 1, "nothing taken");
+            helper.assertValueEqual(CyberwareManager.data(player).countInstalled(ModItems.INTERNAL_BATTERY.get()), 0, "not installed");
+
+            player.getInventory().add(new ItemStack(Items.EMERALD, 63));
+            Wear.set(battery, Wear.MAX);
+            helper.assertValueEqual(RipperdocService.install(player, npc, InteractionHand.MAIN_HAND), Result.BROKEN, "broken part");
+            Wear.set(battery, 0);
+
+            player.moveTo(npc.getX() + 20, npc.getY(), npc.getZ());
+            helper.assertValueEqual(RipperdocService.install(player, npc, InteractionHand.MAIN_HAND), Result.GONE, "too far");
+            helper.assertValueEqual(player.getInventory().countItem(Items.EMERALD), 64, "still nothing taken");
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void ripperdocHasWaresAndRemembersThem(GameTestHelper helper) {
+        RipperdocNpc npc = helper.spawn(ModEntities.RIPPERDOC.get(), new BlockPos(0, 1, 0));
+        boolean neuropozyne = false;
+        boolean implant = false;
+        for (MerchantOffer offer : npc.getOffers()) {
+            if (offer.getResult().is(ModItems.NEUROPOZYNE.get())) neuropozyne = true;
+            if (offer.getResult().getItem() instanceof ImplantItem) implant = true;
+        }
+        helper.assertTrue(neuropozyne, "sells neuropozyne");
+        helper.assertTrue(implant, "sells a new implant");
+
+        npc.setDespawnDelay(123);
+        CompoundTag tag = npc.saveWithoutId(new CompoundTag());
+        RipperdocNpc loaded = ModEntities.RIPPERDOC.get().create(helper.getLevel());
+        loaded.load(tag);
+        helper.assertValueEqual(loaded.despawnDelay(), 123, "despawn delay saved");
+        helper.assertValueEqual(loaded.getOffers().size(), npc.getOffers().size(), "the same wares after loading");
+        npc.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void ripperdocVisitsOnOpenGround(GameTestHelper helper) {
+        BlockPos near = helper.absolutePos(new BlockPos(0, 1, 0));
+        RipperdocNpc npc = RipperdocVisits.visit(helper.getLevel(), near, helper.getLevel().random);
+        helper.assertTrue(npc != null, "found somewhere to stand");
+        helper.assertValueEqual(npc.despawnDelay(), RipperdocVisits.STAY, "a visit lasts two days");
+        helper.assertFalse(npc.isResident(), "a visitor isn't resident");
+        npc.discard();
+        helper.succeed();
+    }
+}

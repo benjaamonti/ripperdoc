@@ -160,6 +160,14 @@ crafted from a book and redstone dust.
   lists), **Pet Leg Servos** make it 30% faster and the **Pet Nanite Regenerator** heals
   half a heart every 2 seconds. Each pet takes one of each, and wolves and cats show them.
   Shears while sneaking take the last one out; a pet drops its implants when it dies.
+- **Ripperdocs.** A ripperdoc wanders in now and then near a player (every 20 minutes
+  there's a chance, which rises each time one doesn't show) and stays about two days.
+  Trade with them for neuropozyne, chrome plating, components, new implants and pet
+  implants, or sell them titanium. Hold an implant and use it on the ripperdoc to get a
+  quote: what it costs in emeralds, the humanity you'd have left and what comes out of
+  you. Pay and it goes in on the spot, no surgery table needed, though you'll be dizzy and
+  slow for a while. They won't put in broken parts or anything the surgery table would
+  refuse. A spawn egg is in the creative tab.
 - **Titanium.** The premium metal. Titanium ore generates in the Overworld from
   y 32 down to bedrock, most of it around y -16, so you'll find it in deepslate more
   often than in stone. It needs an iron pickaxe and drops raw titanium (more with
@@ -185,7 +193,8 @@ crafted from a book and redstone dust.
   can hack other players, the netrunning range, cyberdeck RAM and RAM refill time, how fast implants wear,
   whether implanted mobs spawn and how often elite brutes and chromed wardens turn up, what happens
   to implants when a player dies (keep them, drop them, or drop them with some worn) and
-  whether new players get the field manual.
+  whether new players get the field manual, and whether ripperdocs visit, how often and
+  what they charge to install.
 
 ## Controls
 
