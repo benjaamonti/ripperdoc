@@ -62,6 +62,13 @@ public final class ModItems {
     private static final ResourceLocation MARROW_BATTERY_ID = Ripperdoc.id("marrow_battery");
     private static final ResourceLocation[] CYBERARM_IDS = limbIds("cyberarm");
     private static final ResourceLocation[] CYBERLEG_IDS = limbIds("cyberleg");
+
+    static {
+        ImplantItem.nameRequirementGroup("ripperdoc.tooltip.any_cybereyes", CYBEREYE_IDS);
+        ImplantItem.nameRequirementGroup("ripperdoc.tooltip.any_cyberarm", CYBERARM_IDS);
+        ImplantItem.nameRequirementGroup("ripperdoc.tooltip.any_cyberleg", CYBERLEG_IDS);
+    }
+
     private static final ResourceLocation LINEAR_FRAME_ID = Ripperdoc.id("linear_frame");
     private static final ResourceLocation FLEXIBLE_SKELETON_ID = Ripperdoc.id("flexible_titanium_skeleton");
     private static final ResourceLocation FINE_MANIPULATORS_ID = Ripperdoc.id("fine_manipulators");

@@ -4,6 +4,9 @@ import com.benjaamonti.ripperdoc.RipperdocConfig;
 import com.benjaamonti.ripperdoc.registry.ModDataComponents;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -23,6 +26,14 @@ import org.jetbrains.annotations.Nullable;
  * An item that can be installed in the body. Natural body parts are implants too, with no cost.
  */
 public class ImplantItem extends Item {
+    /** Requirement groups that read better as one name, like "any cybereyes", than as a list. */
+    private static final Map<Set<ResourceLocation>, String> GROUP_NAMES = new ConcurrentHashMap<>();
+
+    /** Shows the given group of requirements in tooltips under one translated name. */
+    public static void nameRequirementGroup(String translationKey, ResourceLocation... items) {
+        GROUP_NAMES.put(Set.of(items), translationKey);
+    }
+
     public record AttributeBonus(Holder<Attribute> attribute, double amount, AttributeModifier.Operation operation) {}
 
     /** Decides whether a generator implant is producing right now. */
@@ -310,6 +321,12 @@ public class ImplantItem extends Item {
             tooltip.add(Component.translatable("ripperdoc.tooltip.max_installed", maxInstalled).withStyle(ChatFormatting.DARK_GRAY));
         }
         for (List<ResourceLocation> group : requires) {
+            String groupName = GROUP_NAMES.get(Set.copyOf(group));
+            if (groupName != null) {
+                tooltip.add(Component.translatable("ripperdoc.tooltip.requires", Component.translatable(groupName))
+                        .withStyle(ChatFormatting.RED));
+                continue;
+            }
             MutableComponent names = Component.empty();
             for (int i = 0; i < group.size(); i++) {
                 if (i > 0) names.append(Component.translatable("ripperdoc.tooltip.or"));
