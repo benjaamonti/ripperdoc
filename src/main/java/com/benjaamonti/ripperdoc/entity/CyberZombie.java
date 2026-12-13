@@ -87,6 +87,19 @@ public class CyberZombie extends Zombie implements com.benjaamonti.ripperdoc.net
         return data;
     }
 
+    /**
+     * A zombie summoned with data, or placed by a structure, never had its spawn finished. It picks
+     * its implants on its first tick instead, unless someone already gave it some.
+     */
+    @Override
+    public void tick() {
+        if (!equipped && !level().isClientSide) {
+            if (implants.isEmpty()) equip(getRandom());
+            else equipped = true;
+        }
+        super.tick();
+    }
+
     /** Picks the implants and applies them. Runs once per zombie. */
     public void equip(RandomSource random) {
         if (equipped) return;
