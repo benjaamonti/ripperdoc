@@ -22,8 +22,9 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
 
 /**
- * The Robosurgeon's screen: nine slots for implants to put in, and the player's body, where
- * installed implants can be marked to come out. Marks travel to the client as bits.
+ * The Robosurgeon's screen: nine slots for implants to put in, and the patient's body, where
+ * installed implants can be marked to come out. Marks travel to the client as bits. When the
+ * patient is someone else, the client gets a copy of their body as it was when the screen opened.
  */
 public class SurgeryMenu extends AbstractContainerMenu {
     public static final int STAGED_X = 47;
@@ -38,6 +39,9 @@ public class SurgeryMenu extends AbstractContainerMenu {
     private final BlockPos pos;
     @Nullable
     private final RobosurgeonBlockEntity surgeon;
+    /** Client side: the body of someone else being operated on, or null for the player's own. */
+    @Nullable
+    private final CyberwareData otherPatient;
 
     /** Client side. */
     public SurgeryMenu(int id, Inventory inventory, RegistryFriendlyByteBuf buf) {
@@ -46,19 +50,20 @@ public class SurgeryMenu extends AbstractContainerMenu {
             public boolean isItemValid(int slot, ItemStack stack) {
                 return isImplant(stack);
             }
-        }, new SimpleContainerData(MARK_WORDS), null);
+        }, new SimpleContainerData(MARK_WORDS), null, buf.readBoolean() ? CyberwareData.STREAM_CODEC.decode(buf) : null);
     }
 
     /** Server side. */
     public SurgeryMenu(int id, Inventory inventory, RobosurgeonBlockEntity surgeon) {
-        this(id, inventory, surgeon.getBlockPos(), surgeon.staged(), new MarkBits(surgeon, inventory.player), surgeon);
+        this(id, inventory, surgeon.getBlockPos(), surgeon.staged(), new MarkBits(surgeon, inventory.player), surgeon, null);
     }
 
     private SurgeryMenu(int id, Inventory inventory, BlockPos pos, ItemStackHandler staged, ContainerData markBits,
-                        @Nullable RobosurgeonBlockEntity surgeon) {
+                        @Nullable RobosurgeonBlockEntity surgeon, @Nullable CyberwareData otherPatient) {
         super(ModMenus.SURGERY.get(), id);
         this.pos = pos;
         this.surgeon = surgeon;
+        this.otherPatient = otherPatient;
         this.markBits = markBits;
         this.access = ContainerLevelAccess.create(inventory.player.level(), pos);
 
@@ -82,6 +87,12 @@ public class SurgeryMenu extends AbstractContainerMenu {
 
     public BlockPos pos() {
         return pos;
+    }
+
+    /** Client side: the other patient's body, or null when the player plans for themselves. */
+    @Nullable
+    public CyberwareData otherPatient() {
+        return otherPatient;
     }
 
     /** True if the entry at this position in the player's body list is marked to come out. */
@@ -129,11 +140,12 @@ public class SurgeryMenu extends AbstractContainerMenu {
         if (surgeon != null) surgeon.onClosed(player);
     }
 
-    /** Packs the marks into shorts, in the order of the player's body list. */
+    /** Packs the marks into shorts, in the order of the patient's body list. */
     private record MarkBits(RobosurgeonBlockEntity surgeon, Player player) implements ContainerData {
         @Override
         public int get(int word) {
-            List<CyberwareData.Entry> entries = CyberwareManager.data(player).entries();
+            Player patient = surgeon.subject();
+            List<CyberwareData.Entry> entries = CyberwareManager.data(patient != null ? patient : player).entries();
             int bits = 0;
             for (int bit = 0; bit < 16; bit++) {
                 int i = word * 16 + bit;

@@ -7,6 +7,7 @@ import com.benjaamonti.ripperdoc.registry.ModDamageTypes;
 import com.benjaamonti.ripperdoc.registry.ModSounds;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -14,6 +15,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -31,7 +33,9 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 
 /**
  * Holds one person's surgery plan: the implants to put in, and the installed ones to take out.
- * The operation runs when that person closes the door of the chamber below.
+ * The plan is for the planner's own body, or for whoever stood in the chamber below when they
+ * opened the Robosurgeon. The operation runs when the patient closes the door of the chamber
+ * themselves, which is how they agree to someone else's plan.
  */
 public class RobosurgeonBlockEntity extends BlockEntity {
     public static final int STAGED_SLOTS = 9;
@@ -57,6 +61,9 @@ public class RobosurgeonBlockEntity extends BlockEntity {
     private final List<SurgeryPlan.Mark> marks = new ArrayList<>();
     @Nullable
     private UUID planner;
+    /** Whose body the plan is for, when it isn't the planner's own. */
+    @Nullable
+    private UUID subject;
 
     // Not saved: an operation cut short by a restart simply doesn't happen.
     private int progress = -1;
@@ -94,6 +101,27 @@ public class RobosurgeonBlockEntity extends BlockEntity {
         return player.getUUID().equals(planner);
     }
 
+    /** True if the current plan is for this player's body. */
+    public boolean isSubject(Player player) {
+        return player.getUUID().equals(subject != null ? subject : planner);
+    }
+
+    /** The patient of the current plan, if they're in this world. */
+    @Nullable
+    public Player subject() {
+        UUID id = subject != null ? subject : planner;
+        return id == null || level == null ? null : level.getPlayerByUUID(id);
+    }
+
+    /** The one player standing in the chamber below, if exactly one living thing is in it. */
+    @Nullable
+    public ServerPlayer occupant() {
+        if (!(level instanceof ServerLevel serverLevel)) return null;
+        List<LivingEntity> inside = serverLevel.getEntitiesOfClass(LivingEntity.class, chamberBox(worldPosition.below(2)),
+                LivingEntity::isAlive);
+        return inside.size() == 1 && inside.get(0) instanceof ServerPlayer player ? player : null;
+    }
+
     // ---- Planning ----
 
     public void open(ServerPlayer player) {
@@ -107,15 +135,34 @@ public class RobosurgeonBlockEntity extends BlockEntity {
             player.displayClientMessage(Component.translatable("ripperdoc.surgery.busy", name), true);
             return;
         }
-        startPlan(player);
-        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new SurgeryMenu(id, inventory, this),
-                Component.translatable("container.ripperdoc.robosurgeon")), worldPosition);
+        ServerPlayer occupant = occupant();
+        Player patient = occupant != null ? occupant : player;
+        startPlan(player, patient);
+        boolean other = patient != player;
+        Component title = other
+                ? Component.translatable("ripperdoc.surgery.operating_on", patient.getDisplayName())
+                : Component.translatable("container.ripperdoc.robosurgeon");
+        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new SurgeryMenu(id, inventory, this), title), buf -> {
+            buf.writeBlockPos(worldPosition);
+            buf.writeBoolean(other);
+            if (other) CyberwareData.STREAM_CODEC.encode(buf, CyberwareManager.ensureInitialized(patient));
+        });
     }
 
-    /** Makes this player the planner, starting a fresh plan if it was someone else's. */
+    /** Makes this player the planner of surgery on their own body. */
     public void startPlan(Player player) {
-        if (isPlanner(player)) return;
+        startPlan(player, player);
+    }
+
+    /**
+     * Makes this player the planner of surgery on the patient's body (their own or someone else's),
+     * starting a fresh list of parts to take out if the plan was another planner's or another body's.
+     */
+    public void startPlan(Player player, Player patient) {
+        UUID patientId = patient == player ? null : patient.getUUID();
+        if (isPlanner(player) && Objects.equals(subject, patientId)) return;
         planner = player.getUUID();
+        subject = patientId;
         marks.clear();
         setChanged();
     }
@@ -124,14 +171,17 @@ public class RobosurgeonBlockEntity extends BlockEntity {
     public void onClosed(Player player) {
         if (isPlanner(player) && !hasPlan()) {
             planner = null;
+            subject = null;
             setChanged();
         }
     }
 
-    /** Marks or unmarks an installed implant, by its position in the planner's body list. */
+    /** Marks or unmarks an installed implant, by its position in the patient's body list. */
     public void toggleMark(ServerPlayer player, int entryIndex) {
         if (!isPlanner(player)) return;
-        List<CyberwareData.Entry> entries = CyberwareManager.ensureInitialized(player).entries();
+        Player patient = subject();
+        if (patient == null) return;
+        List<CyberwareData.Entry> entries = CyberwareManager.ensureInitialized(patient).entries();
         if (entryIndex < 0 || entryIndex >= entries.size()) return;
         CyberwareData.Entry entry = entries.get(entryIndex);
         SurgeryPlan.Mark mark = new SurgeryPlan.Mark(entry.slot(), entry.index(), entry.stack().getItem());
@@ -168,8 +218,18 @@ public class RobosurgeonBlockEntity extends BlockEntity {
             player.displayClientMessage(Component.translatable("ripperdoc.surgery.no_plan"), true);
             return;
         }
-        if (!isPlanner(player)) {
+        if (!isSubject(player)) {
             player.displayClientMessage(Component.translatable("ripperdoc.surgery.not_your_plan"), true);
+            if (closer != null && closer != player) closer.displayClientMessage(Component.translatable("ripperdoc.surgery.not_your_plan"), true);
+            return;
+        }
+        if (!isPlanner(player) && closer != player) {
+            // Someone else's plan: only the patient closing the door themselves agrees to it.
+            if (closer != null) {
+                closer.displayClientMessage(Component.translatable("ripperdoc.surgery.patient_closes", player.getDisplayName()), true);
+            }
+            player.sendSystemMessage(consentRequest(player));
+            SurgeryChamberBlock.setOpen(level, lower, true);
             return;
         }
         SurgeryPlan.Outcome outcome = preview(player);
@@ -190,6 +250,28 @@ public class RobosurgeonBlockEntity extends BlockEntity {
         chamber = lower.immutable();
         progress = 0;
         serverLevel.playSound(null, worldPosition, ModSounds.SURGERY_START.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
+    }
+
+    /** Tells the patient who planned what for their body. */
+    private Component consentRequest(ServerPlayer patient) {
+        Player doctor = level.getPlayerByUUID(planner);
+        Component name = doctor != null ? doctor.getDisplayName() : Component.translatable("ripperdoc.surgery.someone");
+        SurgeryPlan.Outcome outcome = preview(patient);
+        List<ItemStack> stagedNow = stagedStacks();
+        MutableComponent changes = Component.empty();
+        boolean first = true;
+        for (int i = 0; i < stagedNow.size() && i < outcome.consumed().length; i++) {
+            if (outcome.consumed()[i] <= 0) continue;
+            if (!first) changes.append(", ");
+            changes.append(Component.translatable("ripperdoc.surgery.consent.put_in", stagedNow.get(i).getHoverName()));
+            first = false;
+        }
+        for (SurgeryPlan.Mark mark : marks) {
+            if (!first) changes.append(", ");
+            changes.append(Component.translatable("ripperdoc.surgery.consent.take_out", new ItemStack(mark.item()).getHoverName()));
+            first = false;
+        }
+        return Component.translatable("ripperdoc.surgery.consent", name, changes);
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, RobosurgeonBlockEntity surgeon) {
@@ -240,19 +322,29 @@ public class RobosurgeonBlockEntity extends BlockEntity {
         data.setInstalledFrom(outcome.body());
         CyberwareManager.refresh(player);
 
+        // What came out of the body goes to its owner.
         List<ItemStack> back = new ArrayList<>(outcome.returned());
+        boolean ownBody = isPlanner(player);
+        boolean leftovers = false;
         for (int i = 0; i < staged.getSlots(); i++) {
             ItemStack left = staged.getStackInSlot(i).copy();
             left.shrink(i < outcome.consumed().length ? outcome.consumed()[i] : 0);
-            if (!left.isEmpty()) back.add(left);
-            staged.setStackInSlot(i, ItemStack.EMPTY);
+            if (ownBody) {
+                if (!left.isEmpty()) back.add(left);
+                staged.setStackInSlot(i, ItemStack.EMPTY);
+            } else {
+                // Parts the surgeon brought and didn't use wait here for them.
+                staged.setStackInSlot(i, left);
+                leftovers |= !left.isEmpty();
+            }
         }
         for (ItemStack stack : back) {
             if (!stack.isEmpty() && !player.getInventory().add(stack)) player.drop(stack, false);
         }
 
         marks.clear();
-        planner = null;
+        subject = null;
+        if (!leftovers) planner = null;
         setChanged();
 
         for (SurgeryPlan.Failure failure : outcome.failures()) {
@@ -298,6 +390,7 @@ public class RobosurgeonBlockEntity extends BlockEntity {
         tag.put("staged", staged.serializeNBT(registries));
         tag.put("marks", SurgeryPlan.Mark.CODEC.listOf().encodeStart(NbtOps.INSTANCE, marks).getOrThrow());
         if (planner != null) tag.putUUID("planner", planner);
+        if (subject != null) tag.putUUID("subject", subject);
     }
 
     @Override
@@ -309,5 +402,6 @@ public class RobosurgeonBlockEntity extends BlockEntity {
             SurgeryPlan.Mark.CODEC.listOf().parse(NbtOps.INSTANCE, tag.get("marks")).result().ifPresent(marks::addAll);
         }
         planner = tag.hasUUID("planner") ? tag.getUUID("planner") : null;
+        subject = tag.hasUUID("subject") ? tag.getUUID("subject") : null;
     }
 }

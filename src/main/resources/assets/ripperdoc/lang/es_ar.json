@@ -222,7 +222,7 @@
   "ripperdoc.surgery.busy": "El robocirujano tiene un plan guardado para %s",
   "ripperdoc.surgery.someone": "otra persona",
   "ripperdoc.surgery.no_plan": "No hay nada planeado. Usá primero el robocirujano de arriba.",
-  "ripperdoc.surgery.not_your_plan": "El robocirujano tiene el plan de otra persona",
+  "ripperdoc.surgery.not_your_plan": "El plan del robocirujano es para el cuerpo de otra persona",
   "ripperdoc.surgery.would_kill": "Se canceló la operación: te dejaría sin una parte vital",
   "ripperdoc.surgery.nothing_to_do": "El plan no cambiaría nada",
   "ripperdoc.surgery.done": "Cirugía terminada",
@@ -605,5 +605,10 @@
   "subtitles.ripperdoc.surgery_cut": "El robocirujano corta",
   "subtitles.ripperdoc.surgery_done": "Termina la cirugía",
   "subtitles.ripperdoc.surgery_aborted": "Se interrumpe la cirugía",
-  "subtitles.ripperdoc.charger_charge": "Chisporrotea el cargador"
+  "subtitles.ripperdoc.charger_charge": "Chisporrotea el cargador",
+  "ripperdoc.surgery.operating_on": "Robocirujano: operando a %s",
+  "ripperdoc.surgery.patient_closes": "Solo %s puede cerrar la puerta, para aceptar la cirugía",
+  "ripperdoc.surgery.consent": "%1$s planeó una cirugía para vos: %2$s. Cerrá la puerta de la cámara vos para aceptar, o salí para rechazarla.",
+  "ripperdoc.surgery.consent.put_in": "poner %s",
+  "ripperdoc.surgery.consent.take_out": "sacar %s"
 }
