@@ -144,11 +144,18 @@ public final class CyberpsychoGameTests {
         helper.assertValueEqual(doc.psychoIn(), RipperdocNpc.PSYCHO_DELAY, "the eighth sale sends for one");
 
         Vec3 center = Vec3.atCenterOf(helper.absolutePos(new BlockPos(1, 1, 1)));
-        helper.getLevel().getEntitiesOfClass(Cyberpsycho.class, new AABB(center, center).inflate(80)).forEach(Cyberpsycho::discard);
         ChunkPos chunk = new ChunkPos(BlockPos.containing(center));
         helper.getLevel().getChunkSource().addRegionTicket(ARRIVAL_AREA, chunk, 4, chunk);
-        doc.setPsychoIn(20);
+        // Cyberpsychos left by other tests can sit in chunks the ticket only now loads,
+        // so clear the area once their entities are in and only then send for one.
+        boolean[] sent = {false};
+        helper.runAfterDelay(40, () -> {
+            helper.getLevel().getEntitiesOfClass(Cyberpsycho.class, new AABB(center, center).inflate(80)).forEach(Cyberpsycho::discard);
+            doc.setPsychoIn(20);
+            sent[0] = true;
+        });
         helper.succeedWhen(() -> {
+            helper.assertTrue(sent[0], "the area is cleared before one is sent for");
             List<Cyberpsycho> found = helper.getLevel().getEntitiesOfClass(Cyberpsycho.class, new AABB(center, center).inflate(32));
             helper.assertValueEqual(found.size(), 1, "one cyberpsycho came");
             double distance = found.get(0).position().distanceTo(center);
