@@ -118,7 +118,9 @@ public final class CyberpsychoGameTests {
         }
     }
 
-    @GameTest(template = "empty", timeoutTicks = 100)
+    // In a batch of its own: a cyberpsycho from a test next door would count as the one that was coming.
+    // Long enough for two retries, since the first spot the cyberpsycho picks can be taken.
+    @GameTest(template = "empty", timeoutTicks = 500, batch = "cyberpsycho_arrival")
     public static void busyClinicBringsACyberpsycho(GameTestHelper helper) {
         RipperdocNpc wanderer = helper.spawn(ModEntities.RIPPERDOC.get(), new BlockPos(0, 1, 0));
         for (int i = 0; i < 20; i++) wanderer.recordSale();
