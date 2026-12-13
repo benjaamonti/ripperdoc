@@ -24,8 +24,15 @@ sourceSets.main {
     }
 }
 
+// Game tests and their structures run in the development runs but stay out of the published jar.
+val gametest: SourceSet by sourceSets.creating {
+    compileClasspath += sourceSets.main.get().output
+    runtimeClasspath += sourceSets.main.get().output
+}
+
 neoForge {
     version = prop("neo_version")
+    addModdingDependenciesTo(gametest)
 
     runs {
         register("client") {
@@ -50,6 +57,7 @@ neoForge {
             )
         }
         configureEach {
+            sourceSet = gametest
             systemProperty("forge.logging.markers", "REGISTRIES")
             logLevel = org.slf4j.event.Level.DEBUG
         }
@@ -58,6 +66,7 @@ neoForge {
     mods {
         register(modId) {
             sourceSet(sourceSets.main.get())
+            sourceSet(gametest)
         }
     }
 }
@@ -65,6 +74,8 @@ neoForge {
 // Mods that run in the development runs but are never a dependency of the published jar.
 val localRuntime: Configuration by configurations.creating
 configurations.runtimeClasspath { extendsFrom(localRuntime) }
+configurations.named(gametest.runtimeClasspathConfigurationName) { extendsFrom(localRuntime) }
+configurations.named(gametest.compileClasspathConfigurationName) { extendsFrom(configurations.compileClasspath.get()) }
 
 repositories {
     mavenCentral()
