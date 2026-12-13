@@ -1,15 +1,11 @@
 package com.benjaamonti.ripperdoc.surgery;
 
 import com.mojang.serialization.MapCodec;
-import java.util.EnumMap;
-import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -17,49 +13,60 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
-import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Two blocks tall, with a door on the front. Step inside and close the door, and the Robosurgeon
- * on top carries out the planned operation.
+ * A robotic operating room, three blocks wide, high and long. The patient lies down on the
+ * table and a Robosurgeon placed against any side of the machine carries out the planned
+ * operation.
+ *
+ * <p>Every block of the machine is a part, numbered by {@link #PART_X} across (left to right,
+ * seen from the foot), {@link #PART_Y} up and {@link #PART_Z} along the table, from the foot
+ * to the head. {@link #FACING} points from the foot to the head.
  */
 public class SurgeryChamberBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<SurgeryChamberBlock> CODEC = simpleCodec(SurgeryChamberBlock::new);
-    public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
-    public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
+    public static final IntegerProperty PART_X = IntegerProperty.create("part_x", 0, 2);
+    public static final IntegerProperty PART_Y = IntegerProperty.create("part_y", 0, 2);
+    public static final IntegerProperty PART_Z = IntegerProperty.create("part_z", 0, 2);
 
-    private static final Map<Direction, VoxelShape> WALLS = new EnumMap<>(Direction.class);
-    private static final VoxelShape FLOOR = Block.box(0, 0, 0, 16, 1, 16);
-    private static final VoxelShape ROOF = Block.box(0, 15, 0, 16, 16, 16);
+    /** Shapes of each part, by facing (2D data value) and part index. */
+    private static final VoxelShape[][] SHAPES = new VoxelShape[4][27];
 
     static {
-        WALLS.put(Direction.NORTH, Block.box(0, 0, 0, 16, 16, 2));
-        WALLS.put(Direction.SOUTH, Block.box(0, 0, 14, 16, 16, 16));
-        WALLS.put(Direction.WEST, Block.box(0, 0, 0, 2, 16, 16));
-        WALLS.put(Direction.EAST, Block.box(14, 0, 0, 16, 16, 16));
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            for (int x = 0; x < 3; x++) {
+                for (int y = 0; y < 3; y++) {
+                    for (int z = 0; z < 3; z++) {
+                        VoxelShape shape = Shapes.empty();
+                        for (int[] box : SurgeryChamberShapes.boxes(x, y, z)) shape = Shapes.or(shape, rotated(box, facing));
+                        SHAPES[facing.get2DDataValue()][index(x, y, z)] = shape.optimize();
+                    }
+                }
+            }
+        }
     }
 
     public SurgeryChamberBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any()
-                .setValue(FACING, Direction.NORTH)
-                .setValue(HALF, DoubleBlockHalf.LOWER)
-                .setValue(OPEN, true));
+                .setValue(FACING, Direction.SOUTH)
+                .setValue(PART_X, 1)
+                .setValue(PART_Y, 0)
+                .setValue(PART_Z, 0));
     }
 
     @Override
@@ -69,20 +76,33 @@ public class SurgeryChamberBlock extends HorizontalDirectionalBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, HALF, OPEN);
+        builder.add(FACING, PART_X, PART_Y, PART_Z);
+    }
+
+    /** The state of one part of a machine facing this way. */
+    public BlockState part(Direction facing, int x, int y, int z) {
+        return defaultBlockState().setValue(FACING, facing).setValue(PART_X, x).setValue(PART_Y, y).setValue(PART_Z, z);
     }
 
     // ---- Shape ----
 
+    private static int index(int x, int y, int z) {
+        return (x * 3 + y) * 3 + z;
+    }
+
+    /** Turns a box drawn for the machine facing south to face the given way. */
+    private static VoxelShape rotated(int[] b, Direction facing) {
+        return switch (facing) {
+            case WEST -> Block.box(16 - b[5], b[1], b[0], 16 - b[2], b[4], b[3]);
+            case NORTH -> Block.box(16 - b[3], b[1], 16 - b[5], 16 - b[0], b[4], 16 - b[2]);
+            case EAST -> Block.box(b[2], b[1], 16 - b[3], b[5], b[4], 16 - b[0]);
+            default -> Block.box(b[0], b[1], b[2], b[3], b[4], b[5]);
+        };
+    }
+
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        Direction front = state.getValue(FACING);
-        VoxelShape shape = state.getValue(HALF) == DoubleBlockHalf.LOWER ? FLOOR : ROOF;
-        for (Direction side : Direction.Plane.HORIZONTAL) {
-            if (side == front && state.getValue(OPEN)) continue;
-            shape = Shapes.or(shape, WALLS.get(side));
-        }
-        return shape;
+        return SHAPES[state.getValue(FACING).get2DDataValue()][index(state.getValue(PART_X), state.getValue(PART_Y), state.getValue(PART_Z))];
     }
 
     @Override
@@ -90,95 +110,157 @@ public class SurgeryChamberBlock extends HorizontalDirectionalBlock {
         return false;
     }
 
-    // ---- Placing and breaking, like a door ----
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        // A mirror swaps the left and right of the machine, whichever way it lies.
+        if (mirror == Mirror.NONE) return state;
+        return super.mirror(state, mirror).setValue(PART_X, 2 - state.getValue(PART_X));
+    }
+
+    // ---- The machine as a whole ----
+
+    /** Where a machine stands: the foot of its table, and the way it points. */
+    public record Machine(BlockPos foot, Direction facing) {
+        /** The position of a part. */
+        public BlockPos part(int x, int y, int z) {
+            return foot.relative(facing.getCounterClockWise(), x - 1).above(y).relative(facing, z);
+        }
+
+        /** The head of the table, where the patient lies. */
+        public BlockPos bed() {
+            return part(1, 0, 2);
+        }
+
+        /** Where the patient steps out: just past the foot of the table. */
+        public BlockPos exit() {
+            return foot.relative(facing.getOpposite());
+        }
+
+        /** The whole machine. */
+        public AABB box() {
+            return AABB.encapsulatingFullBlocks(part(0, 0, 0), part(2, 2, 2));
+        }
+
+        /** The space over the table, where a patient stands or lies. */
+        public AABB table() {
+            return AABB.encapsulatingFullBlocks(part(1, 0, 0), part(1, 2, 2));
+        }
+
+        boolean belongs(BlockState state, int x, int y, int z) {
+            return state.getBlock() instanceof SurgeryChamberBlock && state.getValue(FACING) == facing
+                    && state.getValue(PART_X) == x && state.getValue(PART_Y) == y && state.getValue(PART_Z) == z;
+        }
+
+        /** A Robosurgeon touching any part of the machine. */
+        @Nullable
+        public RobosurgeonBlockEntity robosurgeon(Level level) {
+            for (int x = 0; x < 3; x++) {
+                for (int y = 0; y < 3; y++) {
+                    for (int z = 0; z < 3; z++) {
+                        BlockPos pos = part(x, y, z);
+                        for (Direction side : Direction.values()) {
+                            if (level.getBlockEntity(pos.relative(side)) instanceof RobosurgeonBlockEntity surgeon) return surgeon;
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+    }
+
+    /** The machine this part belongs to. */
+    public static Machine machine(BlockState state, BlockPos pos) {
+        Direction facing = state.getValue(FACING);
+        BlockPos foot = pos.relative(facing.getCounterClockWise(), 1 - state.getValue(PART_X))
+                .below(state.getValue(PART_Y))
+                .relative(facing, -state.getValue(PART_Z));
+        return new Machine(foot.immutable(), facing);
+    }
+
+    // ---- Placing and breaking ----
 
     @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        BlockPos pos = context.getClickedPos();
         Level level = context.getLevel();
-        if (pos.getY() >= level.getMaxBuildHeight() - 1 || !level.getBlockState(pos.above()).canBeReplaced(context)) return null;
-        return defaultBlockState()
-                .setValue(FACING, context.getHorizontalDirection().getOpposite())
-                .setValue(HALF, DoubleBlockHalf.LOWER)
-                .setValue(OPEN, true);
+        Direction facing = context.getHorizontalDirection();
+        Machine machine = new Machine(context.getClickedPos(), facing);
+        for (int x = 0; x < 3; x++) {
+            for (int y = 0; y < 3; y++) {
+                for (int z = 0; z < 3; z++) {
+                    BlockPos pos = machine.part(x, y, z);
+                    if (pos.getY() >= level.getMaxBuildHeight() || !level.getBlockState(pos).canBeReplaced(context)
+                            || !level.isUnobstructed(part(facing, x, y, z), pos, CollisionContext.empty())) {
+                        if (!level.isClientSide && context.getPlayer() != null) {
+                            context.getPlayer().displayClientMessage(Component.translatable("ripperdoc.surgery.no_room"), true);
+                        }
+                        return null;
+                    }
+                }
+            }
+        }
+        return part(facing, 1, 0, 0);
     }
 
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
-        level.setBlock(pos.above(), state.setValue(HALF, DoubleBlockHalf.UPPER), Block.UPDATE_ALL);
-    }
-
-    @Override
-    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
-        if (state.getValue(HALF) == DoubleBlockHalf.LOWER) return true;
-        BlockState below = level.getBlockState(pos.below());
-        return below.is(this) && below.getValue(HALF) == DoubleBlockHalf.LOWER;
-    }
-
-    @Override
-    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbor, LevelAccessor level,
-                                     BlockPos pos, BlockPos neighborPos) {
-        DoubleBlockHalf half = state.getValue(HALF);
-        if (direction.getAxis() == Direction.Axis.Y && (half == DoubleBlockHalf.LOWER) == (direction == Direction.UP)) {
-            if (!neighbor.is(this) || neighbor.getValue(HALF) == half) return Blocks.AIR.defaultBlockState();
-            return state.setValue(OPEN, neighbor.getValue(OPEN)).setValue(FACING, neighbor.getValue(FACING));
-        }
-        return super.updateShape(state, direction, neighbor, level, pos, neighborPos);
-    }
-
-    @Override
-    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-        // In creative, breaking the top half shouldn't make the bottom half drop an item.
-        if (!level.isClientSide && player.isCreative() && state.getValue(HALF) == DoubleBlockHalf.UPPER) {
-            BlockPos below = pos.below();
-            BlockState belowState = level.getBlockState(below);
-            if (belowState.is(this) && belowState.getValue(HALF) == DoubleBlockHalf.LOWER) {
-                level.setBlock(below, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
-                level.levelEvent(player, 2001, below, Block.getId(belowState));
+        Machine machine = machine(state, pos);
+        for (int x = 0; x < 3; x++) {
+            for (int y = 0; y < 3; y++) {
+                for (int z = 0; z < 3; z++) {
+                    BlockPos part = machine.part(x, y, z);
+                    if (!part.equals(pos)) level.setBlock(part, part(machine.facing(), x, y, z), Block.UPDATE_ALL);
+                }
             }
         }
-        return super.playerWillDestroy(level, pos, state, player);
     }
 
-    // ---- The door ----
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock())) {
+            // One part gone takes the whole machine with it; only the broken part drops the item.
+            Machine machine = machine(state, pos);
+            for (int x = 0; x < 3; x++) {
+                for (int y = 0; y < 3; y++) {
+                    for (int z = 0; z < 3; z++) {
+                        BlockPos part = machine.part(x, y, z);
+                        if (!part.equals(pos) && machine.belongs(level.getBlockState(part), x, y, z)) {
+                            level.setBlock(part, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
+                        }
+                    }
+                }
+            }
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
+    // ---- The table ----
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        BlockPos lower = lowerPos(state, pos);
-        RobosurgeonBlockEntity surgeon = robosurgeon(level, lower);
-        if (surgeon != null && surgeon.isOperating()) {
-            if (!level.isClientSide) player.displayClientMessage(Component.translatable("ripperdoc.surgery.in_progress"), true);
-            return InteractionResult.sidedSuccess(level.isClientSide);
+        if (level.isClientSide || !(player instanceof ServerPlayer serverPlayer)) return InteractionResult.SUCCESS;
+        Machine machine = machine(state, pos);
+        RobosurgeonBlockEntity surgeon = machine.robosurgeon(level);
+        if (surgeon == null) {
+            player.displayClientMessage(Component.translatable("ripperdoc.surgery.no_robosurgeon"), true);
+        } else {
+            surgeon.onPatientLay(machine, serverPlayer);
         }
-
-        boolean open = !state.getValue(OPEN);
-        setOpen(level, lower, open);
-        if (!open && !level.isClientSide && surgeon != null) {
-            surgeon.onDoorClosed(lower, player instanceof ServerPlayer serverPlayer ? serverPlayer : null);
-        }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return InteractionResult.CONSUME;
     }
 
-    /** Opens or closes the door, given the position of the bottom half. */
-    public static void setOpen(Level level, BlockPos lower, boolean open) {
-        BlockState state = level.getBlockState(lower);
-        if (!(state.getBlock() instanceof SurgeryChamberBlock) || state.getValue(OPEN) == open) return;
-        level.setBlock(lower, state.setValue(OPEN, open), Block.UPDATE_CLIENTS | Block.UPDATE_IMMEDIATE);
-        BlockState upper = level.getBlockState(lower.above());
-        if (upper.getBlock() instanceof SurgeryChamberBlock) {
-            level.setBlock(lower.above(), upper.setValue(OPEN, open), Block.UPDATE_CLIENTS | Block.UPDATE_IMMEDIATE);
-        }
-        level.playSound(null, lower, open ? SoundEvents.IRON_DOOR_OPEN : SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1.0f, 1.0f);
+    @Override
+    public boolean isBed(BlockState state, BlockGetter level, BlockPos pos, @Nullable LivingEntity sleeper) {
+        return state.getValue(PART_X) == 1 && state.getValue(PART_Y) == 0 && state.getValue(PART_Z) == 2;
     }
 
-    public static BlockPos lowerPos(BlockState state, BlockPos pos) {
-        return state.getValue(HALF) == DoubleBlockHalf.LOWER ? pos : pos.below();
+    @Override
+    public Direction getBedDirection(BlockState state, LevelReader level, BlockPos pos) {
+        return state.getValue(FACING);
     }
 
-    /** The Robosurgeon sits right on top of the chamber. */
-    @Nullable
-    public static RobosurgeonBlockEntity robosurgeon(Level level, BlockPos lower) {
-        return level.getBlockEntity(lower.above(2)) instanceof RobosurgeonBlockEntity surgeon ? surgeon : null;
+    @Override
+    public void setBedOccupied(BlockState state, Level level, BlockPos pos, LivingEntity sleeper, boolean occupied) {
+        // Nothing to show: the Robosurgeon keeps track of who is on the table.
     }
 }

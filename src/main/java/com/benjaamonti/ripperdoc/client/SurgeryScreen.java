@@ -26,7 +26,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Shows the patient's body (the player's own, or whoever stands in the chamber), two columns of body parts with what's installed in each.
+ * Shows the patient's body (the player's own, or whoever was on the operating table), two columns of body parts with what's installed in each.
  * Click an installed implant to plan its removal; put new implants in the slots below.
  * The text under the slots says how the body would end up.
  */

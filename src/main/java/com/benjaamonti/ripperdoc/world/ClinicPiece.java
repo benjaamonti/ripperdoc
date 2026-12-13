@@ -22,7 +22,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
@@ -129,15 +128,19 @@ public class ClinicPiece extends ScatteredFeaturePiece {
             for (int z : new int[] {3, 7}) placeBlock(level, light, x, 5, z, box);
         }
 
-        // The operating corner: a surgery chamber facing the room, with the robosurgeon on top.
-        BlockState chamber = ModBlocks.SURGERY_CHAMBER.get().defaultBlockState()
-                .setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH);
-        placeBlock(level, chamber.setValue(SurgeryChamberBlock.HALF, DoubleBlockHalf.LOWER), 2, 1, 8, box);
-        placeBlock(level, chamber.setValue(SurgeryChamberBlock.HALF, DoubleBlockHalf.UPPER), 2, 2, 8, box);
-        placeBlock(level, facing(ModBlocks.ROBOSURGEON.get(), Direction.SOUTH), 2, 3, 8, box);
-        placeBlock(level, Blocks.IRON_BLOCK.defaultBlockState(), 1, 1, 8, box);
-        placeBlock(level, Blocks.BREWING_STAND.defaultBlockState(), 1, 2, 8, box);
-        placeBlock(level, Blocks.CAULDRON.defaultBlockState(), 3, 1, 8, box);
+        // The operating corner: the surgery machine along the left wall, its head at the back,
+        // with the robosurgeon against its side. The machine points into the building (+z here)
+        // and its parts run across to the left (-x here).
+        SurgeryChamberBlock chamber = ModBlocks.SURGERY_CHAMBER.get();
+        for (int px = 0; px < 3; px++) {
+            for (int py = 0; py < 3; py++) {
+                for (int pz = 0; pz < 3; pz++) {
+                    placeBlock(level, chamber.part(Direction.NORTH, px, py, pz), 3 - px, 1 + py, 6 + pz, box);
+                }
+            }
+        }
+        placeBlock(level, facing(ModBlocks.ROBOSURGEON.get(), Direction.SOUTH), 4, 1, 8, box);
+        placeBlock(level, Blocks.CAULDRON.defaultBlockState(), 5, 1, 8, box);
 
         // The bench: engineering table, parts box and the chest.
         placeBlock(level, facing(ModBlocks.ENGINEERING_TABLE.get(), Direction.SOUTH), 7, 1, 8, box);

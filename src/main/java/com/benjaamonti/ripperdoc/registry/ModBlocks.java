@@ -9,7 +9,6 @@ import com.benjaamonti.ripperdoc.machine.RadioPostBlock;
 import com.benjaamonti.ripperdoc.surgery.RobosurgeonBlock;
 import com.benjaamonti.ripperdoc.surgery.SurgeryChamberBlock;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.world.level.block.Block;
@@ -80,8 +79,8 @@ public final class ModBlocks {
 
     public static final DeferredItem<BlockItem> ROBOSURGEON_ITEM = ModItems.ITEMS.registerSimpleBlockItem(ROBOSURGEON);
 
-    public static final DeferredItem<DoubleHighBlockItem> SURGERY_CHAMBER_ITEM = ModItems.ITEMS.register("surgery_chamber",
-            () -> new DoubleHighBlockItem(SURGERY_CHAMBER.get(), new Item.Properties()));
+    public static final DeferredItem<BlockItem> SURGERY_CHAMBER_ITEM = ModItems.ITEMS.register("surgery_chamber",
+            () -> new BlockItem(SURGERY_CHAMBER.get(), new Item.Properties()));
 
     public static final DeferredItem<BlockItem> ENGINEERING_TABLE_ITEM = ModItems.ITEMS.registerSimpleBlockItem(ENGINEERING_TABLE);
     public static final DeferredItem<BlockItem> SCANNER_ITEM = ModItems.ITEMS.registerSimpleBlockItem(SCANNER);

@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/block","ambientocclusion":false,"render_type":"minecraft:cutout","textures":{"all":"ripperdoc:block/surgery_chamber","particle":"ripperdoc:block/surgery_chamber"},"elements":[]}

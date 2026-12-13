@@ -24,15 +24,18 @@ crafted from a book and redstone dust.
 3. **Build your own.** With a blueprint and the components it lists, the
    Engineering Table builds a fresh implant. Keep blueprints in a **Blueprint
    Archive** and spare parts in a **Component Box**.
-4. **Go under the knife.** Stack a **Robosurgeon** on top of a **Surgery
-   Chamber**, step inside and open it. Pick, for each body slot, what to install,
-   remove or replace, then close the doors and the surgery runs. Parts you take out
-   (natural ones included) go back to your inventory.
-5. **Operate on a friend.** Open the Robosurgeon while someone else stands in the
-   chamber and the plan is for their body. They agree by closing the door
-   themselves; if you close it, they get a message with what you planned. What comes
-   out of their body goes to them, and the parts you brought but didn't use stay in
-   the Robosurgeon for you to take back.
+4. **Go under the knife.** Put down a **Surgery Chamber**: a robotic operating
+   room, three blocks wide, high and long, that stretches out ahead of you from the
+   block you click. Place a **Robosurgeon** against it and open the Robosurgeon to
+   pick, for each body slot, what to install, remove or replace. Then lie down on
+   the table: the arms come down and the surgery runs. Getting off the table calls
+   it off. Parts you take out (natural ones included) go back to your inventory, and
+   you get up at the foot of the machine when it's done.
+5. **Operate on a friend.** Open the Robosurgeon while someone else is on the
+   table and the plan is for their body. They agree by lying down themselves; if
+   you try to start it, they get a message with what you planned. What comes out of
+   their body goes to them, and the parts you brought but didn't use stay in the
+   Robosurgeon for you to take back.
 
 ## How it works
 
@@ -171,8 +174,8 @@ crafted from a book and redstone dust.
   slow for a while. They won't put in broken parts or anything the surgery table would
   refuse. A spawn egg is in the creative tab.
 - **Clinics.** Some plains, meadows, forests, taigas, snowy plains, savannas and deserts
-  have a ripperdoc's clinic: one concrete room behind an iron door, with a surgery
-  chamber and robosurgeon, an engineering table, a parts box, a recovery bed and a chest
+  have a ripperdoc's clinic: one concrete room behind an iron door, with a robotic
+  surgery chamber and robosurgeon, an engineering table, a parts box, a recovery bed and a chest
   of components, neuropozyne and sometimes a scavenged implant. Its ripperdoc lives there
   for good and restocks every day. `/locate structure ripperdoc:clinic` finds one; a
   datapack can change where they appear (`data/ripperdoc/tags/worldgen/biome/has_structure/clinic.json`)

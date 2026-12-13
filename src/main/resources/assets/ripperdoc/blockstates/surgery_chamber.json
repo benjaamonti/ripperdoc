@@ -1,64 +1,409 @@
 {
-  "variants": {
-    "facing=north,half=lower,open=false": {
-      "model": "ripperdoc:block/surgery_chamber_lower_closed"
-    },
-    "facing=north,half=lower,open=true": {
-      "model": "ripperdoc:block/surgery_chamber_lower_open"
-    },
-    "facing=north,half=upper,open=false": {
-      "model": "ripperdoc:block/surgery_chamber_upper_closed"
-    },
-    "facing=north,half=upper,open=true": {
-      "model": "ripperdoc:block/surgery_chamber_upper_open"
-    },
-    "facing=east,half=lower,open=false": {
-      "model": "ripperdoc:block/surgery_chamber_lower_closed",
-      "y": 90
-    },
-    "facing=east,half=lower,open=true": {
-      "model": "ripperdoc:block/surgery_chamber_lower_open",
-      "y": 90
-    },
-    "facing=east,half=upper,open=false": {
-      "model": "ripperdoc:block/surgery_chamber_upper_closed",
-      "y": 90
-    },
-    "facing=east,half=upper,open=true": {
-      "model": "ripperdoc:block/surgery_chamber_upper_open",
-      "y": 90
-    },
-    "facing=south,half=lower,open=false": {
-      "model": "ripperdoc:block/surgery_chamber_lower_closed",
-      "y": 180
-    },
-    "facing=south,half=lower,open=true": {
-      "model": "ripperdoc:block/surgery_chamber_lower_open",
-      "y": 180
-    },
-    "facing=south,half=upper,open=false": {
-      "model": "ripperdoc:block/surgery_chamber_upper_closed",
-      "y": 180
-    },
-    "facing=south,half=upper,open=true": {
-      "model": "ripperdoc:block/surgery_chamber_upper_open",
-      "y": 180
-    },
-    "facing=west,half=lower,open=false": {
-      "model": "ripperdoc:block/surgery_chamber_lower_closed",
-      "y": 270
-    },
-    "facing=west,half=lower,open=true": {
-      "model": "ripperdoc:block/surgery_chamber_lower_open",
-      "y": 270
-    },
-    "facing=west,half=upper,open=false": {
-      "model": "ripperdoc:block/surgery_chamber_upper_closed",
-      "y": 270
-    },
-    "facing=west,half=upper,open=true": {
-      "model": "ripperdoc:block/surgery_chamber_upper_open",
-      "y": 270
-    }
+ "variants": {
+  "facing=south,part_x=0,part_y=0,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_0_0"
+  },
+  "facing=south,part_x=0,part_y=0,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_0_1"
+  },
+  "facing=south,part_x=0,part_y=0,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_0_2"
+  },
+  "facing=south,part_x=0,part_y=1,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_1_0"
+  },
+  "facing=south,part_x=0,part_y=1,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_1_1"
+  },
+  "facing=south,part_x=0,part_y=1,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_1_2"
+  },
+  "facing=south,part_x=0,part_y=2,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_2_0"
+  },
+  "facing=south,part_x=0,part_y=2,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_2_1"
+  },
+  "facing=south,part_x=0,part_y=2,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_2_2"
+  },
+  "facing=south,part_x=1,part_y=0,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_0_0"
+  },
+  "facing=south,part_x=1,part_y=0,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_0_1"
+  },
+  "facing=south,part_x=1,part_y=0,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_0_2"
+  },
+  "facing=south,part_x=1,part_y=1,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_1_0"
+  },
+  "facing=south,part_x=1,part_y=1,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_1_1"
+  },
+  "facing=south,part_x=1,part_y=1,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_1_2"
+  },
+  "facing=south,part_x=1,part_y=2,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_2_0"
+  },
+  "facing=south,part_x=1,part_y=2,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_2_1"
+  },
+  "facing=south,part_x=1,part_y=2,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_2_2"
+  },
+  "facing=south,part_x=2,part_y=0,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_0_0"
+  },
+  "facing=south,part_x=2,part_y=0,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_0_1"
+  },
+  "facing=south,part_x=2,part_y=0,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_0_2"
+  },
+  "facing=south,part_x=2,part_y=1,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_1_0"
+  },
+  "facing=south,part_x=2,part_y=1,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_1_1"
+  },
+  "facing=south,part_x=2,part_y=1,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_1_2"
+  },
+  "facing=south,part_x=2,part_y=2,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_2_0"
+  },
+  "facing=south,part_x=2,part_y=2,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_2_1"
+  },
+  "facing=south,part_x=2,part_y=2,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_2_2"
+  },
+  "facing=west,part_x=0,part_y=0,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_0_0",
+   "y": 90
+  },
+  "facing=west,part_x=0,part_y=0,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_0_1",
+   "y": 90
+  },
+  "facing=west,part_x=0,part_y=0,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_0_2",
+   "y": 90
+  },
+  "facing=west,part_x=0,part_y=1,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_1_0",
+   "y": 90
+  },
+  "facing=west,part_x=0,part_y=1,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_1_1",
+   "y": 90
+  },
+  "facing=west,part_x=0,part_y=1,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_1_2",
+   "y": 90
+  },
+  "facing=west,part_x=0,part_y=2,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_2_0",
+   "y": 90
+  },
+  "facing=west,part_x=0,part_y=2,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_2_1",
+   "y": 90
+  },
+  "facing=west,part_x=0,part_y=2,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_2_2",
+   "y": 90
+  },
+  "facing=west,part_x=1,part_y=0,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_0_0",
+   "y": 90
+  },
+  "facing=west,part_x=1,part_y=0,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_0_1",
+   "y": 90
+  },
+  "facing=west,part_x=1,part_y=0,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_0_2",
+   "y": 90
+  },
+  "facing=west,part_x=1,part_y=1,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_1_0",
+   "y": 90
+  },
+  "facing=west,part_x=1,part_y=1,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_1_1",
+   "y": 90
+  },
+  "facing=west,part_x=1,part_y=1,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_1_2",
+   "y": 90
+  },
+  "facing=west,part_x=1,part_y=2,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_2_0",
+   "y": 90
+  },
+  "facing=west,part_x=1,part_y=2,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_2_1",
+   "y": 90
+  },
+  "facing=west,part_x=1,part_y=2,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_2_2",
+   "y": 90
+  },
+  "facing=west,part_x=2,part_y=0,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_0_0",
+   "y": 90
+  },
+  "facing=west,part_x=2,part_y=0,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_0_1",
+   "y": 90
+  },
+  "facing=west,part_x=2,part_y=0,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_0_2",
+   "y": 90
+  },
+  "facing=west,part_x=2,part_y=1,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_1_0",
+   "y": 90
+  },
+  "facing=west,part_x=2,part_y=1,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_1_1",
+   "y": 90
+  },
+  "facing=west,part_x=2,part_y=1,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_1_2",
+   "y": 90
+  },
+  "facing=west,part_x=2,part_y=2,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_2_0",
+   "y": 90
+  },
+  "facing=west,part_x=2,part_y=2,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_2_1",
+   "y": 90
+  },
+  "facing=west,part_x=2,part_y=2,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_2_2",
+   "y": 90
+  },
+  "facing=north,part_x=0,part_y=0,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_0_0",
+   "y": 180
+  },
+  "facing=north,part_x=0,part_y=0,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_0_1",
+   "y": 180
+  },
+  "facing=north,part_x=0,part_y=0,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_0_2",
+   "y": 180
+  },
+  "facing=north,part_x=0,part_y=1,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_1_0",
+   "y": 180
+  },
+  "facing=north,part_x=0,part_y=1,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_1_1",
+   "y": 180
+  },
+  "facing=north,part_x=0,part_y=1,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_1_2",
+   "y": 180
+  },
+  "facing=north,part_x=0,part_y=2,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_2_0",
+   "y": 180
+  },
+  "facing=north,part_x=0,part_y=2,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_2_1",
+   "y": 180
+  },
+  "facing=north,part_x=0,part_y=2,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_2_2",
+   "y": 180
+  },
+  "facing=north,part_x=1,part_y=0,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_0_0",
+   "y": 180
+  },
+  "facing=north,part_x=1,part_y=0,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_0_1",
+   "y": 180
+  },
+  "facing=north,part_x=1,part_y=0,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_0_2",
+   "y": 180
+  },
+  "facing=north,part_x=1,part_y=1,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_1_0",
+   "y": 180
+  },
+  "facing=north,part_x=1,part_y=1,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_1_1",
+   "y": 180
+  },
+  "facing=north,part_x=1,part_y=1,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_1_2",
+   "y": 180
+  },
+  "facing=north,part_x=1,part_y=2,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_2_0",
+   "y": 180
+  },
+  "facing=north,part_x=1,part_y=2,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_2_1",
+   "y": 180
+  },
+  "facing=north,part_x=1,part_y=2,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_2_2",
+   "y": 180
+  },
+  "facing=north,part_x=2,part_y=0,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_0_0",
+   "y": 180
+  },
+  "facing=north,part_x=2,part_y=0,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_0_1",
+   "y": 180
+  },
+  "facing=north,part_x=2,part_y=0,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_0_2",
+   "y": 180
+  },
+  "facing=north,part_x=2,part_y=1,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_1_0",
+   "y": 180
+  },
+  "facing=north,part_x=2,part_y=1,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_1_1",
+   "y": 180
+  },
+  "facing=north,part_x=2,part_y=1,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_1_2",
+   "y": 180
+  },
+  "facing=north,part_x=2,part_y=2,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_2_0",
+   "y": 180
+  },
+  "facing=north,part_x=2,part_y=2,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_2_1",
+   "y": 180
+  },
+  "facing=north,part_x=2,part_y=2,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_2_2",
+   "y": 180
+  },
+  "facing=east,part_x=0,part_y=0,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_0_0",
+   "y": 270
+  },
+  "facing=east,part_x=0,part_y=0,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_0_1",
+   "y": 270
+  },
+  "facing=east,part_x=0,part_y=0,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_0_2",
+   "y": 270
+  },
+  "facing=east,part_x=0,part_y=1,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_1_0",
+   "y": 270
+  },
+  "facing=east,part_x=0,part_y=1,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_1_1",
+   "y": 270
+  },
+  "facing=east,part_x=0,part_y=1,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_1_2",
+   "y": 270
+  },
+  "facing=east,part_x=0,part_y=2,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_2_0",
+   "y": 270
+  },
+  "facing=east,part_x=0,part_y=2,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_2_1",
+   "y": 270
+  },
+  "facing=east,part_x=0,part_y=2,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_0_2_2",
+   "y": 270
+  },
+  "facing=east,part_x=1,part_y=0,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_0_0",
+   "y": 270
+  },
+  "facing=east,part_x=1,part_y=0,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_0_1",
+   "y": 270
+  },
+  "facing=east,part_x=1,part_y=0,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_0_2",
+   "y": 270
+  },
+  "facing=east,part_x=1,part_y=1,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_1_0",
+   "y": 270
+  },
+  "facing=east,part_x=1,part_y=1,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_1_1",
+   "y": 270
+  },
+  "facing=east,part_x=1,part_y=1,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_1_2",
+   "y": 270
+  },
+  "facing=east,part_x=1,part_y=2,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_2_0",
+   "y": 270
+  },
+  "facing=east,part_x=1,part_y=2,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_2_1",
+   "y": 270
+  },
+  "facing=east,part_x=1,part_y=2,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_1_2_2",
+   "y": 270
+  },
+  "facing=east,part_x=2,part_y=0,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_0_0",
+   "y": 270
+  },
+  "facing=east,part_x=2,part_y=0,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_0_1",
+   "y": 270
+  },
+  "facing=east,part_x=2,part_y=0,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_0_2",
+   "y": 270
+  },
+  "facing=east,part_x=2,part_y=1,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_1_0",
+   "y": 270
+  },
+  "facing=east,part_x=2,part_y=1,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_1_1",
+   "y": 270
+  },
+  "facing=east,part_x=2,part_y=1,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_1_2",
+   "y": 270
+  },
+  "facing=east,part_x=2,part_y=2,part_z=0": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_2_0",
+   "y": 270
+  },
+  "facing=east,part_x=2,part_y=2,part_z=1": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_2_1",
+   "y": 270
+  },
+  "facing=east,part_x=2,part_y=2,part_z=2": {
+   "model": "ripperdoc:block/surgery_chamber/part_2_2_2",
+   "y": 270
   }
+ }
 }

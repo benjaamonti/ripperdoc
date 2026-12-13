@@ -11,6 +11,7 @@ import java.util.Objects;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -22,19 +23,19 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 /**
  * Holds one person's surgery plan: the implants to put in, and the installed ones to take out.
- * The plan is for the planner's own body, or for whoever stood in the chamber below when they
- * opened the Robosurgeon. The operation runs when the patient closes the door of the chamber
+ * The plan is for the planner's own body, or for whoever was on the table of the Surgery Chamber
+ * when they opened the Robosurgeon. The operation runs when the patient lies down on the table
  * themselves, which is how they agree to someone else's plan.
  */
 public class RobosurgeonBlockEntity extends BlockEntity {
@@ -70,7 +71,7 @@ public class RobosurgeonBlockEntity extends BlockEntity {
     @Nullable
     private ServerPlayer patient;
     @Nullable
-    private BlockPos chamber;
+    private SurgeryChamberBlock.Machine chamber;
     private int cooldown;
 
     public RobosurgeonBlockEntity(BlockPos pos, BlockState state) {
@@ -113,13 +114,26 @@ public class RobosurgeonBlockEntity extends BlockEntity {
         return id == null || level == null ? null : level.getPlayerByUUID(id);
     }
 
-    /** The one player standing in the chamber below, if exactly one living thing is in it. */
+    /** The Surgery Chamber this Robosurgeon is placed against, if any. */
     @Nullable
-    public ServerPlayer occupant() {
-        if (!(level instanceof ServerLevel serverLevel)) return null;
-        List<LivingEntity> inside = serverLevel.getEntitiesOfClass(LivingEntity.class, chamberBox(worldPosition.below(2)),
-                LivingEntity::isAlive);
-        return inside.size() == 1 && inside.get(0) instanceof ServerPlayer player ? player : null;
+    public SurgeryChamberBlock.Machine chamber() {
+        if (level == null) return null;
+        for (Direction side : Direction.values()) {
+            BlockPos pos = worldPosition.relative(side);
+            BlockState state = level.getBlockState(pos);
+            if (state.getBlock() instanceof SurgeryChamberBlock) return SurgeryChamberBlock.machine(state, pos);
+        }
+        return null;
+    }
+
+    /** The one other player on the table of the chamber, if exactly one is there. */
+    @Nullable
+    public ServerPlayer occupant(Player opener) {
+        SurgeryChamberBlock.Machine machine = chamber();
+        if (machine == null || !(level instanceof ServerLevel serverLevel)) return null;
+        List<ServerPlayer> onTable = serverLevel.getEntitiesOfClass(ServerPlayer.class, machine.table(),
+                p -> p.isAlive() && p != opener && !p.isSpectator());
+        return onTable.size() == 1 ? onTable.get(0) : null;
     }
 
     // ---- Planning ----
@@ -135,7 +149,7 @@ public class RobosurgeonBlockEntity extends BlockEntity {
             player.displayClientMessage(Component.translatable("ripperdoc.surgery.busy", name), true);
             return;
         }
-        ServerPlayer occupant = occupant();
+        ServerPlayer occupant = occupant(player);
         Player patient = occupant != null ? occupant : player;
         startPlan(player, patient);
         boolean other = patient != player;
@@ -207,29 +221,28 @@ public class RobosurgeonBlockEntity extends BlockEntity {
 
     // ---- Operating ----
 
-    /** Called by the chamber below when its door closes. */
-    public void onDoorClosed(BlockPos lower, @Nullable ServerPlayer closer) {
-        if (isOperating() || cooldown > 0 || !(level instanceof ServerLevel serverLevel)) return;
-
-        List<LivingEntity> inside = serverLevel.getEntitiesOfClass(LivingEntity.class, chamberBox(lower), LivingEntity::isAlive);
-        if (inside.size() != 1 || !(inside.get(0) instanceof ServerPlayer player)) return;
-
+    /**
+     * Called when a player tries to lie down on the table of the chamber. Lying down yourself is how
+     * you agree to the plan; the operation starts right away.
+     */
+    public void onPatientLay(SurgeryChamberBlock.Machine machine, ServerPlayer player) {
+        if (!(level instanceof ServerLevel serverLevel)) return;
+        if (isOperating() || cooldown > 0) {
+            player.displayClientMessage(Component.translatable("ripperdoc.surgery.in_progress"), true);
+            return;
+        }
         if (!hasPlan()) {
             player.displayClientMessage(Component.translatable("ripperdoc.surgery.no_plan"), true);
             return;
         }
         if (!isSubject(player)) {
-            player.displayClientMessage(Component.translatable("ripperdoc.surgery.not_your_plan"), true);
-            if (closer != null && closer != player) closer.displayClientMessage(Component.translatable("ripperdoc.surgery.not_your_plan"), true);
-            return;
-        }
-        if (!isPlanner(player) && closer != player) {
-            // Someone else's plan: only the patient closing the door themselves agrees to it.
-            if (closer != null) {
-                closer.displayClientMessage(Component.translatable("ripperdoc.surgery.patient_closes", player.getDisplayName()), true);
+            if (isPlanner(player) && subject() instanceof ServerPlayer other) {
+                // The planner can't put someone else under: only the patient lying down agrees.
+                player.displayClientMessage(Component.translatable("ripperdoc.surgery.patient_closes", other.getDisplayName()), true);
+                other.sendSystemMessage(consentRequest(other));
+            } else {
+                player.displayClientMessage(Component.translatable("ripperdoc.surgery.not_your_plan"), true);
             }
-            player.sendSystemMessage(consentRequest(player));
-            SurgeryChamberBlock.setOpen(level, lower, true);
             return;
         }
         SurgeryPlan.Outcome outcome = preview(player);
@@ -245,11 +258,23 @@ public class RobosurgeonBlockEntity extends BlockEntity {
             player.displayClientMessage(Component.translatable("ripperdoc.surgery.nothing_to_do"), true);
             return;
         }
+        BlockPos bed = machine.bed();
+        boolean taken = serverLevel.getEntitiesOfClass(LivingEntity.class, machine.box(),
+                e -> e != player && e.getSleepingPos().filter(bed::equals).isPresent()).size() > 0;
+        if (taken) {
+            player.displayClientMessage(Component.translatable("ripperdoc.surgery.table_taken"), true);
+            return;
+        }
 
+        player.startSleeping(bed);
         patient = player;
-        chamber = lower.immutable();
+        chamber = machine;
         progress = 0;
         serverLevel.playSound(null, worldPosition, ModSounds.SURGERY_START.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
+    }
+
+    private boolean lyingOnTable(ServerPlayer player) {
+        return chamber != null && player.isSleeping() && player.getSleepingPos().filter(chamber.bed()::equals).isPresent();
     }
 
     /** Tells the patient who planned what for their body. */
@@ -282,22 +307,22 @@ public class RobosurgeonBlockEntity extends BlockEntity {
         if (cooldown > 0) cooldown--;
         if (progress < 0) return;
 
-        if (patient == null || chamber == null || !patient.isAlive() || patient.level() != level
-                || !chamberBox(chamber).intersects(patient.getBoundingBox())) {
+        // Getting up from the table (or being knocked off it) calls the operation off.
+        if (patient == null || chamber == null || !patient.isAlive() || patient.isRemoved() || patient.level() != level
+                || !lyingOnTable(patient)) {
             finish(false);
             return;
         }
 
-        if (progress >= HOLD_FROM && progress < OPERATE_AT) {
-            Vec3 center = Vec3.atBottomCenterOf(chamber).add(0, 1.0 / 16.0, 0);
-            if (patient.position().distanceToSqr(center) > 0.01) patient.teleportTo(center.x, center.y, center.z);
-            if ((progress - HOLD_FROM) % 10 == 0) {
-                level.playSound(null, chamber, ModSounds.SURGERY_CUT.get(), SoundSource.BLOCKS, 0.8f,
-                        0.9f + level.random.nextFloat() * 0.2f);
-            }
-            if ((progress - HOLD_FROM) % 10 == 0 && !CyberwareManager.isProtected(patient)) {
+        if (progress >= HOLD_FROM && progress < OPERATE_AT && (progress - HOLD_FROM) % 10 == 0) {
+            BlockPos bed = chamber.bed();
+            level.playSound(null, bed, ModSounds.SURGERY_CUT.get(), SoundSource.BLOCKS, 0.8f,
+                    0.9f + level.random.nextFloat() * 0.2f);
+            if (!CyberwareManager.isProtected(patient)) {
                 patient.invulnerableTime = 0;
                 patient.hurt(ModDamageTypes.source(level, ModDamageTypes.SURGERY), CUT_DAMAGE);
+                // Taking damage wakes a sleeper; the patient is strapped down, so back on the table.
+                if (patient.isAlive() && !patient.isSleeping()) patient.startSleeping(bed);
             }
         }
 
@@ -345,12 +370,12 @@ public class RobosurgeonBlockEntity extends BlockEntity {
             player.sendSystemMessage(Component.translatable("ripperdoc.surgery.failed",
                     failure.stack().getHoverName(), failure.reason().message()));
         }
-        level.playSound(null, chamber, ModSounds.SURGERY_CUT.get(), SoundSource.BLOCKS, 1.0f, 0.75f);
+        level.playSound(null, chamber.bed(), ModSounds.SURGERY_CUT.get(), SoundSource.BLOCKS, 1.0f, 0.75f);
         return true;
     }
 
     private void finish(boolean success) {
-        if (chamber != null) SurgeryChamberBlock.setOpen(level, chamber, true);
+        if (patient != null && chamber != null && patient.isAlive() && patient.level() == level) getUp(patient, chamber);
         if (level != null) {
             level.playSound(null, worldPosition, (success ? ModSounds.SURGERY_DONE : ModSounds.SURGERY_ABORTED).get(),
                     SoundSource.BLOCKS, 1.0f, 1.0f);
@@ -364,8 +389,23 @@ public class RobosurgeonBlockEntity extends BlockEntity {
         cooldown = COOLDOWN;
     }
 
-    private static AABB chamberBox(BlockPos lower) {
-        return new AABB(lower).expandTowards(0, 1, 0).deflate(0.05);
+    /** Takes the patient off the table and sets them down at the foot of the machine. */
+    private void getUp(ServerPlayer player, SurgeryChamberBlock.Machine machine) {
+        boolean lying = lyingOnTable(player);
+        if (lying) player.stopSleepInBed(true, true);
+        if (!lying && !machine.box().intersects(player.getBoundingBox())) return;
+        for (BlockPos spot : List.of(machine.exit(), machine.part(1, 3, 1))) {
+            Vec3 feet = Vec3.atBottomCenterOf(spot);
+            if (level.noCollision(player, player.getDimensions(Pose.STANDING).makeBoundingBox(feet))) {
+                player.teleportTo((ServerLevel) level, feet.x, feet.y, feet.z, machine.facing().toYRot(), 0);
+                return;
+            }
+        }
+    }
+
+    /** Stops an operation under way, for when the Robosurgeon is taken down. */
+    public void cancel() {
+        if (isOperating()) finish(false);
     }
 
     public void dropContents() {
