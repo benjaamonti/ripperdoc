@@ -9,8 +9,6 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -163,11 +161,7 @@ public class CyberZombie extends Zombie implements com.benjaamonti.ripperdoc.net
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Brute", isBrute());
         tag.putBoolean("Equipped", equipped);
-        ListTag list = new ListTag();
-        for (ItemStack stack : implants) {
-            if (!stack.isEmpty()) list.add(stack.save(registryAccess()));
-        }
-        tag.put("Implants", list);
+        tag.put("Implants", ChromedMobs.save(implants, registryAccess()));
     }
 
     @Override
@@ -175,10 +169,6 @@ public class CyberZombie extends Zombie implements com.benjaamonti.ripperdoc.net
         super.readAdditionalSaveData(tag);
         entityData.set(BRUTE, tag.getBoolean("Brute"));
         equipped = tag.getBoolean("Equipped");
-        implants = new ArrayList<>();
-        ListTag list = tag.getList("Implants", Tag.TAG_COMPOUND);
-        for (int i = 0; i < list.size(); i++) {
-            ItemStack.parse(registryAccess(), list.getCompound(i)).ifPresent(implants::add);
-        }
+        implants = ChromedMobs.load(tag, "Implants", registryAccess());
     }
 }

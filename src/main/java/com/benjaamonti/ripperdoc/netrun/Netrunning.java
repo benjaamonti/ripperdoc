@@ -386,6 +386,12 @@ public final class Netrunning {
             }
         }
         for (Breach breach : timedOut) failBreach(breach);
+
+        // Forget breaches that have worn off.
+        long time = event.getServer().overworld().getGameTime();
+        if (time % 20 == 0) {
+            EXPOSED.values().removeIf(exposure -> Math.max(exposure.iceDownUntil(), exposure.exposedUntil()) <= time);
+        }
     }
 
     @SubscribeEvent
