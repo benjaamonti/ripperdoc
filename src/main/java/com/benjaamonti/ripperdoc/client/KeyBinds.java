@@ -106,12 +106,12 @@ public final class KeyBinds {
         }
         while (SANDEVISTAN.consumeClick()) {
             if (Implants.isActive(player, ModItems.SANDEVISTAN)) {
-                PacketDistributor.sendToServer(ModNetwork.SandevistanToggle.INSTANCE);
+                PacketDistributor.sendToServer(ModNetwork.Action.Kind.SANDEVISTAN_TOGGLE.payload());
             }
         }
         while (CRAFTING.consumeClick()) {
             if (Implants.isActive(player, ModItems.FINE_MANIPULATORS)) {
-                PacketDistributor.sendToServer(ModNetwork.OpenCrafting.INSTANCE);
+                PacketDistributor.sendToServer(ModNetwork.Action.Kind.OPEN_CRAFTING.payload());
             }
         }
     }

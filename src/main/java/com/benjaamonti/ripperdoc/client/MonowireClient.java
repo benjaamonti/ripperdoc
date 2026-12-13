@@ -39,7 +39,7 @@ public final class MonowireClient {
 
         while (KeyBinds.MONOWIRE.consumeClick()) {
             if (mc.screen == null && (Grapple.canHold(player) || Grapple.state(player).hook != null)) {
-                PacketDistributor.sendToServer(ModNetwork.MonowireFire.INSTANCE);
+                PacketDistributor.sendToServer(ModNetwork.Action.Kind.MONOWIRE_FIRE.payload());
             }
         }
 
@@ -52,7 +52,7 @@ public final class MonowireClient {
             state.climbingUp = false;
             scrollTicks = 0;
         } else if (jumpDown && !jumpWasDown && mc.screen == null) {
-            PacketDistributor.sendToServer(ModNetwork.MonowireRelease.INSTANCE);
+            PacketDistributor.sendToServer(ModNetwork.Action.Kind.MONOWIRE_RELEASE.payload());
             state.hook = null;
             state.climbingUp = false;
             scrollTicks = 0;

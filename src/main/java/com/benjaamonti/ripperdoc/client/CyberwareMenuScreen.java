@@ -69,7 +69,7 @@ public class CyberwareMenuScreen extends Screen {
         }
         if (Implants.isActive(player, ModItems.FINE_MANIPULATORS)) {
             options.add(new Option(new ItemStack(ModItems.FINE_MANIPULATORS.get()), () -> {
-                PacketDistributor.sendToServer(ModNetwork.OpenCrafting.INSTANCE);
+                PacketDistributor.sendToServer(ModNetwork.Action.Kind.OPEN_CRAFTING.payload());
                 onClose();
             }, Kind.CRAFTING, -1, -1));
         }

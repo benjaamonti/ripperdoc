@@ -27,8 +27,8 @@ public final class ArmCannonClient {
     @javax.annotation.Nullable
     private static net.minecraft.network.protocol.common.custom.CustomPacketPayload shot(Player player) {
         if (Minecraft.getInstance().screen != null || !player.getMainHandItem().isEmpty()) return null;
-        if (Implants.isActive(player, ModItems.ARM_CANNON)) return ModNetwork.ArmCannonFire.INSTANCE;
-        if (Implants.isActive(player, ModItems.ARC_CANNON)) return ModNetwork.ArcCannonFire.INSTANCE;
+        if (Implants.isActive(player, ModItems.ARM_CANNON)) return ModNetwork.Action.Kind.ARM_CANNON_FIRE.payload();
+        if (Implants.isActive(player, ModItems.ARC_CANNON)) return ModNetwork.Action.Kind.ARC_CANNON_FIRE.payload();
         return null;
     }
 
@@ -56,12 +56,12 @@ public final class ArmCannonClient {
         if (player == null) return;
         while (KeyBinds.ARM_CANNON_MAGAZINE.consumeClick()) {
             if (mc.screen == null && !ArmCannon.installed(player).isEmpty()) {
-                PacketDistributor.sendToServer(ModNetwork.ArmCannonMagazine.INSTANCE);
+                PacketDistributor.sendToServer(ModNetwork.Action.Kind.ARM_CANNON_MAGAZINE.payload());
             }
         }
         while (KeyBinds.ARM_CANNON_CYCLE.consumeClick()) {
             if (mc.screen == null && !ArmCannon.installed(player).isEmpty()) {
-                PacketDistributor.sendToServer(ModNetwork.ArmCannonCycle.INSTANCE);
+                PacketDistributor.sendToServer(ModNetwork.Action.Kind.ARM_CANNON_CYCLE.payload());
             }
         }
     }
