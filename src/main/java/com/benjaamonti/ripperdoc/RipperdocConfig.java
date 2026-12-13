@@ -64,6 +64,7 @@ public final class RipperdocConfig {
     public static final ModConfigSpec.BooleanValue SANDEVISTAN_SLOWS_PLAYERS;
     public static final ModConfigSpec.IntValue ARC_CANNON_COOLDOWN;
     public static final ModConfigSpec.BooleanValue NETRUN_PVP;
+    public static final ModConfigSpec.BooleanValue GIVE_FIELD_MANUAL;
     public static final ModConfigSpec.IntValue NETRUN_RANGE;
     public static final ModConfigSpec.IntValue CYBERDECK_RAM;
     public static final ModConfigSpec.IntValue RAM_REGEN_SECONDS;
@@ -235,6 +236,12 @@ public final class RipperdocConfig {
         CHROMED_WARDEN_CHANCE = builder
                 .comment("Percent chance a warden summoned by a sculk shrieker is a Chromed Warden instead.")
                 .defineInRange("chromedWardenChance", 10.0, 0.0, 100.0);
+        builder.pop();
+
+        builder.comment("The Ripperdoc Field Manual, the in-game guide.").push("guide");
+        GIVE_FIELD_MANUAL = builder
+                .comment("Gives every player a field manual the first time they join a world.")
+                .define("giveOnFirstJoin", true);
         builder.pop();
 
         SPEC = builder.build();

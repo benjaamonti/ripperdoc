@@ -9,6 +9,7 @@ import com.benjaamonti.ripperdoc.fabrication.BlueprintItem;
 import com.benjaamonti.ripperdoc.fabrication.Components;
 import com.benjaamonti.ripperdoc.implant.ImplantTickers;
 import com.benjaamonti.ripperdoc.item.ExperienceCapsuleItem;
+import com.benjaamonti.ripperdoc.item.FieldManualItem;
 import com.benjaamonti.ripperdoc.item.KatanaItem;
 import com.benjaamonti.ripperdoc.item.MemoryEngramItem;
 import com.benjaamonti.ripperdoc.item.NeuropozyneItem;
@@ -93,6 +94,10 @@ public final class ModItems {
     /** Holds off cyberware rejection for a while. */
     public static final DeferredItem<NeuropozyneItem> NEUROPOZYNE = ITEMS.register("neuropozyne",
             () -> new NeuropozyneItem(new Item.Properties().stacksTo(16)));
+
+    /** The in-game guide. */
+    public static final DeferredItem<FieldManualItem> FIELD_MANUAL = ITEMS.register("field_manual",
+            () -> new FieldManualItem(new Item.Properties().stacksTo(1)));
 
     /** Raises maximum humanity for good. Only found in rare chests and on bosses. */
     public static final DeferredItem<MemoryEngramItem> MEMORY_ENGRAM = ITEMS.register("memory_engram",

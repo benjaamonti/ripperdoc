@@ -10,6 +10,10 @@ any other content mod.
 
 ## Getting started
 
+Every player gets a **Ripperdoc Field Manual** the first time they join a world (a
+server can turn that off). Use it to read about everything below in game; a new one is
+crafted from a book and redstone dust.
+
 1. **Find chrome.** Cyberzombies spawn at night like regular zombies and carry
    scavenged implants. Brutes are bigger and carry more. Some wear mirrorshades,
    a biker jacket or a trench coat, or swing a katana.
@@ -172,8 +176,9 @@ any other content mod.
   damage, the arm cannon's energy per shot and nugget damage and range, the Sandevistan's
   length, cooldown, radius, slowdown, energy and whether it slows players, whether players
   can hack other players, the netrunning range, cyberdeck RAM and RAM refill time, how fast implants wear,
-  whether implanted mobs spawn and how often elite brutes and chromed wardens turn up, and what happens
-  to implants when a player dies: keep them, drop them, or drop them with some worn.
+  whether implanted mobs spawn and how often elite brutes and chromed wardens turn up, what happens
+  to implants when a player dies (keep them, drop them, or drop them with some worn) and
+  whether new players get the field manual.
 
 ## Controls
 
