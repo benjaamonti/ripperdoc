@@ -72,6 +72,8 @@ public final class GuideScreen extends Screen {
                     List.of(KeyBinds.MONOWIRE, KeyBinds.ARM_CANNON_MAGAZINE, KeyBinds.ARM_CANNON_CYCLE)),
             new Chapter("netrunning", ModItems.CYBERDECK, List.of(ModItems.CYBERDECK, ModItems.RAMDECK,
                     ModItems.FIREWALL, ModItems.MILITARY_ICE, ModItems.BLACK_ICE), List.of(KeyBinds.NETRUN)),
+            new Chapter("pets", ModItems.PET_ARMOR_PLATING, List.of(ModItems.PET_ARMOR_PLATING, ModItems.PET_TITANIUM_JAW,
+                    ModItems.PET_LEG_SERVOS, ModItems.PET_NANITE_REGENERATOR), List.of()),
             new Chapter("controls", ModItems.HUDJACK, List.of(ModItems.HUDJACK, ModItems.SANDEVISTAN),
                     List.of(KeyBinds.MENU, KeyBinds.SANDEVISTAN)));
 

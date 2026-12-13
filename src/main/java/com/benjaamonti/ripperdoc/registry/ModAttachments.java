@@ -33,5 +33,13 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<com.benjaamonti.ripperdoc.grapple.Grapple.State>> GRAPPLE = ATTACHMENTS.register("grapple",
             () -> AttachmentType.builder(com.benjaamonti.ripperdoc.grapple.Grapple.State::new).build());
 
+    /** Implants put in a pet. Saved with the pet and synced so the plating shows on it. */
+    public static final Supplier<AttachmentType<com.benjaamonti.ripperdoc.pet.PetCyberware>> PET_CYBERWARE = ATTACHMENTS.register("pet_cyberware",
+            () -> AttachmentType.builder(() -> com.benjaamonti.ripperdoc.pet.PetCyberware.NONE)
+                    .serialize(com.benjaamonti.ripperdoc.pet.PetCyberware.CODEC)
+                    .sync((holder, to) -> to.connection != null && to.connection.hasChannel(SYNC_CHANNEL),
+                            com.benjaamonti.ripperdoc.pet.PetCyberware.STREAM_CODEC)
+                    .build());
+
     private ModAttachments() {}
 }

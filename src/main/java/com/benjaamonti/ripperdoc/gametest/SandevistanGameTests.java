@@ -93,7 +93,8 @@ public final class SandevistanGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", batch = "sandevistan", timeoutTicks = 100)
+    // In a batch of its own: another test's Sandevistan running nearby would slow the item too.
+    @GameTest(template = "empty", batch = "sandevistan_alone", timeoutTicks = 100)
     public static void sandevistanSlowsWhatIsAround(GameTestHelper helper) {
         ServerPlayer player = user(helper, 5000);
         Vec3 spot = helper.absoluteVec(new Vec3(0.5, 1, 0.5));

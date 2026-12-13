@@ -647,5 +647,21 @@
   "ripperdoc.guide.netrunning.text": "A **Cyberdeck** in your brain lets you hack implanted players and mobs in range and in sight. Point at a target and press %1$s for the quickhack menu. Each quickhack costs RAM, which refills over time; a **Ramdeck** adds more.\n\n**Breach Protocol** opens a code puzzle: pick codes one row and column at a time to match the daemons and bring the target's defenses down.\n\nA **Firewall**, **Military ICE** or **Black ICE** protects you. When someone is hacking you, press %1$s to trace them.",
   "ripperdoc.guide.controls": "Controls and HUD",
   "ripperdoc.guide.controls.text": "Hold %1$s to open the cyberware menu, where you switch implants on and off. With a **Sandevistan**, %2$s slows time around you.\n\nThe humanity and energy readout, the biomonitor and the map can be moved or hidden in the HUD editor, under Mods, Ripperdoc, Config. The energy readout needs a **Hudjack**, a hudlens or monovision.\n\nEvery key can be changed in Options, Controls, Key Binds, under Ripperdoc.",
-  "ripperdoc.configuration.wornDrops": "Dropped implants come worn"
+  "ripperdoc.configuration.wornDrops": "Dropped implants come worn",
+  "item.ripperdoc.pet_armor_plating": "Pet Armor Plating",
+  "item.ripperdoc.pet_armor_plating.desc": "Plates under the fur: +8 armor and +2 toughness.",
+  "item.ripperdoc.pet_titanium_jaw": "Pet Titanium Jaw",
+  "item.ripperdoc.pet_titanium_jaw.desc": "Bites deal 4 more damage. Only fits pets that attack.",
+  "item.ripperdoc.pet_leg_servos": "Pet Leg Servos",
+  "item.ripperdoc.pet_leg_servos.desc": "Moves 30% faster.",
+  "item.ripperdoc.pet_nanite_regenerator": "Pet Nanite Regenerator",
+  "item.ripperdoc.pet_nanite_regenerator.desc": "Heals half a heart every 2 seconds.",
+  "ripperdoc.pet.tooltip": "Use it on a tamed pet of yours. Shears while sneaking take the last implant out.",
+  "ripperdoc.pet.installed": "%1$s installed in %2$s",
+  "ripperdoc.pet.removed": "%1$s taken out of %2$s",
+  "ripperdoc.pet.not_yours": "%s isn't your pet",
+  "ripperdoc.pet.already": "%s already has that implant",
+  "ripperdoc.pet.doesnt_fit": "That implant doesn't fit %s",
+  "ripperdoc.guide.pets": "Pet Implants",
+  "ripperdoc.guide.pets.text": "Tamed pets can take implants too. Use one on your own pet and it goes in at once, no surgery needed. Each pet takes one of each kind.\n\n**Pet Armor Plating** adds armor, the **Pet Titanium Jaw** makes bites hurt more (only on pets that fight, like wolves), **Pet Leg Servos** make it faster and the **Pet Nanite Regenerator** slowly heals it.\n\nSneak and use shears on the pet to take the last implant out. When a pet dies, its implants drop."
 }
