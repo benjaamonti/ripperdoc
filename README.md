@@ -5,8 +5,13 @@
 Augment your body with cyberware: cybernetic limbs, organ replacements, sensory
 implants, and the surgery needed to install them.
 
-Ripperdoc is a NeoForge mod for **Minecraft 1.21.1**. It does not require Create or
-any other content mod.
+Ripperdoc is a NeoForge mod for **Minecraft 1.21.1** and **Minecraft 26.3**. It does
+not require Create or any other content mod.
+
+Download the jar for your Minecraft version from the
+[releases page](https://github.com/benjaamonti/ripperdoc/releases):
+`ripperdoc-<version>+1.21.1.jar` for 1.21.1 or `ripperdoc-<version>+26.3.jar` for 26.3.
+Each one only loads on its own version.
 
 ## Getting started
 
