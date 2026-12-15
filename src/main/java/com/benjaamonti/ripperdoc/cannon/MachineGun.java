@@ -6,6 +6,7 @@ import com.benjaamonti.ripperdoc.cannon.ArmCannon.Shot;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareManager;
 import com.benjaamonti.ripperdoc.implant.Cooldowns;
 import com.benjaamonti.ripperdoc.registry.ModAttachments;
+import com.benjaamonti.ripperdoc.registry.ModDataComponents;
 import com.benjaamonti.ripperdoc.registry.ModItems;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
@@ -23,7 +24,8 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 /**
  * The arm machine gun: fires arrows, or mini missiles, from the same kind of magazine as the arm cannon
- * for as long as right-click is held. Arrows come out every couple of ticks and hit for a little each;
+ * for as long as right-click is held, moving on to the next loaded slot when one runs dry. Arrows come out every
+ * tick and hit for a little each;
  * they don't give the target the usual short invulnerability after a hit, so the whole burst lands.
  */
 @EventBusSubscriber(modid = Ripperdoc.MOD_ID)
@@ -47,11 +49,13 @@ public final class MachineGun {
         if (gun.isEmpty() || !ArmWeapon.MACHINE_GUN.isActive(player)) return Shot.NOT_INSTALLED;
 
         NonNullList<ItemStack> items = ArmWeapon.magazine(gun);
-        ItemStack ammo = items.get(ArmWeapon.selected(gun));
-        if (!ArmWeapon.MACHINE_GUN.isAmmo(ammo)) {
+        int slot = loadedSlot(items, ArmWeapon.selected(gun));
+        if (slot < 0) {
             player.displayClientMessage(Component.translatable("ripperdoc.arm_cannon.empty"), true);
             return Shot.EMPTY;
         }
+        if (slot != ArmWeapon.selected(gun)) select(player, gun, slot, items.get(slot));
+        ItemStack ammo = items.get(slot);
 
         long now = player.level().getGameTime();
         if (!Cooldowns.isReady(gun, ArmWeapon.SHOT, now)) return Shot.COOLING_DOWN;
@@ -68,8 +72,28 @@ public final class MachineGun {
         Cooldowns.start(gun, ArmWeapon.SHOT, now, interval(ammo));
         if (!free) ammo.shrink(1);
         ArmWeapon.storeMagazine(gun, items);
+        // A slot that just ran dry hands over to the next loaded one, so the burst keeps going.
+        if (ammo.isEmpty()) {
+            int next = loadedSlot(items, slot);
+            if (next >= 0) select(player, gun, next, items.get(next));
+        }
         player.syncData(ModAttachments.CYBERWARE);
         return Shot.FIRED;
+    }
+
+    /** The selected slot if it holds rounds, otherwise the next one that does, or -1 when the magazine is empty. */
+    static int loadedSlot(NonNullList<ItemStack> items, int selected) {
+        for (int step = 0; step < ArmWeapon.SLOTS; step++) {
+            int slot = (selected + step) % ArmWeapon.SLOTS;
+            if (ArmWeapon.MACHINE_GUN.isAmmo(items.get(slot))) return slot;
+        }
+        return -1;
+    }
+
+    private static void select(ServerPlayer player, ItemStack gun, int slot, ItemStack ammo) {
+        gun.set(ModDataComponents.ARM_CANNON_SELECTED.get(), slot);
+        player.displayClientMessage(Component.translatable("ripperdoc.arm_cannon.selected", gun.getHoverName(),
+                ammo.getHoverName(), ammo.getCount()), true);
     }
 
     /** Ticks until the next round. */

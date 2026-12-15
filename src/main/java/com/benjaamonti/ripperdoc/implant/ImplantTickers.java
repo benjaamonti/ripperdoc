@@ -1,6 +1,5 @@
 package com.benjaamonti.ripperdoc.implant;
 
-import com.benjaamonti.ripperdoc.cyberware.CyberwareData;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareManager;
 import com.benjaamonti.ripperdoc.registry.ModDamageTypes;
 import com.benjaamonti.ripperdoc.registry.ModEffects;
@@ -79,26 +78,28 @@ public final class ImplantTickers {
 
     // ---- Metabolic generator ----
 
-    /** Seconds of full production that use up one point of food. */
-    public static final int METABOLIC_SECONDS_PER_FOOD = 54;
-    private static final int METABOLIC_STARVING_PRODUCTION = 2;
+    /** Energy a second while there's food to burn. */
+    public static final int METABOLIC_OUTPUT = 40;
+    /** Energy a second on an empty stomach: a trickle, so a starving body isn't left with nothing. */
+    public static final int METABOLIC_STARVING_OUTPUT = 4;
+    /** Energy the body gets out of one point of food (or saturation). */
+    public static final int METABOLIC_ENERGY_PER_FOOD = 2000;
 
     public static int metabolicProduction(Player player, ItemStack stack) {
-        if (player.getFoodData().getFoodLevel() <= 0) return METABOLIC_STARVING_PRODUCTION;
-        // Nothing to burn food for when every battery is full.
-        CyberwareData data = CyberwareManager.data(player);
-        if (data.energyCapacity() > 0 && data.storedEnergy() >= data.energyCapacity()) return 0;
-        return 25;
+        return player.getFoodData().getFoodLevel() <= 0 ? METABOLIC_STARVING_OUTPUT : METABOLIC_OUTPUT;
     }
 
+    /**
+     * Burns food for the energy the body actually took from the generator in the last second, like hunger does for
+     * running and fighting: saturation first, then the food bar. What had nowhere to go costs nothing, and the free
+     * sources (sunlight, turbines) are counted as used first.
+     */
     public static void metabolic(ServerPlayer player, ItemStack stack, boolean active) {
-        if (!active || player.getAbilities().invulnerable || metabolicProduction(player, stack) < 25) return;
-        ImplantState state = Implants.state(player);
-        if (++state.metabolicSeconds >= METABOLIC_SECONDS_PER_FOOD) {
-            state.metabolicSeconds = 0;
-            FoodData food = player.getFoodData();
-            food.setFoodLevel(Math.max(0, food.getFoodLevel() - 1));
-        }
+        if (!active || player.getAbilities().invulnerable) return;
+        int given = metabolicProduction(player, stack);
+        if (given < METABOLIC_OUTPUT) return;
+        int used = Math.max(0, given - Implants.state(player).lastWastedEnergy);
+        if (used > 0) player.causeFoodExhaustion(used * 4.0f / METABOLIC_ENERGY_PER_FOOD);
     }
 
     // ---- Others ----

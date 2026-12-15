@@ -209,9 +209,11 @@ public final class RipperdocConfig {
         builder.pop();
 
         builder.comment("The arm machine gun in a cyberarm. It fires arrows and mini missiles while right-click is held.").push("armMachineGun");
-        MACHINE_GUN_ENERGY = builder.comment("Energy spent on each shot.").defineInRange("energyPerShot", 2, 0, 10000);
-        MACHINE_GUN_ARROW_INTERVAL = builder.comment("Ticks (20 a second) between arrows.").defineInRange("arrowIntervalTicks", 2, 1, 1200);
-        MACHINE_GUN_MISSILE_INTERVAL = builder.comment("Ticks between mini missiles.").defineInRange("miniMissileIntervalTicks", 8, 1, 1200);
+        // New key names, so worlds that saved the old slower defaults get the new ones.
+        MACHINE_GUN_ENERGY = builder.comment("Energy spent on each round.").defineInRange("energyPerRound", 1, 0, 10000);
+        MACHINE_GUN_ARROW_INTERVAL = builder.comment("Ticks (20 a second) between arrows. 1 fires every tick.")
+                .defineInRange("ticksBetweenArrows", 1, 1, 1200);
+        MACHINE_GUN_MISSILE_INTERVAL = builder.comment("Ticks between mini missiles.").defineInRange("ticksBetweenMiniMissiles", 2, 1, 1200);
         MACHINE_GUN_ARROW_DAMAGE = builder.comment("Damage of each arrow before armor. Arrows from the machine gun don't leave the",
                 "short time a creature can't be hurt again, so every arrow counts.").defineInRange("arrowDamage", 2.0, 0.0, 100.0);
         builder.pop();

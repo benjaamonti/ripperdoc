@@ -344,7 +344,7 @@ public final class ModItems {
 
     public static final DeferredItem<ImplantItem> THREAT_MATRIX = implant("threat_matrix", BodySlot.BRAIN, b -> b
             .humanity(8)
-            .energyUse(8));
+            .energyUse(4));
 
     public static final DeferredItem<ImplantItem> CRANIAL_BROADCASTER = implant("cranial_broadcaster", BodySlot.BRAIN, b -> b
             .humanity(2)
@@ -371,7 +371,7 @@ public final class ModItems {
 
     public static final DeferredItem<ImplantItem> BLACK_ICE = implant("black_ice", BodySlot.BRAIN, b -> b
             .humanity(7)
-            .energyUse(3)
+            .energyUse(2)
             .incompatibleWith(FIREWALL_ID)
             .incompatibleWith(MILITARY_ICE_ID));
 
@@ -387,13 +387,13 @@ public final class ModItems {
     /** Faster thinking: quicker swings, more experience from orbs and a little extra RAM. */
     public static final DeferredItem<ImplantItem> NEURAL_PROCESSOR = implant("neural_processor", BodySlot.BRAIN, b -> b
             .humanity(6)
-            .energyUse(3)
+            .energyUse(2)
             .attribute(Attributes.ATTACK_SPEED, 0.5, Operation.ADD_VALUE));
 
     /** Reflex booster: sometimes sidesteps a blow and dashes out of the way. */
     public static final DeferredItem<ImplantItem> KERENZIKOV = implant("kerenzikov", BodySlot.BRAIN, b -> b
             .humanity(8)
-            .energyUse(4)
+            .energyUse(2)
             .incompatibleWith(BERSERK_ID)
             .incompatibleWith(SANDEVISTAN_ID));
 
@@ -415,7 +415,7 @@ public final class ModItems {
     /** Blinks you away from incoming arrows and other projectiles. */
     public static final DeferredItem<ImplantItem> EYE_OF_DEFENDER = implant("eye_of_defender", BodySlot.BRAIN, b -> b
             .humanity(6)
-            .energyUse(5)
+            .energyUse(3)
             .toggleable());
 
     /** Shifts you to another dimension instead of taking a hit, then brings you back. */
@@ -427,7 +427,7 @@ public final class ModItems {
     /** Only the chromed warden carries one; there's no recipe. */
     public static final DeferredItem<ImplantItem> SONAR_IMPLANT = implant("sonar_implant", BodySlot.BRAIN, b -> b
             .humanity(6)
-            .energyUse(3)
+            .energyUse(2)
             .toggleable());
 
     /** Only a cyberpsycho carries one; there's no recipe. Each kill heals you and drives you on. */
@@ -451,17 +451,17 @@ public final class ModItems {
 
     public static final DeferredItem<ImplantItem> PLATELET_DISPATCHER = implant("platelet_dispatcher", BodySlot.HEART, b -> b
             .humanity(5)
-            .energyUse(3)
+            .energyUse(2)
             .onSecond(ImplantTickers::platelets));
 
     public static final DeferredItem<ImplantItem> STEM_CELL_SYNTHESIZER = implant("stem_cell_synthesizer", BodySlot.HEART, b -> b
             .humanity(15)
-            .energyUse(7)
+            .energyUse(4)
             .onSecond(ImplantTickers::stemCells));
 
     public static final DeferredItem<ImplantItem> CARDIOVASCULAR_COUPLER = implant("cardiovascular_coupler", BodySlot.HEART, b -> b
             .humanity(10)
-            .energyProduction(5)
+            .energyProduction(8)
             .incompatibleWith(CYBERHEART_ID));
 
     // ---- Lungs ----
@@ -481,7 +481,7 @@ public final class ModItems {
     /** Burns food for energy. */
     public static final DeferredItem<ImplantItem> METABOLIC_GENERATOR = implant("metabolic_generator", BodySlot.ORGANS, b -> b
             .humanity(5)
-            .energyProduction(25)
+            .energyProduction(ImplantTickers.METABOLIC_OUTPUT)
             .toggleable()
             .producer(ImplantTickers::metabolicProduction)
             .onSecond(ImplantTickers::metabolic));
@@ -524,7 +524,7 @@ public final class ModItems {
 
     public static final DeferredItem<ImplantItem> SOLARSKIN = implant("solarskin", BodySlot.SKIN, b -> b
             .humanity(12)
-            .energyProduction(4)
+            .energyProduction(8)
             .producesWhen(ImplantTickers::inSunlight));
 
     public static final DeferredItem<ImplantItem> SUBDERMAL_SPIKES = implant("subdermal_spikes", BodySlot.SKIN, b -> b
@@ -536,7 +536,7 @@ public final class ModItems {
     /** Gives back humanity, but needs a steady supply of power to keep the immune system in check. */
     public static final DeferredItem<ImplantItem> IMMUNOSUPPRESSANT = implant("immunosuppressant", BodySlot.SKIN, b -> b
             .humanity(-25)
-            .energyUse(10)
+            .energyUse(5)
             .onSecond(ImplantTickers::immunosuppressant));
 
     // Skin upgrades adapted from Cybernetics.
@@ -561,7 +561,7 @@ public final class ModItems {
     /** Camouflage skin: invisible while switched on, at a steep energy cost. */
     public static final DeferredItem<ImplantItem> SYNTHETIC_CHROMATOPHORES = implant("synthetic_chromatophores", BodySlot.SKIN, b -> b
             .humanity(8)
-            .energyUse(15)
+            .energyUse(6)
             .toggleable()
             .onSecond(com.benjaamonti.ripperdoc.implant.SkinUpgrades::chromatophores));
 
@@ -613,7 +613,7 @@ public final class ModItems {
     public static final DeferredItem<ImplantItem> MYOMER_MUSCLE = implant("myomer_muscle", BodySlot.MUSCLE, b -> b
             .essential(Essential.MUSCLE)
             .humanity(15)
-            .energyUse(3)
+            .energyUse(2)
             .attribute(Attributes.MOVEMENT_SPEED, 0.3, Operation.ADD_MULTIPLIED_BASE)
             .attribute(Attributes.ATTACK_DAMAGE, 3.0, Operation.ADD_VALUE));
 
@@ -655,7 +655,7 @@ public final class ModItems {
      */
     public static final DeferredItem<ImplantItem> LINEAR_FRAME = implant("linear_frame", BodySlot.BONE, b -> b
             .humanity(15)
-            .energyUse(10)
+            .energyUse(5)
             .attribute(Attributes.MAX_HEALTH, 8.0, Operation.ADD_VALUE)
             .attribute(Attributes.KNOCKBACK_RESISTANCE, 0.6, Operation.ADD_VALUE)
             .attribute(Attributes.BLOCK_BREAK_SPEED, 0.5, Operation.ADD_MULTIPLIED_BASE)
@@ -840,7 +840,7 @@ public final class ModItems {
     private static DeferredItem<ImplantItem> mantisBlade(String name, int humanity) {
         return implant(name, BodySlot.HAND, b -> handTool(b, name)
                 .humanity(humanity)
-                .energyUse(6)
+                .energyUse(3)
                 .toggleable());
     }
 

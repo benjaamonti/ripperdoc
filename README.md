@@ -57,7 +57,8 @@ crafted from a book and redstone dust.
   always get an arm put back.
 - **Energy.** Some implants produce energy (metabolic generator, solarskin,
   cardiovascular coupler), some store it (internal battery, marrow batteries,
-  ultradense capacitor) and some need it to work. Implants without power stop giving
+  ultradense capacitor) and some need it to work. The metabolic generator only burns
+  food for the energy your implants actually use, like walking burns hunger. Implants without power stop giving
   their bonuses. Cyberlimbs without power still move, so you can always eat, open things
   and reach a charger, but an arm mines at a third of the speed and hits for half (both
   set in the server config), and a leg drags. Parts that keep you alive, like the
@@ -73,8 +74,8 @@ crafted from a book and redstone dust.
   stops and **iridium poisoning** turns your hearts purple and hurts you until you load
   another. A full borg's reactor is part of the body, so it needs no cells and never
   poisons you. The **Iridium Arterial Turbine**,
-  rebuilt from an arterial turbine with an ingot, makes nothing standing still, 4 a
-  second walking, 8 running, swimming, climbing or jumping and 14 while fighting.
+  rebuilt from an arterial turbine with an ingot, makes nothing standing still, 6 a
+  second walking, 11 running, swimming, climbing or jumping and 18 while fighting.
 - **Humanity.** Every implant costs humanity, and scavenged implants cost more.
   Upgrades mounted in a cyberarm or cyberleg cost no extra humanity, since the limb
   already paid for them. A rare **Memory Engram**, found in ancient city, end city,
@@ -105,8 +106,10 @@ crafted from a book and redstone dust.
   rockets and TNT take longer. The ammo stays loaded in the implant, even when it's
   taken out.
 - **Arm machine gun.** Takes the cannon's place in a cyberarm and keeps firing arrows,
-  or mini missiles, while right-click is held. Its arrows leave no invulnerable time
-  on what they hit, so the whole burst lands.
+  or mini missiles, while right-click is held, with no cooldown: twenty arrows or ten
+  mini missiles a second, one energy each. When the selected ammo runs out it moves on
+  to the next loaded slot. Its arrows leave no invulnerable time on what they hit, so
+  the whole burst lands.
 - **Missiles.** Crafted from a titanium ingot, iron, solid-state circuitry and TNT
   (four at a time) for the arm cannon, and mini missiles from a titanium ingot, iron
   nuggets, solid-state circuitry and gunpowder (sixteen at a time) for the machine
@@ -343,7 +346,7 @@ crafted from a book and redstone dust.
   thresholds and whether the last stage kills, the base energy capacity,
   implants that are disabled on the server, the monowire's range, energy per shot,
   damage and pull speed, the arm cannon's energy per shot, nugget damage and range and
-  its two recharge times, the machine gun's energy per shot, arrow damage and fire rate,
+  its two recharge times, the machine gun's energy per round, arrow damage and fire rate,
   the missiles' blast sizes and whether they break blocks or hurt the shooter, the Sandevistan's
   length, cooldown, radius, slowdown, energy and whether it slows players, whether players
   can hack other players, the netrunning range, cyberdeck RAM and RAM refill time, how fast implants wear,

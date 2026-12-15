@@ -70,7 +70,8 @@ public final class CyberwareGameTests {
             for (int i = 0; i < 3; i++) CyberwareManager.tickSecond(player);
 
             CyberwareData data = CyberwareManager.data(player);
-            helper.assertValueEqual(data.storedEnergy(), 75, "stored energy after 3 seconds");
+            helper.assertValueEqual(data.storedEnergy(), 3 * com.benjaamonti.ripperdoc.implant.ImplantTickers.METABOLIC_OUTPUT,
+                    "stored energy after 3 seconds");
             helper.assertValueEqual(data.energyCapacity(), 3000, "capacity");
             helper.assertValueEqual(data.humanity(), 90, "humanity");
         });
@@ -302,7 +303,9 @@ public final class CyberwareGameTests {
             CyberwareManager.install(player, stack(ModItems.CRANIAL_BROADCASTER.get()));
             CyberwareManager.install(player, stack(ModItems.CYBERHEART.get()), true);
             // Enough for the heart and the threat matrix, not for everything.
-            CyberwareManager.data(player).setStoredEnergy(10);
+            int heart = ModItems.CYBERHEART.get().energyUse();
+            int threatMatrix = ModItems.THREAT_MATRIX.get().energyUse();
+            CyberwareManager.data(player).setStoredEnergy(heart + threatMatrix);
             CyberwareManager.tickSecond(player);
 
             CyberwareData data = CyberwareManager.data(player);

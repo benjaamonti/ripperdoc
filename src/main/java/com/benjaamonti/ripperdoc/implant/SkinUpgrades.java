@@ -37,10 +37,10 @@ public final class SkinUpgrades {
 
     // ---- Arterial turbine ----
 
-    public static final int TURBINE_STILL = 1;
-    public static final int TURBINE_WALK = 3;
-    public static final int TURBINE_EXERTION = 5;
-    public static final int TURBINE_STRAIN = 8;
+    public static final int TURBINE_STILL = 2;
+    public static final int TURBINE_WALK = 4;
+    public static final int TURBINE_EXERTION = 7;
+    public static final int TURBINE_STRAIN = 10;
 
     /** Energy a second: more while moving, more again sprinting or swimming, most when hurt or falling. */
     public static int turbine(Player player, ItemStack stack) {

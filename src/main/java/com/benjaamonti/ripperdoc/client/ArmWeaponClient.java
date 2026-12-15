@@ -94,6 +94,8 @@ public final class ArmWeaponClient {
     @Nullable
     private static Map.Entry<ItemStack, String> timer(Player player) {
         ArmWeapon weapon = ArmWeapon.of(player);
+        // The machine gun fires as fast as it's held: there's no recharge to show.
+        if (weapon == ArmWeapon.MACHINE_GUN) return null;
         if (weapon != null) return Map.entry(weapon.installed(player), ArmWeapon.SHOT);
         if (!CyberwareManager.data(player).isInitialized()) return null;
         ItemStack arc = CyberwareManager.data(player).findInstalled(ModItems.ARC_CANNON.get());

@@ -10,10 +10,10 @@ import net.minecraft.world.item.Item;
  * Arm bonuses: attack damage and mining speed. Leg bonuses: movement speed and jump strength.
  */
 public enum LimbTier {
-    COPPER(30, 10, 0, 0, 0, 0, 0),
-    IRON(25, 10, 0.5, 0.25, 0.05, 0.025, 0),
-    TITANIUM(20, 10, 1.0, 0.5, 0.08, 0.05, 1),
-    IRIDIUM(15, 10, 1.5, 0.75, 0.11, 0.075, 2);
+    COPPER(30, 3, 0, 0, 0, 0, 0),
+    IRON(25, 2, 0.5, 0.25, 0.05, 0.025, 0),
+    TITANIUM(20, 2, 1.0, 0.5, 0.08, 0.05, 1),
+    IRIDIUM(15, 1, 1.5, 0.75, 0.11, 0.075, 2);
 
     private final int humanity;
     private final int energyUse;

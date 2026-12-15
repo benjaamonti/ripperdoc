@@ -10,9 +10,6 @@ import net.minecraft.world.effect.MobEffect;
  * Lost when the player logs out or respawns, which just restarts the timers.
  */
 public final class ImplantState {
-    /** Seconds of production the metabolic generator has made since it last used up food. */
-    public int metabolicSeconds;
-
     /** Seconds the platelet dispatcher has been waiting to heal. */
     public int plateletSeconds;
 

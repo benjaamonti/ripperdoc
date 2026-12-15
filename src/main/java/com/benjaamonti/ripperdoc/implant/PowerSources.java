@@ -86,6 +86,8 @@ public final class PowerSources {
         if (player.getAbilities().invulnerable) return;
         int fuel = fuel(stack);
         if (fuel > 0) {
+            // Shut down (jammed by a quickhack, or broken) it gives nothing, so it burns nothing.
+            if (!active) return;
             int given = Math.min(RipperdocConfig.get(RipperdocConfig.REACTOR_OUTPUT), fuel);
             int used = Math.max(0, given - Implants.state(player).lastWastedEnergy);
             if (used <= 0) return;
@@ -133,9 +135,9 @@ public final class PowerSources {
 
     // ---- Iridium arterial turbine ----
 
-    public static final int IRIDIUM_TURBINE_WALK = 4;
-    public static final int IRIDIUM_TURBINE_EXERTION = 8;
-    public static final int IRIDIUM_TURBINE_COMBAT = 14;
+    public static final int IRIDIUM_TURBINE_WALK = 6;
+    public static final int IRIDIUM_TURBINE_EXERTION = 11;
+    public static final int IRIDIUM_TURBINE_COMBAT = 18;
     /** Ticks after a blow, given or taken, that still count as fighting. */
     public static final int COMBAT_TICKS = 60;
     /** Ticks after a jump that still count as exertion. */

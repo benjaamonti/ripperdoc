@@ -8,6 +8,7 @@ import com.benjaamonti.ripperdoc.cannon.MachineGun;
 import com.benjaamonti.ripperdoc.cannon.Missile;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareManager;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareManager.InstallResult;
+import com.benjaamonti.ripperdoc.registry.ModDataComponents;
 import com.benjaamonti.ripperdoc.registry.ModEntities;
 import com.benjaamonti.ripperdoc.registry.ModItems;
 import java.util.List;
@@ -68,6 +69,23 @@ public final class MachineGunGameTests {
         helper.runAfterDelay(interval, () -> {
             helper.assertValueEqual(MachineGun.fire(player), Shot.FIRED, "next arrow after " + interval + " ticks");
             helper.assertValueEqual(ArmWeapon.selectedAmmo(gun).getCount(), 8, "two arrows spent");
+            cleanUp(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void machineGunMovesOnToTheNextLoadedSlot(GameTestHelper helper) {
+        ServerPlayer player = rig(helper, 100, new ItemStack(Items.ARROW, 1), ItemStack.EMPTY, new ItemStack(Items.SPECTRAL_ARROW, 3));
+        ItemStack gun = MachineGun.installed(player);
+        helper.assertValueEqual(MachineGun.fire(player), Shot.FIRED, "the last plain arrow");
+        helper.assertValueEqual(ArmWeapon.selected(gun), 2, "the empty slot hands over to the next loaded one");
+        helper.assertTrue(ArmWeapon.selectedAmmo(gun).is(Items.SPECTRAL_ARROW), "spectral arrows next");
+
+        gun.set(ModDataComponents.ARM_CANNON_SELECTED.get(), 1);
+        helper.runAfterDelay(RipperdocConfig.MACHINE_GUN_ARROW_INTERVAL.get(), () -> {
+            helper.assertValueEqual(MachineGun.fire(player), Shot.FIRED, "an empty selected slot fires the next loaded one");
+            helper.assertValueEqual(ArmWeapon.selectedAmmo(gun).getCount(), 2, "one spectral arrow spent");
             cleanUp(player);
             helper.succeed();
         });

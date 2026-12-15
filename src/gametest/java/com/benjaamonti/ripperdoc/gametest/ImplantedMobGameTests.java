@@ -100,7 +100,9 @@ public final class ImplantedMobGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    // In a batch of its own: the pulse reaches across the whole chunk, where the tests next door
+    // stand their own players, and would shut down their implants halfway through.
+    @GameTest(template = "empty", batch = "emp_pulse")
     public static void empShutsDownImplantsAndThreadingHalvesIt(GameTestHelper helper) {
         ServerPlayer bare = chromedAt(helper, inTestChunk(helper, 7.5, 2, 8.5));
         ServerPlayer threaded = chromedAt(helper, inTestChunk(helper, 9.5, 2, 8.5));
