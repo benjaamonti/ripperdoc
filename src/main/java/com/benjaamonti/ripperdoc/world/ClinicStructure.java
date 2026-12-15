@@ -92,10 +92,32 @@ public class ClinicStructure extends Structure {
             int z = piece.getBoundingBox().minZ();
             int finalFloor = floor;
             int finalSurface = surface;
-            return Optional.of(new GenerationStub(new BlockPos(mx, ground, mz),
-                    builder -> builder.addPiece(new BunkerPiece(spot.facing, x, finalFloor, z, finalSurface, style))));
+            BunkerPiece bunker = new BunkerPiece(spot.facing, x, floor, z, surface, style, true);
+            NestPiece nest = NestPiece.behind(bunker);
+            boolean dug = nestFits(nest, floor, generator, heights, random);
+            return Optional.of(new GenerationStub(new BlockPos(mx, ground, mz), builder -> {
+                builder.addPiece(new BunkerPiece(spot.facing, x, finalFloor, z, finalSurface, style, dug));
+                if (dug) builder.addPiece(nest);
+            }));
         }
         return Optional.empty();
+    }
+
+    /**
+     * Whether the north tunnel and the cave can be dug behind a bunker whose floor is at {@code floor}:
+     * deep enough under the ground and far enough above the bottom of the world.
+     */
+    private static boolean nestFits(NestPiece nest, int floor, ChunkGenerator generator, LevelHeightAccessor heights,
+            RandomState random) {
+        if (nest.getBoundingBox().minY() < heights.getMinBuildHeight() + ABOVE_BOTTOM) return false;
+        for (int sx = 2; sx < NestPiece.WIDTH; sx += 6) {
+            for (int sz = 0; sz < NestPiece.DEPTH; sz += 6) {
+                BlockPos at = nest.worldPos(sx, 0, sz);
+                int bed = generator.getFirstOccupiedHeight(at.getX(), at.getZ(), Heightmap.Types.OCEAN_FLOOR_WG, heights, random);
+                if (bed < floor + 8) return false;
+            }
+        }
+        return true;
     }
 
     /** A place for the house round the village, and the way its stairs go down: towards the village. */

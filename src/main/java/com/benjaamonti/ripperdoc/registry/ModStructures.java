@@ -4,6 +4,7 @@ import com.benjaamonti.ripperdoc.Ripperdoc;
 import com.benjaamonti.ripperdoc.world.BunkerPiece;
 import com.benjaamonti.ripperdoc.world.ClinicPiece;
 import com.benjaamonti.ripperdoc.world.ClinicStructure;
+import com.benjaamonti.ripperdoc.world.NestPiece;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
@@ -25,6 +26,10 @@ public final class ModStructures {
 
     public static final DeferredHolder<StructurePieceType, StructurePieceType> BUNKER_PIECE =
             PIECES.register("clinic_bunker", () -> (StructurePieceType.ContextlessType) BunkerPiece::new);
+
+    /** The north tunnel behind a bunker and the cyberpsycho's nest at its end. */
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> NEST_PIECE =
+            PIECES.register("clinic_nest", () -> (StructurePieceType.ContextlessType) NestPiece::new);
 
     private ModStructures() {}
 }

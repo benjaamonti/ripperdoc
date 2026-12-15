@@ -1,5 +1,8 @@
 package com.benjaamonti.ripperdoc.gametest;
 
+import com.benjaamonti.ripperdoc.world.BunkerStyle;
+import com.benjaamonti.ripperdoc.world.NestPiece;
+import net.minecraft.world.entity.decoration.GlowItemFrame;
 import com.benjaamonti.ripperdoc.Ripperdoc;
 import com.benjaamonti.ripperdoc.entity.Cyberpsycho;
 import com.benjaamonti.ripperdoc.npc.RipperdocNpc;
@@ -229,6 +232,56 @@ public final class BunkerGameTests {
         });
     }
 
+    private static void generate(GameTestHelper helper, net.minecraft.world.level.levelgen.structure.StructurePiece piece) {
+        ServerLevel level = helper.getLevel();
+        BlockPos at = piece.getBoundingBox().getCenter();
+        piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), RandomSource.create(7),
+                //? if >=26.3 {
+                /*piece.getBoundingBox(), ChunkPos.containing(at), at);
+                *///?} else {
+                piece.getBoundingBox(), new ChunkPos(at), at);
+                //?}
+    }
+
+    @GameTest(template = "bunker_nest", timeoutTicks = 100, batch = "bunker_nest")
+    public static void northTunnelLeadsToTheNest(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos at = helper.absolutePos(new BlockPos(1, 1 + NestPiece.DROP, 1));
+        BunkerPiece bunker = new BunkerPiece(Direction.SOUTH, at.getX(), at.getY(), at.getZ(), SURFACE, BunkerStyle.PLAINS, true);
+        NestPiece nest = NestPiece.behind(bunker);
+        generate(helper, bunker);
+        generate(helper, nest);
+        int end = BunkerPiece.CORRIDOR.z1();
+        helper.assertTrue(level.getBlockState(bunker.insidePos(BunkerPiece.AXIS, 1, end)).isAir(), "the far door is torn open");
+        helper.assertFalse(level.getBlockState(bunker.insidePos(BunkerPiece.AXIS, 1, end + 1)).isAir(), "rubble fills the tunnel behind it");
+        helper.assertFalse(level.getBlockState(nest.worldPos(NestPiece.AXIS, NestPiece.DROP + 1, 0)).isAir(), "the rubble goes on past the bunker");
+        helper.assertValueEqual(nest.worldPos(NestPiece.AXIS, NestPiece.DROP, 0), bunker.worldPos(BunkerPiece.AXIS, 0, BunkerPiece.DEPTH),
+                "the tunnel starts where the bunker ends, level with its floor");
+
+        // Dig through the rubble, as a player would.
+        for (int x = BunkerPiece.AXIS - 1; x <= BunkerPiece.AXIS + 1; x++) {
+            for (int y = 1; y <= 2; y++) {
+                for (int z = end + 1; z < BunkerPiece.INSIDE; z++) level.removeBlock(bunker.insidePos(x, y, z), false);
+                for (int z = 0; z < NestPiece.RUBBLE; z++) level.removeBlock(nest.worldPos(x, NestPiece.DROP + y, z), false);
+            }
+        }
+        Set<BlockPos> reach = walkable(level, bunker.insidePos(BunkerPiece.AXIS, 1, end - 3));
+        helper.assertTrue(reach.contains(nest.worldPos(NestPiece.AXIS, 2, NestPiece.CAVE_Z)), "the tunnel leads down into the cave");
+        BlockPos chestAt = nest.worldPos(NestPiece.CHEST_X, 2, NestPiece.CHEST_Z);
+        helper.assertTrue(reach.stream().anyMatch(pos -> pos.distManhattan(chestAt) <= 2 && pos.getY() <= chestAt.getY() + 1),
+                "the nest's chest can be reached");
+
+        helper.assertTrue(level.getBlockState(nest.worldPos(NestPiece.CHEST_X, 2, NestPiece.CHEST_Z)).is(Blocks.CHEST), "its chest");
+        helper.assertTrue(level.getBlockEntity(nest.worldPos(NestPiece.CHEST_X, 2, NestPiece.CHEST_Z)) instanceof ChestBlockEntity chest
+                && NestPiece.LOOT.equals(chest.getLootTable()), "with the nest's loot");
+        helper.assertTrue(level.getBlockState(nest.worldPos(NestPiece.SPAWNER_X, 2, NestPiece.SPAWNER_Z)).is(Blocks.SPAWNER),
+                "something still comes out of the dark");
+        List<GlowItemFrame> trophies = level.getEntitiesOfClass(GlowItemFrame.class, AABB.of(nest.getBoundingBox()));
+        helper.assertValueEqual(trophies.size(), 5, "chrome hung on the wall as trophies");
+        helper.assertTrue(trophies.stream().noneMatch(frame -> frame.getItem().isEmpty()), "every frame holds something");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void bunkerPieceSavesAndLoads(GameTestHelper helper) {
         BlockPos at = helper.absolutePos(BlockPos.ZERO);
@@ -239,6 +292,15 @@ public final class BunkerGameTests {
         helper.assertValueEqual(loaded.surface(), 23, "keeps how deep it is");
         helper.assertValueEqual(loaded.getBoundingBox(), piece.getBoundingBox(), "keeps where it is");
         helper.assertValueEqual(loaded.getOrientation(), Direction.SOUTH, "keeps which way it faces");
+        helper.assertFalse(loaded.nest(), "a bunker with no nest stays sealed");
+        BunkerPiece dug = new BunkerPiece(Direction.EAST, at.getX(), at.getY(), at.getZ(), 23, BunkerStyle.DESERT, true);
+        BunkerPiece dugLoaded = new BunkerPiece(dug.createTag(StructurePieceSerializationContext.fromLevel(helper.getLevel())));
+        helper.assertTrue(dugLoaded.nest(), "keeps its nest");
+        helper.assertValueEqual(dugLoaded.style(), BunkerStyle.DESERT, "keeps its house's style");
+        NestPiece nest = NestPiece.behind(dug);
+        CompoundTag nestTag = nest.createTag(StructurePieceSerializationContext.fromLevel(helper.getLevel()));
+        helper.assertValueEqual(nestTag.getString("id"), Ripperdoc.id("clinic_nest").toString(), "saved as the nest piece");
+        helper.assertValueEqual(new NestPiece(nestTag).getBoundingBox(), nest.getBoundingBox(), "the nest keeps where it is");
         // Clinics built before the move underground still load.
         //? if >=26.3 {
         /*var pieces = helper.getLevel().registryAccess().lookupOrThrow(Registries.STRUCTURE_PIECE);

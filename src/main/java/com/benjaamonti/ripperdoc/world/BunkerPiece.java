@@ -82,8 +82,9 @@ import net.minecraft.world.level.storage.loot.LootTable;
  * rooms off both sides. The ripperdoc keeps a clean clinic behind an iron door; the rest of the
  * bunker is what's left of the place where a rushed implant programme went wrong: the records office,
  * an old operating room, a lab of failed specimens, sealed quarantine cells, the ward where the
- * patients turned, the staff barracks, a storeroom and the generator room, with the far end of the
- * corridor sealed off.
+ * patients turned, the staff barracks, a storeroom and the generator room. The far end of the
+ * corridor is a great door where the north tunnel was brought down; when the tunnel was dug out
+ * again, the door is torn open over the rubble and a {@link NestPiece} lies behind it.
  *
  * <p>Local coordinates: x runs 0 to {@code WIDTH - 1} across, z runs from 0 (the mouth side) to
  * {@code DEPTH - 1}. The stairway takes the first {@link #TUNNEL} rows; the bunker proper starts at
@@ -191,6 +192,7 @@ public class BunkerPiece extends StructurePiece {
 
     private final int surface;
     private final BunkerStyle style;
+    private final boolean nest;
     private boolean spawnedDoc;
 
     /**
@@ -203,11 +205,17 @@ public class BunkerPiece extends StructurePiece {
 
     /** @param style how the abandoned house over the stairs is built, after the village beside it */
     public BunkerPiece(Direction orientation, int x, int floorY, int z, int surface, BunkerStyle style) {
+        this(orientation, x, floorY, z, surface, style, false);
+    }
+
+    /** @param nest whether the north tunnel behind the far door was dug out again, to the {@link NestPiece} */
+    public BunkerPiece(Direction orientation, int x, int floorY, int z, int surface, BunkerStyle style, boolean nest) {
         super(ModStructures.BUNKER_PIECE.get(), 0,
                 makeBoundingBox(x, floorY, z, orientation, WIDTH, Math.max(surface, SHELL_TOP + 1) + ABOVE_GROUND, DEPTH));
         setOrientation(orientation);
         this.surface = surface;
         this.style = style;
+        this.nest = nest;
     }
 
     public BunkerPiece(CompoundTag tag) {
@@ -215,6 +223,7 @@ public class BunkerPiece extends StructurePiece {
         surface = tag.getInt("Surface");
         style = BunkerStyle.byId(tag.getInt("Style"));
         spawnedDoc = tag.getBoolean("Doc");
+        nest = tag.getBoolean("Nest");
     }
 
     private static ResourceKey<LootTable> loot(String name) {
@@ -226,11 +235,17 @@ public class BunkerPiece extends StructurePiece {
         tag.putInt("Surface", surface);
         tag.putInt("Style", style.ordinal());
         tag.putBoolean("Doc", spawnedDoc);
+        tag.putBoolean("Nest", nest);
     }
 
     /** How far above the floor the ground is at the top of the stairs. */
     public int surface() {
         return surface;
+    }
+
+    /** Whether the north tunnel behind the far door leads somewhere: the {@link NestPiece}. */
+    public boolean nest() {
+        return nest;
     }
 
     /** How the abandoned house over the stairs is built. */
@@ -820,7 +835,7 @@ public class BunkerPiece extends StructurePiece {
             }
         }
 
-        // The far end: a great door, sealed, where the north tunnel was brought down.
+        // The far end: a great door where the north tunnel was brought down.
         int end = CORRIDOR.z1();
         BlockState frame = Blocks.CHISELED_STONE_BRICKS.defaultBlockState();
         BlockState iron = Blocks.IRON_BLOCK.defaultBlockState();
@@ -837,6 +852,7 @@ public class BunkerPiece extends StructurePiece {
             }
             placeBlock(level, ((x % 2 == 0) ? Blocks.YELLOW_CONCRETE : Blocks.BLACK_CONCRETE).defaultBlockState(), x, 0, end - 1, box);
         }
+        if (nest) breach(level, box, end);
 
         // Doors off the corridor, each in a bay.
         doorway(level, box, x0, RECORDS.z0() + 4, true);
@@ -854,6 +870,32 @@ public class BunkerPiece extends StructurePiece {
         placeBlock(level, button.setValue(ButtonBlock.FACING, Direction.WEST), x1 - 1, 2, clinicZ - 1, box);
         placeBlock(level, button.setValue(ButtonBlock.FACING, Direction.EAST), x1 + 1, 2, clinicZ + 1, box);
         wallSign(level, box, x1 - 1, 3, clinicZ, Direction.WEST, "clinic");
+    }
+
+    /**
+     * Something tore the middle of the far door open from the other side. Behind it the tunnel is still
+     * choked with rubble, to be dug or blown through, and the way on is the {@link NestPiece}.
+     */
+    private void breach(WorldGenLevel level, BoundingBox box, int end) {
+        BlockState[] rubble = {Blocks.COBBLED_DEEPSLATE.defaultBlockState(), Blocks.TUFF.defaultBlockState(),
+                Blocks.COBBLESTONE.defaultBlockState(), Blocks.CRACKED_DEEPSLATE_TILES.defaultBlockState(),
+                Blocks.ANDESITE.defaultBlockState()};
+        for (int x = AXIS - 1; x <= AXIS + 1; x++) {
+            for (int y = 1; y <= 3; y++) {
+                boolean torn = x == AXIS || y < 3 || roll(x, y, end) < 50;
+                placeBlock(level, torn ? Blocks.AIR.defaultBlockState() : Blocks.IRON_BARS.defaultBlockState(), x, y, end, box);
+            }
+            // The rubble behind the door, up to the end of the bunker.
+            for (int z = end + 1; z < INSIDE; z++) {
+                for (int y = 1; y <= 3; y++) placeBlock(level, rubble[roll(x, y, z) % rubble.length], x, y, z, box);
+            }
+        }
+        // Bent plates and stones spilled into the corridor.
+        placeBlock(level, Blocks.IRON_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.HALF, Half.BOTTOM), AXIS - 1, 1, end - 1, box);
+        placeBlock(level, rubble[0], AXIS + 1, 1, end - 1, box);
+        placeBlock(level, Blocks.COBBLED_DEEPSLATE_SLAB.defaultBlockState(), AXIS, 1, end - 2, box);
+        placeBlock(level, Blocks.COBBLED_DEEPSLATE_SLAB.defaultBlockState(), AXIS + 2, 1, end - 1, box);
+        placeBlock(level, Blocks.COBWEB.defaultBlockState(), AXIS - 2, 4, end - 1, box);
     }
 
     /** An open doorway through a corridor wall, the bench in front of it taken away. */
@@ -1325,7 +1367,7 @@ public class BunkerPiece extends StructurePiece {
     /** How many pages each log has; their text is in the language files. */
     public static int pages(String log) {
         return switch (log) {
-            case "records" -> 4;
+            case "records" -> 5;
             case "lab", "ward" -> 3;
             default -> 2;
         };
