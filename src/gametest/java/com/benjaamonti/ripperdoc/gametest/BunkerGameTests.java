@@ -266,7 +266,10 @@ public final class BunkerGameTests {
             }
         }
         Set<BlockPos> reach = walkable(level, bunker.insidePos(BunkerPiece.AXIS, 1, end - 3));
-        helper.assertTrue(reach.contains(nest.worldPos(NestPiece.AXIS, 2, NestPiece.CAVE_Z)), "the tunnel leads down into the cave");
+        // The cave's floor has bones and scrap strewn over it, so any spot near its middle will do.
+        BlockPos middle = nest.worldPos(NestPiece.AXIS, 2, NestPiece.CAVE_Z);
+        helper.assertTrue(reach.stream().anyMatch(pos -> pos.distManhattan(middle) <= 3 && pos.getY() <= middle.getY() + 1),
+                "the tunnel leads down into the cave");
         BlockPos chestAt = nest.worldPos(NestPiece.CHEST_X, 2, NestPiece.CHEST_Z);
         helper.assertTrue(reach.stream().anyMatch(pos -> pos.distManhattan(chestAt) <= 2 && pos.getY() <= chestAt.getY() + 1),
                 "the nest's chest can be reached");
