@@ -117,6 +117,9 @@ public final class ModItems {
     /** Fuel for the internal reactor: one cell keeps it running for an hour. */
     public static final DeferredItem<com.benjaamonti.ripperdoc.item.IridiumFuelCellItem> IRIDIUM_FUEL_CELL = item("iridium_fuel_cell",
             com.benjaamonti.ripperdoc.item.IridiumFuelCellItem::new, p -> p.stacksTo(16).fireResistant().rarity(Rarity.UNCOMMON));
+    /** A cheap redstone cell that empties straight into the battery. */
+    public static final DeferredItem<com.benjaamonti.ripperdoc.item.ChargeCapsuleItem> CHARGE_CAPSULE = item("charge_capsule",
+            com.benjaamonti.ripperdoc.item.ChargeCapsuleItem::new, p -> p);
     /** Scrap from the Scrapper, the only thing ripperdocs take as payment. The commonest kind. */
     public static final DeferredItem<com.benjaamonti.ripperdoc.item.ScrapItem> BROKEN_CHIP = item("broken_chip",
             com.benjaamonti.ripperdoc.item.ScrapItem::new, p -> p);

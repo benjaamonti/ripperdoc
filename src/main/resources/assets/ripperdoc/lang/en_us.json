@@ -581,6 +581,9 @@
   "ripperdoc.configuration.rejectionIntervalSeconds": "Seconds between rejection hits",
   "ripperdoc.configuration.energy": "Energy",
   "ripperdoc.configuration.baseCapacity": "Base capacity",
+  "ripperdoc.configuration.chargeCapsuleEnergy": "Charge capsule energy",
+  "ripperdoc.configuration.sleepFillsBattery": "Sleeping fills the battery",
+  "ripperdoc.configuration.energyPerFoodEaten": "Energy per food point eaten",
   "ripperdoc.configuration.unpoweredArms": "Cyberarms without power",
   "ripperdoc.configuration.miningSpeed": "Mining speed",
   "ripperdoc.configuration.attackDamage": "Attack damage",
@@ -699,7 +702,7 @@
   "ripperdoc.guide.body": "Body slots",
   "ripperdoc.guide.body.text": "Every implant has a body slot: eyes, brain, heart, lungs, lower organs, skin, muscles, bones, and each arm, hand, leg and foot.\n\nSome slots hold an essential part. Take out your eyes, your heart or an arm with nothing in its place and you go blind, die or lose that hand. A hand with no arm can still use a Surgery Chamber and deal with a ripperdoc, so you can always get one put back.\n\n**Cybereyes**, the **Cardiomechanic Pump** and the **Cyberarms** take the place of the natural part, and many upgrades need one of them first: eye modules need cybereyes and a hudjack, and hand upgrades need a cyberarm.",
   "ripperdoc.guide.energy": "Energy",
-  "ripperdoc.guide.energy.text": "Many implants need energy, and without it they stop giving their bonuses.\n\nSome implants make it: the **Metabolic Generator** burns some of your food, **Solarskin** works in the sun and the **Cardiovascular Coupler** runs on your heartbeat. Others store it, like the **Internal Battery**, the **Marrow Batteries** and the **Ultradense Capacitor**.\n\nA **Cyberware Charger** fed with FE tops you up while you stand on it.",
+  "ripperdoc.guide.energy.text": "Many implants need energy, and without it they stop giving their bonuses.\n\nSome implants make it: the **Metabolic Generator** burns some of your food, **Solarskin** works in the sun and the **Cardiovascular Coupler** runs on your heartbeat. Others store it, like the **Internal Battery**, the **Marrow Batteries** and the **Ultradense Capacitor**.\n\nThere are quick ways to top up too. A **Charge Capsule**, crafted from four redstone and a copper ingot, puts 1200 energy straight into the battery. Sleeping through the night fills the battery, and with a metabolic generator every meal gives 100 energy per food point on the spot.\n\nA **Cyberware Charger** fed with FE tops you up while you stand on it.",
   "ripperdoc.guide.humanity": "Humanity",
   "ripperdoc.guide.humanity.text": "Every implant costs **humanity**. Scavenged implants cost more, and upgrades mounted in a cyberarm or cyberleg cost nothing extra. As it drops your hearts turn to chrome, one by one, until none of them is red.\n\nWith too little you slide into **cyberpsychosis**. By default, below 25 the screen glitches and you hear things that aren't there; below 15 chromed figures stand behind you and your body weakens; below 0 it starts rejecting the chrome. **Neuropozyne** and the **Targeted Immunosuppressant** hold it back for a while.\n\nA rare **Memory Engram**, found in chests of ancient cities, end cities, bastions, mansions and strongholds, raises your maximum humanity for good. A **Biomonitor** shows the humanity of other players, so you can tell who is about to snap.",
   "ripperdoc.guide.wear": "Wear and repair",
@@ -916,5 +919,11 @@
   "ripperdoc.scrapper.input": "Any implant: it comes out as scrap",
   "ripperdoc.npc.too_big": "That's chamber work. On the street I only put in small parts.",
   "ripperdoc.npc.quote.street": "Street work: %s more humanity than in a Surgery Chamber",
-  "ripperdoc.quality.street_installed": "Street work: costs more humanity"
+  "ripperdoc.quality.street_installed": "Street work: costs more humanity",
+  "item.ripperdoc.charge_capsule": "Charge Capsule",
+  "item.ripperdoc.charge_capsule.energy": "Puts %s energy straight into your battery",
+  "item.ripperdoc.charge_capsule.desc": "Use it for a quick top-up. It isn't spent if the battery is full.",
+  "ripperdoc.charge_capsule.full": "Your battery is already full",
+  "ripperdoc.charge_capsule.no_battery": "You have no battery to charge",
+  "ripperdoc.sleep.charged": "Your battery charged while you slept"
 }

@@ -581,6 +581,9 @@
   "ripperdoc.configuration.rejectionIntervalSeconds": "Segundos entre golpes de rechazo",
   "ripperdoc.configuration.energy": "Energía",
   "ripperdoc.configuration.baseCapacity": "Capacidad base",
+  "ripperdoc.configuration.chargeCapsuleEnergy": "Energía de la cápsula de carga",
+  "ripperdoc.configuration.sleepFillsBattery": "Dormir llena la batería",
+  "ripperdoc.configuration.energyPerFoodEaten": "Energía por punto de comida",
   "ripperdoc.configuration.unpoweredArms": "Ciberbrazos sin energía",
   "ripperdoc.configuration.miningSpeed": "Velocidad para picar",
   "ripperdoc.configuration.attackDamage": "Daño al golpear",
@@ -699,7 +702,7 @@
   "ripperdoc.guide.body": "Ranuras del cuerpo",
   "ripperdoc.guide.body.text": "Cada implante va en una ranura del cuerpo: ojos, cerebro, corazón, pulmones, órganos inferiores, piel, músculos, huesos, y cada brazo, mano, pierna y pie.\n\nAlgunas ranuras tienen una parte esencial. Si sacás los ojos, el corazón o un brazo sin poner nada en su lugar, perdés la vista, morís o te quedás sin esa mano. Una mano sin brazo igual puede usar una cámara de cirugía y tratar con un ripperdoc, así que siempre podés volver a ponerte uno.\n\nLos **ciberojos**, la **bomba cardiomecánica** y los **ciberbrazos** ocupan el lugar de la parte natural, y muchas mejoras necesitan uno de ellos primero: los módulos de ojos piden ciberojos y un hudjack, y las mejoras de mano piden un ciberbrazo.",
   "ripperdoc.guide.energy": "Energía",
-  "ripperdoc.guide.energy.text": "Muchos implantes necesitan energía, y sin ella dejan de dar sus bonificaciones.\n\nAlgunos implantes la producen: el **generador metabólico** quema parte de tu comida, la **piel solar** funciona al sol y el **acoplador cardiovascular** usa tus latidos. Otros la guardan, como la **batería interna**, las **baterías medulares** y el **condensador ultradenso**.\n\nUn **cargador de cyberware** alimentado con FE te recarga mientras estás parado encima.",
+  "ripperdoc.guide.energy.text": "Muchos implantes necesitan energía, y sin ella dejan de dar sus bonificaciones.\n\nAlgunos implantes la producen: el **generador metabólico** quema parte de tu comida, la **piel solar** funciona al sol y el **acoplador cardiovascular** usa tus latidos. Otros la guardan, como la **batería interna**, las **baterías medulares** y el **condensador ultradenso**.\n\nTambién hay formas rápidas de recargar. Una **cápsula de carga**, hecha con cuatro de redstone y un lingote de cobre, pone 1200 de energía directo en la batería. Dormir toda la noche llena la batería, y con un generador metabólico cada comida te da 100 de energía por punto de comida en el momento.\n\nUn **cargador de cyberware** alimentado con FE te recarga mientras estás parado encima.",
   "ripperdoc.guide.humanity": "Humanidad",
   "ripperdoc.guide.humanity.text": "Cada implante cuesta **humanidad**. Los rescatados cuestan más, y las mejoras montadas en un ciberbrazo o una ciberpierna no cuestan nada extra. A medida que baja, tus corazones se vuelven de cromo, uno por uno, hasta que no queda ninguno rojo.\n\nCon muy poca caés en **ciberpsicosis**. Por defecto, debajo de 25 la pantalla falla y oís cosas que no están; debajo de 15 aparecen figuras cromadas detrás tuyo y el cuerpo se debilita; debajo de 0 empieza a rechazar el cromo. La **neuropozina** y el **inmunosupresor dirigido** lo frenan un tiempo.\n\nUn **engrama de memoria**, raro, que aparece en cofres de ciudades antiguas, ciudades del End, bastiones, mansiones y fortalezas, sube tu humanidad máxima para siempre. Un **biomonitor** muestra la humanidad de otros jugadores, así sabés quién está por quebrarse.",
   "ripperdoc.guide.wear": "Desgaste y reparación",
@@ -916,5 +919,11 @@
   "ripperdoc.scrapper.input": "Cualquier implante: sale hecho chatarra",
   "ripperdoc.npc.too_big": "Eso es trabajo de cámara. En la calle solo pongo piezas chicas.",
   "ripperdoc.npc.quote.street": "Trabajo de calle: %s de humanidad más que en una cámara quirúrgica",
-  "ripperdoc.quality.street_installed": "Trabajo de calle: cuesta más humanidad"
+  "ripperdoc.quality.street_installed": "Trabajo de calle: cuesta más humanidad",
+  "item.ripperdoc.charge_capsule": "Cápsula de carga",
+  "item.ripperdoc.charge_capsule.energy": "Pone %s de energía directo en tu batería",
+  "item.ripperdoc.charge_capsule.desc": "Usala para recargar rápido. Si la batería está llena, no se gasta.",
+  "ripperdoc.charge_capsule.full": "Tu batería ya está llena",
+  "ripperdoc.charge_capsule.no_battery": "No tenés batería para cargar",
+  "ripperdoc.sleep.charged": "Tu batería se cargó mientras dormías"
 }

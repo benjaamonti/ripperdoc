@@ -25,6 +25,9 @@ public final class RipperdocConfig {
     public static final ModConfigSpec.IntValue REJECTION_INTERVAL;
 
     public static final ModConfigSpec.IntValue BASE_ENERGY_CAPACITY;
+    public static final ModConfigSpec.IntValue CHARGE_CAPSULE_ENERGY;
+    public static final ModConfigSpec.BooleanValue SLEEP_FILLS_BATTERY;
+    public static final ModConfigSpec.IntValue ENERGY_PER_FOOD_EATEN;
     public static final ModConfigSpec.DoubleValue UNPOWERED_ARM_MINING;
     public static final ModConfigSpec.DoubleValue UNPOWERED_ARM_DAMAGE;
 
@@ -172,6 +175,15 @@ public final class RipperdocConfig {
         BASE_ENERGY_CAPACITY = builder
                 .comment("Energy a body can hold without any battery implant.")
                 .defineInRange("baseCapacity", 0, 0, 1_000_000);
+        CHARGE_CAPSULE_ENERGY = builder
+                .comment("Energy a charge capsule puts straight into the battery. An internal battery holds 3000.")
+                .defineInRange("chargeCapsuleEnergy", 1200, 0, 1_000_000);
+        SLEEP_FILLS_BATTERY = builder
+                .comment("Whether sleeping through the night fills the battery.")
+                .define("sleepFillsBattery", true);
+        ENERGY_PER_FOOD_EATEN = builder
+                .comment("Energy given at once for each food point eaten with a metabolic generator installed.")
+                .defineInRange("energyPerFoodEaten", 100, 0, 100_000);
         builder.comment("A cyberarm without power still moves, so you can always eat, open things and get to a charger,",
                 "but slowly and weakly, and none of its upgrades work.").push("unpoweredArms");
         UNPOWERED_ARM_MINING = builder

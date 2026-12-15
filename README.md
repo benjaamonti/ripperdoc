@@ -58,7 +58,10 @@ crafted from a book and redstone dust.
 - **Energy.** Some implants produce energy (metabolic generator, solarskin,
   cardiovascular coupler), some store it (internal battery, marrow batteries,
   ultradense capacitor) and some need it to work. The metabolic generator only burns
-  food for the energy your implants actually use, like walking burns hunger. Implants without power stop giving
+  food for the energy your implants actually use, like walking burns hunger. To top up
+  quickly, a **Charge Capsule** (four redstone around a copper ingot makes two) puts 1200
+  energy straight into the battery, sleeping through the night fills it, and with a
+  metabolic generator every meal gives 100 energy per food point on the spot. Implants without power stop giving
   their bonuses. Cyberlimbs without power still move, so you can always eat, open things
   and reach a charger, but an arm mines at a third of the speed and hits for half (both
   set in the server config), and a leg drags. Parts that keep you alive, like the

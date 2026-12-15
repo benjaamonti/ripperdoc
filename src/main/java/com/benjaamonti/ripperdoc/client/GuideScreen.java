@@ -67,7 +67,7 @@ public final class GuideScreen extends Screen {
                     ModItems.CYBERARM_RIGHT, ModItems.CYBERLEG_RIGHT, ModItems.HUDJACK), List.of()),
             new Chapter("energy", ModItems.INTERNAL_BATTERY, List.of(ModItems.METABOLIC_GENERATOR, ModItems.SOLARSKIN,
                     ModItems.CARDIOVASCULAR_COUPLER, ModItems.INTERNAL_BATTERY, ModItems.MARROW_BATTERY,
-                    ModItems.ULTRADENSE_CAPACITOR, ModBlocks.CHARGER_ITEM), List.of()),
+                    ModItems.ULTRADENSE_CAPACITOR, ModItems.CHARGE_CAPSULE, ModBlocks.CHARGER_ITEM), List.of()),
             new Chapter("power", ModItems.INTERNAL_REACTOR, List.of(ModItems.INTERNAL_REACTOR, ModItems.IRIDIUM_FUEL_CELL,
                     ModItems.IRIDIUM_ARTERIAL_TURBINE, ModBlocks.COMBUSTION_GENERATOR_ITEM, ModBlocks.CHARGER_ITEM), List.of()),
             new Chapter("humanity", ModItems.MEMORY_ENGRAM, List.of(ModItems.MEMORY_ENGRAM, ModItems.NEUROPOZYNE,
