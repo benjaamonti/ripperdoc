@@ -508,6 +508,14 @@ public final class CyberwareGameTests {
             helper.assertTrue(player.isSleeping(), "pain from inside the body doesn't get them up");
         });
         helper.runAfterDelay(9, () -> helper.assertTrue(surgeon.isOperating(), "rejection doesn't call it off"));
+        // The robot cuts every ten ticks; someone laid back down after each cut would have slept ten ticks at most.
+        helper.runAfterDelay(55, () -> {
+            helper.assertTrue(surgeon.isOperating(), "still on the table");
+            helper.assertTrue(player.getHealth() < player.getMaxHealth(), "the robot's cuts hurt");
+            helper.assertTrue(player.getSleepTimer() > 30, "the cuts don't get them up");
+            helper.assertTrue(Math.abs(player.getY() - (machine.bed().getY() + SurgeryChamberBlock.TABLE_TOP)) < 1.0E-6,
+                    "lying on top of the table, not sunk into it");
+        });
 
         helper.succeedWhen(() -> {
             helper.assertFalse(surgeon.isOperating(), "still operating");

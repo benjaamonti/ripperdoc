@@ -5,9 +5,11 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "FoodDataAccessor",
+    "LivingEntityMixin",
     "PlayerAccessor"
   ],
   "client": [
+    "client.CameraMixin",
     "client.GuiMixin",
     "client.LevelRendererMixin",
     "client.MinecraftMixin",

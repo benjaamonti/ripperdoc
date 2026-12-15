@@ -308,7 +308,7 @@ public class SurgeryChamberBlockEntity extends BlockEntity {
         //? if >=26.3 {
         /*// Only vanilla beds can be slept in now, so the patient is laid on the table by hand.
         player.stopRiding();
-        player.setPos(bed.getX() + 0.5, bed.getY() + 0.6875, bed.getZ() + 0.5);
+        player.setPos(bed.getX() + 0.5, bed.getY() + SurgeryChamberBlock.TABLE_TOP, bed.getZ() + 0.5);
         player.setPose(Pose.SLEEPING);
         player.setSleepingPos(bed);
         player.setDeltaMovement(Vec3.ZERO);
@@ -331,6 +331,17 @@ public class SurgeryChamberBlockEntity extends BlockEntity {
                 .isPresent();
     }
 
+    /**
+     * True while this entity is strapped to a table mid-operation and nothing has called it off. Pain
+     * doesn't get them up then: the game would otherwise stand them up beside the table at every hit
+     * and lay them back down on the next tick.
+     */
+    public static boolean strappedDown(LivingEntity entity) {
+        if (!(entity instanceof ServerPlayer player)) return false;
+        SurgeryChamberBlockEntity chamber = UNDER_WAY.get(player.getUUID());
+        return chamber != null && chamber.patient == player && !chamber.interrupted;
+    }
+
     /** Stops the operation on this player, if one is under way, because something hurt them. */
     public static void patientHurt(ServerPlayer player) {
         SurgeryChamberBlockEntity chamber = UNDER_WAY.get(player.getUUID());
@@ -338,9 +349,8 @@ public class SurgeryChamberBlockEntity extends BlockEntity {
     }
 
     /**
-     * Any hit wakes a sleeper. A patient hurt by their own body (the robot's cuts, rejection,
-     * psychosis) stays strapped down, so they go straight back onto the table, before anyone sees
-     * them get up.
+     * Pain from inside the body (the robot's cuts, rejection, psychosis) doesn't get a strapped-down
+     * patient up. If anything else did, they go straight back onto the table.
      */
     public static void afterHurt(ServerPlayer player) {
         SurgeryChamberBlockEntity chamber = UNDER_WAY.get(player.getUUID());
@@ -488,8 +498,6 @@ public class SurgeryChamberBlockEntity extends BlockEntity {
             if (!CyberwareManager.isProtected(patient)) {
                 patient.invulnerableTime = 0;
                 patient.hurt(ModDamageTypes.source(level, ModDamageTypes.SURGERY), CUT_DAMAGE);
-                // Taking damage gets anyone up from a bed; the patient is strapped down, so back on the table.
-                if (patient.isAlive() && !patient.isSleeping()) lieDown(patient, bed);
             }
         }
 

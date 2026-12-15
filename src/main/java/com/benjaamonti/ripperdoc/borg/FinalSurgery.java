@@ -56,11 +56,15 @@ public final class FinalSurgery {
     /** What the body still lacks for the conversion, as readable names. Empty when it's ready. */
     public static List<Component> missingParts(CyberwareData data) {
         List<Component> missing = new ArrayList<>();
-        for (Essential essential : new Essential[] {Essential.HEART, Essential.EYES, Essential.LEFT_ARM, Essential.RIGHT_ARM,
-                Essential.LEFT_LEG, Essential.RIGHT_LEG}) {
-            CyberwareData.Entry entry = data.findEssential(essential);
+        // Each part is named after the item that fills it, so the player knows what to look for.
+        Essential[] essentials = {Essential.HEART, Essential.EYES, Essential.LEFT_ARM, Essential.RIGHT_ARM,
+                Essential.LEFT_LEG, Essential.RIGHT_LEG};
+        List<Supplier<? extends Item>> items = List.of(ModItems.CYBERHEART, ModItems.CYBEREYES, ModItems.CYBERARM_LEFT,
+                ModItems.CYBERARM_RIGHT, ModItems.CYBERLEG_LEFT, ModItems.CYBERLEG_RIGHT);
+        for (int i = 0; i < essentials.length; i++) {
+            CyberwareData.Entry entry = data.findEssential(essentials[i]);
             if (entry == null || !(entry.stack().getItem() instanceof ImplantItem implant) || implant.isNatural()) {
-                missing.add(Component.translatable("ripperdoc.borg.requires.cyber", essential.displayName()));
+                missing.add(new ItemStack(items.get(i).get()).getHoverName());
             }
         }
         if (!hasAny(data, ModItems.TITANIUM_SKULL, ModItems.IRIDIUM_SKULL)) {

@@ -52,6 +52,8 @@ public class SurgeryChamberBlock extends HorizontalDirectionalBlock implements E
     public static final IntegerProperty PART_X = IntegerProperty.create("part_x", 0, 2);
     public static final IntegerProperty PART_Y = IntegerProperty.create("part_y", 0, 2);
     public static final IntegerProperty PART_Z = IntegerProperty.create("part_z", 0, 2);
+    /** How high the top of the table is in its blocks, where the patient lies. */
+    public static final double TABLE_TOP = 12.0 / 16.0;
 
     /** Shapes of each part, by facing (2D data value) and part index. */
     private static final VoxelShape[][] SHAPES = new VoxelShape[4][27];
