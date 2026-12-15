@@ -30,6 +30,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
@@ -127,32 +128,19 @@ public final class BunkerGameTests {
                 "the generators", piece.insidePos(32, 1, 50),
                 "the end of the corridor", piece.insidePos(BunkerPiece.AXIS, 1, 50));
         spots.forEach((name, pos) -> helper.assertTrue(reach.contains(pos), "can walk to " + name));
-        helper.assertTrue(!reach.contains(piece.insidePos(7, 1, 4)), "the control room is hidden");
-        helper.succeed();
-    }
 
-    @GameTest(template = "bunker", timeoutTicks = 100, batch = "bunker_secret")
-    public static void leverOpensTheSecretDoor(GameTestHelper helper) {
-        BunkerPiece piece = build(helper, Direction.EAST);
-        ServerLevel level = helper.getLevel();
-        BlockPos lower = piece.insidePos(4, 1, 13);
-        BlockPos upper = piece.insidePos(4, 2, 13);
-        helper.assertTrue(level.getBlockState(lower).is(Blocks.BOOKSHELF) && level.getBlockState(upper).is(Blocks.BOOKSHELF),
-                "the shelves are shut");
-        BlockPos lever = piece.insidePos(6, 1, 10);
-        BlockState pulled = level.getBlockState(lever);
-        helper.assertTrue(pulled.is(Blocks.LEVER), "a lever on the shelf by the niche");
-        ((net.minecraft.world.level.block.LeverBlock) pulled.getBlock()).pull(pulled, level, lever, null);
-        helper.runAfterDelay(10, () -> {
-            helper.assertTrue(level.getBlockState(lower).isAir() && level.getBlockState(upper).isAir(), "the shelves slid aside");
-            Set<BlockPos> reach = walkable(level, piece.insidePos(5, 1, 13));
-            helper.assertTrue(reach.contains(piece.insidePos(7, 1, 4)), "the control room is open");
-            BlockPos chest = piece.insidePos(12, 1, 7);
-            helper.assertTrue(level.getBlockEntity(chest) instanceof ChestBlockEntity box && box.getLootTable() != null, "its chest has loot");
-            helper.assertTrue(level.getBlockState(piece.insidePos(7, 2, 1)).getValue(net.minecraft.world.level.block.RedstoneLampBlock.LIT),
-                    "its lamps are lit");
-            helper.succeed();
-        });
+        // The stairs start inside an abandoned house: in at its door, past the bent gate and down.
+        int front = top - BunkerPiece.HOUSE_FRONT;
+        Set<BlockPos> fromDoor = walkable(level, piece.worldPos(BunkerPiece.AXIS, SURFACE, front));
+        helper.assertTrue(fromDoor.contains(piece.worldPos(BunkerPiece.AXIS, SURFACE, top)), "the door leads to the top step");
+        helper.assertTrue(fromDoor.contains(piece.worldPos(BunkerPiece.DOC_X, 1, BunkerPiece.DOC_Z)), "and on down to the ripperdoc");
+        for (int[] corner : new int[][] {{-1, front}, {1, front}, {-1, top + BunkerPiece.HOUSE_BACK}, {1, top + BunkerPiece.HOUSE_BACK}}) {
+            BlockPos post = piece.worldPos(BunkerPiece.AXIS + corner[0] * BunkerPiece.HOUSE_SIDE, SURFACE + 1, corner[1]);
+            helper.assertTrue(level.getBlockState(post).is(BlockTags.LOGS), "a corner post of the house at " + corner[0] + "," + corner[1]);
+        }
+        helper.assertTrue(level.getBlockState(piece.worldPos(BunkerPiece.AXIS - 1, SURFACE, top - 1)).is(Blocks.IRON_BARS),
+                "an iron gate by the hole in the floor");
+        helper.succeed();
     }
 
     @GameTest(template = "bunker", timeoutTicks = 100, batch = "bunker")
@@ -183,7 +171,7 @@ public final class BunkerGameTests {
             helper.assertTrue(data.toString().contains("ripperdoc:cyberzombie"), "it spawns cyberzombies");
         }
 
-        for (int[] at : new int[][] {{34, 19}, {14, 14}, {13, 23}, {2, 29}, {35, 29}, {38, 34}, {14, 44}, {10, 47}, {12, 7}}) {
+        for (int[] at : new int[][] {{34, 19}, {14, 14}, {13, 23}, {2, 29}, {35, 29}, {38, 34}, {14, 44}, {10, 47}}) {
             BlockPos pos = piece.insidePos(at[0], 1, at[1]);
             helper.assertTrue(level.getBlockEntity(pos) instanceof ChestBlockEntity chest && chest.getLootTable() != null,
                     "a loot chest at " + at[0] + "," + at[1]);

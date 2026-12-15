@@ -5,9 +5,11 @@ import com.mojang.serialization.MapCodec;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
@@ -15,15 +17,23 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 
 /**
- * A ripperdoc's clinic in an old medical bunker deep under the ground, reached by a long stairway
- * that comes up in a ruin built from whatever the land around it is made of. The bunker sits {@link BunkerPiece#BELOW_GROUND} blocks under
- * the lowest ground above it, so it stays buried on slopes, and isn't built where the stairs would
- * come up in water or would have to climb too far.
+ * A ripperdoc's clinic in an old medical bunker deep under a village. Clinics are spread over the
+ * world the same way villages are, so each one starts in the same chunk as a village: its stairs
+ * come up inside a big abandoned house at the edge of that village, built like the village's own
+ * houses, and the bunker runs under the village from there. The house goes on the flattest dry
+ * ground found round the village, and the bunker sits {@link BunkerPiece#BELOW_GROUND} blocks under
+ * the lowest ground above it.
  */
 public class ClinicStructure extends Structure {
     public static final MapCodec<ClinicStructure> CODEC = simpleCodec(ClinicStructure::new);
     /** Keep this much solid world under the floor. */
     private static final int ABOVE_BOTTOM = 8;
+    /** How far from the middle of the village the house stands: past most of its houses. */
+    public static final int RADIUS = 60;
+    /** How many spots round the village are tried for the house. */
+    private static final int SPOTS = 8;
+    /** How uneven the ground under the house may be. */
+    private static final int MAX_SLOPE = 6;
 
     public ClinicStructure(StructureSettings settings) {
         super(settings);
@@ -32,64 +42,103 @@ public class ClinicStructure extends Structure {
     @Override
     public Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         ChunkPos chunk = context.chunkPos();
-        int x = chunk.getMinBlockX();
-        int z = chunk.getMinBlockZ();
         ChunkGenerator generator = context.chunkGenerator();
         LevelHeightAccessor heights = context.heightAccessor();
         RandomState random = context.randomState();
-        Direction first = Direction.Plane.HORIZONTAL.getRandomDirection(context.random());
+        int cx = chunk.getMinBlockX() + 8;
+        int cz = chunk.getMinBlockZ() + 8;
+        int cy = generator.getBaseHeight(cx, cz, Heightmap.Types.WORLD_SURFACE_WG, heights, random);
+        BunkerStyle style = BunkerStyle.ofVillage(biome(context, cx, cy, cz));
+        if (style == null) return Optional.empty();
 
-        // Try the bunker facing each way and keep the one whose stairs come up lowest, so the mouth
-        // sits in a hollow or at the foot of a slope rather than on a hilltop.
-        Optional<GenerationStub> best = Optional.empty();
-        int bestSurface = Integer.MAX_VALUE;
-        for (int turn = 0; turn < 4; turn++) {
-            Direction orientation = turn == 0 ? first : rotate(first, turn);
-            BunkerPiece probe = new BunkerPiece(orientation, x, 0, z, 0);
-            // The roof goes under the lowest ground found over the rooms, lake and river beds included,
-            // so there is always rock between the rooms and any water above.
-            int lowest = Integer.MAX_VALUE;
-            for (int sx = 0; sx < BunkerPiece.WIDTH; sx += 10) {
-                for (int sz = BunkerPiece.TUNNEL; sz < BunkerPiece.DEPTH; sz += 14) {
-                    BlockPos at = probe.worldPos(sx, 0, sz);
-                    lowest = Math.min(lowest, generator.getFirstOccupiedHeight(at.getX(), at.getZ(), Heightmap.Types.OCEAN_FLOOR_WG, heights, random));
-                }
-            }
-            // Where the stairs come up depends on how deep the bunker is; settle it in a few steps.
-            int floor = lowest - BunkerPiece.BELOW_GROUND;
-            int ground = lowest;
-            boolean wet = false;
-            for (int i = 0; i < 4; i++) {
-                int row = BunkerPiece.topRow(Math.max(2, ground - floor));
-                BlockPos mouth = probe.worldPos(BunkerPiece.AXIS, 0, row);
-                ground = generator.getBaseHeight(mouth.getX(), mouth.getZ(), Heightmap.Types.WORLD_SURFACE_WG, heights, random);
-                int bed = generator.getBaseHeight(mouth.getX(), mouth.getZ(), Heightmap.Types.OCEAN_FLOOR_WG, heights, random);
-                wet = ground != bed;
-                floor = Math.min(lowest, ground) - BunkerPiece.BELOW_GROUND;
-            }
-            int surface = ground - floor;
-            if (wet || surface > BunkerPiece.MAX_SURFACE || surface < 2) continue;
-            if (floor < heights.getMinBuildHeight() + ABOVE_BOTTOM) continue;
-            if (surface >= bestSurface) continue;
-            bestSurface = surface;
-            int finalFloor = floor;
-            BlockPos mouth = probe.worldPos(BunkerPiece.AXIS, 0, BunkerPiece.topRow(surface));
-            //? if >=26.3 {
-            /*BunkerStyle style = BunkerStyle.of(context.biomeResolver().getNoiseBiome(QuartPos.fromBlock(mouth.getX()),
-                    QuartPos.fromBlock(ground), QuartPos.fromBlock(mouth.getZ())));
-            *///?} else {
-            BunkerStyle style = BunkerStyle.of(context.biomeSource().getNoiseBiome(QuartPos.fromBlock(mouth.getX()),
-                    QuartPos.fromBlock(ground), QuartPos.fromBlock(mouth.getZ()), random.sampler()));
-            //?}
-            best = Optional.of(new GenerationStub(new BlockPos(mouth.getX(), ground, mouth.getZ()),
-                    builder -> builder.addPiece(new BunkerPiece(orientation, x, finalFloor, z, surface, style))));
+        // Look round the village for flat, dry ground for the house, with the stairs going down towards the village.
+        int first = context.random().nextInt(SPOTS);
+        int[] slopes = new int[SPOTS];
+        for (int i = 0; i < SPOTS; i++) {
+            Spot spot = spot(first + i);
+            BunkerPiece probe = place(spot.facing, cx + spot.dx, cz + spot.dz, 16);
+            slopes[i] = slope(probe, BunkerPiece.topRow(16), generator, heights, random);
         }
-        return best;
+        for (int pass = 0; pass < SPOTS; pass++) {
+            int pick = -1;
+            for (int i = 0; i < SPOTS; i++) {
+                if (slopes[i] <= MAX_SLOPE && (pick < 0 || slopes[i] < slopes[pick])) pick = i;
+            }
+            if (pick < 0) return Optional.empty();
+            slopes[pick] = Integer.MAX_VALUE;
+            Spot spot = spot(first + pick);
+            int mx = cx + spot.dx;
+            int mz = cz + spot.dz;
+            int ground = generator.getBaseHeight(mx, mz, Heightmap.Types.WORLD_SURFACE_WG, heights, random);
+            // How deep the bunker goes depends on the ground over its rooms, which depends on how deep it goes; settle it in a few steps.
+            int surface = 16;
+            int floor = ground - surface;
+            for (int i = 0; i < 4; i++) {
+                BunkerPiece probe = place(spot.facing, mx, mz, surface);
+                int lowest = ground;
+                for (int sx = 0; sx < BunkerPiece.WIDTH; sx += 10) {
+                    for (int sz = BunkerPiece.TUNNEL; sz < BunkerPiece.DEPTH; sz += 14) {
+                        BlockPos at = probe.worldPos(sx, 0, sz);
+                        lowest = Math.min(lowest, generator.getFirstOccupiedHeight(at.getX(), at.getZ(), Heightmap.Types.OCEAN_FLOOR_WG, heights, random));
+                    }
+                }
+                floor = lowest - BunkerPiece.BELOW_GROUND;
+                surface = ground - floor;
+            }
+            if (surface > BunkerPiece.MAX_SURFACE || BunkerPiece.topRow(surface) < BunkerPiece.HOUSE_FRONT + 2) continue;
+            if (floor < heights.getMinBuildHeight() + ABOVE_BOTTOM) continue;
+            BunkerPiece piece = place(spot.facing, mx, mz, surface);
+            int x = piece.getBoundingBox().minX();
+            int z = piece.getBoundingBox().minZ();
+            int finalFloor = floor;
+            int finalSurface = surface;
+            return Optional.of(new GenerationStub(new BlockPos(mx, ground, mz),
+                    builder -> builder.addPiece(new BunkerPiece(spot.facing, x, finalFloor, z, finalSurface, style))));
+        }
+        return Optional.empty();
     }
 
-    private static Direction rotate(Direction direction, int turns) {
-        for (int i = 0; i < turns; i++) direction = direction.getClockWise();
-        return direction;
+    /** A place for the house round the village, and the way its stairs go down: towards the village. */
+    private record Spot(int dx, int dz, Direction facing) {}
+
+    private static Spot spot(int index) {
+        double angle = Math.PI * 2 * Math.floorMod(index, SPOTS) / SPOTS;
+        double ux = Math.cos(angle);
+        double uz = Math.sin(angle);
+        Direction facing = Direction.getNearest(-ux, 0, -uz);
+        return new Spot((int) Math.round(ux * RADIUS), (int) Math.round(uz * RADIUS), facing);
+    }
+
+    /** A bunker facing a way whose top step is at a given spot. */
+    private static BunkerPiece place(Direction facing, int mouthX, int mouthZ, int surface) {
+        BlockPos mouth = new BunkerPiece(facing, 0, 0, 0, surface).worldPos(BunkerPiece.AXIS, 0, BunkerPiece.topRow(surface));
+        return new BunkerPiece(facing, mouthX - mouth.getX(), 0, mouthZ - mouth.getZ(), surface);
+    }
+
+    /** How far the ground rises and falls under where the house would stand, or a lot if any of it is under water. */
+    private static int slope(BunkerPiece probe, int top, ChunkGenerator generator, LevelHeightAccessor heights, RandomState random) {
+        int low = Integer.MAX_VALUE;
+        int high = Integer.MIN_VALUE;
+        for (int x : new int[] {BunkerPiece.AXIS - BunkerPiece.HOUSE_SIDE, BunkerPiece.AXIS, BunkerPiece.AXIS + BunkerPiece.HOUSE_SIDE}) {
+            for (int z : new int[] {top - BunkerPiece.HOUSE_FRONT, top + 1, top + BunkerPiece.HOUSE_BACK}) {
+                BlockPos at = probe.worldPos(x, 0, z);
+                int ground = generator.getBaseHeight(at.getX(), at.getZ(), Heightmap.Types.WORLD_SURFACE_WG, heights, random);
+                int bed = generator.getBaseHeight(at.getX(), at.getZ(), Heightmap.Types.OCEAN_FLOOR_WG, heights, random);
+                if (ground != bed) return Integer.MAX_VALUE;
+                low = Math.min(low, ground);
+                high = Math.max(high, ground);
+            }
+        }
+        return high - low;
+    }
+
+    private static Holder<Biome> biome(GenerationContext context, int x, int y, int z) {
+        //? if >=26.3 {
+        /*return context.biomeResolver().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z));
+        *///?} else {
+        return context.biomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z),
+                context.randomState().sampler());
+        //?}
     }
 
     @Override

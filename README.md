@@ -265,10 +265,11 @@ crafted from a book and redstone dust.
   (default 50) and `scrapperTicks` how long the Scrapper takes (default 80). Their other
   wares: 2 neuropozyne, 2 chrome plating or any other component for 2 chips, and pet
   implants for 2 chips and a circuit.
-- **Clinics.** Some plains, meadows, forests, taigas, snowy plains, savannas and deserts
-  hide a ripperdoc's clinic: an old medical bunker under the ground. On the surface there
-  is only a half buried ruin built from whatever the land around it is made of, with an old
-  iron gate, rails round the stairwell and vents in the grass. A wide staircase goes down to
+- **Clinics.** About half of all villages hide a ripperdoc's clinic: an old medical bunker
+  deep under the village. At the edge of the village stands a big abandoned house built in
+  the village's own style (plains, desert, savanna, taiga or snowy), with a caved-in roof,
+  cobwebs and old furniture. Inside, the floor is torn open over a wide staircase, with iron
+  bars round the hole and a broken gate in front of it. The stairs go down to
   an airlock and a long grey corridor, and off it is the clinic itself, with a robotic
   surgery chamber, an engineering table, a parts box, a recovery bed and a chest of
   components, neuropozyne, broken chips and sometimes a scavenged implant. Its ripperdoc
@@ -276,11 +277,11 @@ crafted from a book and redstone dust.
   rushed implant trial that went wrong: a records office, an old operating room, a lab of
   burst specimen tanks, quarantine cells with a guard booth, a ward, barracks, a store room
   and a generator hall, with logs on the lecterns that tell the story, chests of scavenged
-  implants and cyberzombie spawners in the cells and the ward. A lever hidden on the records
-  office bookshelf opens a secret redstone control room with the best loot in the bunker.
+  implants and cyberzombie spawners in the cells and the ward.
   `/locate structure ripperdoc:clinic` finds one; a datapack can change where they appear
-  (`data/ripperdoc/tags/worldgen/biome/has_structure/clinic.json`) or how far apart
-  (`data/ripperdoc/worldgen/structure_set/clinic.json`). Clinics generated before this
+  (`data/ripperdoc/tags/worldgen/biome/has_structure/clinic.json`) or how often
+  (`data/ripperdoc/worldgen/structure_set/clinic.json`, which uses the same spacing and salt
+  as vanilla villages so that each clinic lands next to one). Clinics generated before this
   version stay as they were.
 - **Cyberpsychos.** A busy clinic draws attention. Every 8 sales at a clinic, its
   ripperdoc warns anyone nearby, and half a minute later a cyberpsycho shows up 10 to 20

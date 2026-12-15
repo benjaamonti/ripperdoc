@@ -9,86 +9,90 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * What the ruin over a bunker's stairs is built from, so it looks like it belongs where it stands:
- * sandstone in the desert, mud brick in a swamp, snow over the stones up north.
+ * What the abandoned house over a bunker's stairs is built from, so it looks like one more house of
+ * the village it stands beside: oak and cobblestone on the plains, sandstone in the desert, acacia
+ * and terracotta on the savanna, spruce in the taiga and the snow.
  */
 public enum BunkerStyle {
-    PLAIN(blocks(Blocks.MOSSY_STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.MOSSY_COBBLESTONE),
-            blocks(Blocks.STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.GRAVEL, Blocks.COARSE_DIRT, Blocks.MOSS_BLOCK),
-            Blocks.STRIPPED_DARK_OAK_LOG, leaves(Blocks.OAK_LEAVES, Blocks.AZALEA_LEAVES), Blocks.MOSS_CARPET, Blocks.MOSS_BLOCK, Blocks.FERN),
-    TAIGA(blocks(Blocks.COBBLESTONE, Blocks.MOSSY_COBBLESTONE, Blocks.STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS),
-            blocks(Blocks.PODZOL, Blocks.COBBLESTONE, Blocks.GRAVEL, Blocks.COARSE_DIRT),
-            Blocks.SPRUCE_LOG, leaves(Blocks.SPRUCE_LEAVES), Blocks.MOSS_CARPET, Blocks.PODZOL, Blocks.FERN),
-    SNOWY(blocks(Blocks.STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.COBBLESTONE, Blocks.PACKED_ICE),
-            blocks(Blocks.SNOW_BLOCK, Blocks.STONE_BRICKS, Blocks.GRAVEL, Blocks.SNOW_BLOCK),
-            Blocks.STRIPPED_SPRUCE_LOG, leaves(Blocks.SPRUCE_LEAVES), Blocks.SNOW, Blocks.SNOW_BLOCK, null),
-    DESERT(blocks(Blocks.SANDSTONE, Blocks.CUT_SANDSTONE, Blocks.SMOOTH_SANDSTONE, Blocks.CHISELED_SANDSTONE),
-            blocks(Blocks.SAND, Blocks.SANDSTONE, Blocks.SMOOTH_SANDSTONE, Blocks.SAND),
-            Blocks.STRIPPED_BIRCH_LOG, blocks(Blocks.SAND), null, Blocks.SAND, Blocks.DEAD_BUSH),
-    BADLANDS(blocks(Blocks.RED_SANDSTONE, Blocks.CUT_RED_SANDSTONE, Blocks.TERRACOTTA, Blocks.SMOOTH_RED_SANDSTONE),
-            blocks(Blocks.RED_SAND, Blocks.RED_SANDSTONE, Blocks.COARSE_DIRT, Blocks.TERRACOTTA),
-            Blocks.STRIPPED_DARK_OAK_LOG, blocks(Blocks.RED_SAND), null, Blocks.RED_SAND, Blocks.DEAD_BUSH),
-    JUNGLE(blocks(Blocks.MOSSY_STONE_BRICKS, Blocks.MOSSY_COBBLESTONE, Blocks.CRACKED_STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS),
-            blocks(Blocks.MOSS_BLOCK, Blocks.MOSSY_COBBLESTONE, Blocks.COARSE_DIRT, Blocks.MOSS_BLOCK),
-            Blocks.JUNGLE_LOG, leaves(Blocks.JUNGLE_LEAVES, Blocks.OAK_LEAVES), Blocks.MOSS_CARPET, Blocks.MOSS_BLOCK, Blocks.FERN),
-    SAVANNA(blocks(Blocks.MUD_BRICKS, Blocks.PACKED_MUD, Blocks.TERRACOTTA, Blocks.COBBLESTONE),
-            blocks(Blocks.COARSE_DIRT, Blocks.PACKED_MUD, Blocks.MUD_BRICKS, Blocks.COARSE_DIRT),
-            Blocks.ACACIA_LOG, leaves(Blocks.ACACIA_LEAVES), null, Blocks.COARSE_DIRT, null),
-    SWAMP(blocks(Blocks.MUD_BRICKS, Blocks.MOSSY_COBBLESTONE, Blocks.MOSSY_STONE_BRICKS, Blocks.PACKED_MUD),
-            blocks(Blocks.MUD, Blocks.MOSS_BLOCK, Blocks.MUD_BRICKS, Blocks.MUD),
-            Blocks.MANGROVE_LOG, leaves(Blocks.MANGROVE_LEAVES, Blocks.OAK_LEAVES), Blocks.MOSS_CARPET, Blocks.MOSS_BLOCK, null);
+    PLAINS(blocks(Blocks.COBBLESTONE, Blocks.MOSSY_COBBLESTONE, Blocks.COBBLESTONE),
+            Blocks.OAK_LOG, blocks(Blocks.OAK_PLANKS, Blocks.OAK_PLANKS, Blocks.OAK_PLANKS, Blocks.STRIPPED_OAK_LOG),
+            blocks(Blocks.OAK_PLANKS, Blocks.OAK_PLANKS, Blocks.SPRUCE_PLANKS),
+            Blocks.OAK_STAIRS, Blocks.OAK_SLAB, false,
+            blocks(Blocks.COBWEB, Blocks.OAK_LEAVES, Blocks.MOSS_CARPET), Blocks.VINE),
+    DESERT(blocks(Blocks.SANDSTONE, Blocks.SMOOTH_SANDSTONE, Blocks.SANDSTONE),
+            Blocks.CUT_SANDSTONE, blocks(Blocks.SMOOTH_SANDSTONE, Blocks.SANDSTONE, Blocks.SMOOTH_SANDSTONE, Blocks.CUT_SANDSTONE),
+            blocks(Blocks.CUT_SANDSTONE, Blocks.SMOOTH_SANDSTONE, Blocks.SAND),
+            Blocks.SMOOTH_SANDSTONE_STAIRS, Blocks.SMOOTH_SANDSTONE_SLAB, true,
+            blocks(Blocks.COBWEB, Blocks.SAND, Blocks.DEAD_BUSH), null),
+    SAVANNA(blocks(Blocks.COBBLESTONE, Blocks.TERRACOTTA, Blocks.COBBLESTONE),
+            Blocks.ACACIA_LOG, blocks(Blocks.ACACIA_PLANKS, Blocks.TERRACOTTA, Blocks.ACACIA_PLANKS, Blocks.STRIPPED_ACACIA_LOG),
+            blocks(Blocks.ACACIA_PLANKS, Blocks.ACACIA_PLANKS, Blocks.COARSE_DIRT),
+            Blocks.ACACIA_STAIRS, Blocks.ACACIA_SLAB, false,
+            blocks(Blocks.COBWEB, Blocks.ACACIA_LEAVES, Blocks.SHORT_GRASS), null),
+    TAIGA(blocks(Blocks.COBBLESTONE, Blocks.MOSSY_COBBLESTONE, Blocks.COBBLESTONE),
+            Blocks.SPRUCE_LOG, blocks(Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_PLANKS, Blocks.STRIPPED_SPRUCE_LOG, Blocks.SPRUCE_PLANKS),
+            blocks(Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_PLANKS, Blocks.PODZOL),
+            Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB, false,
+            blocks(Blocks.COBWEB, Blocks.SPRUCE_LEAVES, Blocks.FERN), Blocks.VINE),
+    SNOWY(blocks(Blocks.STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.COBBLESTONE),
+            Blocks.STRIPPED_SPRUCE_LOG, blocks(Blocks.SPRUCE_PLANKS, Blocks.STRIPPED_SPRUCE_LOG, Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_PLANKS),
+            blocks(Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_PLANKS, Blocks.COARSE_DIRT),
+            Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB, false,
+            blocks(Blocks.COBWEB, Blocks.SNOW, Blocks.SNOW), null);
 
-    /** What the broken walls are made of. */
+    /** The stone the house stands on and its lowest course. */
+    public final BlockState[] foundation;
+    /** The posts at the corners and beside the door. */
+    public final BlockState frame;
+    /** The walls above the foundation, with a weathered block here and there. */
     public final BlockState[] walls;
-    /** What lies on the old floor. */
+    /** The floorboards, with rot and dirt showing through. */
     public final BlockState[] floor;
-    /** The roof beam that came down. */
-    public final BlockState beam;
-    /** Bushes or drifts that hide the walls. */
-    public final BlockState[] cover;
-    /** A thin layer on top of things, if any. */
-    public final BlockState carpet;
-    /** The ground the walls sink into. */
-    public final BlockState patch;
-    /** A small plant growing on that ground, if any. */
-    public final BlockState plant;
+    /** The roof, as stairs, and its ridge. */
+    public final BlockState roof;
+    public final BlockState slab;
+    /** Desert houses have flat roofs. */
+    public final boolean flatRoof;
+    /** What has blown in or grown in since the house was left: cobwebs, leaves, sand, snow. */
+    public final BlockState[] debris;
+    /** What climbs the outside walls, if anything. */
+    public final BlockState creeper;
 
-    BunkerStyle(BlockState[] walls, BlockState[] floor, Block beam, BlockState[] cover, Block carpet, Block patch, Block plant) {
+    BunkerStyle(BlockState[] foundation, Block frame, BlockState[] walls, BlockState[] floor, Block roof, Block slab, boolean flatRoof,
+            BlockState[] debris, Block creeper) {
+        this.foundation = foundation;
+        this.frame = frame.defaultBlockState();
         this.walls = walls;
         this.floor = floor;
-        this.beam = beam.defaultBlockState();
-        this.cover = cover;
-        this.carpet = carpet == null ? null : carpet.defaultBlockState();
-        this.patch = patch.defaultBlockState();
-        this.plant = plant == null ? null : plant.defaultBlockState();
+        this.roof = roof.defaultBlockState();
+        this.slab = slab.defaultBlockState();
+        this.flatRoof = flatRoof;
+        this.debris = debris;
+        this.creeper = creeper == null ? null : creeper.defaultBlockState();
     }
 
     private static BlockState[] blocks(Block... blocks) {
         BlockState[] states = new BlockState[blocks.length];
-        for (int i = 0; i < blocks.length; i++) states[i] = blocks[i].defaultBlockState();
+        for (int i = 0; i < blocks.length; i++) {
+            BlockState state = blocks[i].defaultBlockState();
+            if (state.hasProperty(LeavesBlock.PERSISTENT)) state = state.setValue(LeavesBlock.PERSISTENT, true);
+            states[i] = state;
+        }
         return states;
     }
 
-    private static BlockState[] leaves(Block... blocks) {
-        BlockState[] states = new BlockState[blocks.length];
-        for (int i = 0; i < blocks.length; i++) states[i] = blocks[i].defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
-        return states;
-    }
-
-    /** The style for the biome the stairs come up in. */
-    public static BunkerStyle of(Holder<Biome> biome) {
-        if (biome.is(BiomeTags.HAS_IGLOO) || biome.is(BiomeTags.SPAWNS_SNOW_FOXES)) return SNOWY;
-        if (biome.is(BiomeTags.IS_BADLANDS)) return BADLANDS;
-        if (biome.is(BiomeTags.HAS_DESERT_PYRAMID) || biome.is(BiomeTags.IS_BEACH)) return DESERT;
-        if (biome.is(BiomeTags.HAS_SWAMP_HUT) || biome.is(BiomeTags.HAS_RUINED_PORTAL_SWAMP)) return SWAMP;
-        if (biome.is(BiomeTags.IS_JUNGLE)) return JUNGLE;
-        if (biome.is(BiomeTags.IS_SAVANNA)) return SAVANNA;
-        if (biome.is(BiomeTags.IS_TAIGA)) return TAIGA;
-        return PLAIN;
+    /** The style of the village that grows in a biome, or null where no village grows. */
+    public static BunkerStyle ofVillage(Holder<Biome> biome) {
+        if (biome.is(BiomeTags.HAS_VILLAGE_SNOWY)) return SNOWY;
+        if (biome.is(BiomeTags.HAS_VILLAGE_DESERT)) return DESERT;
+        if (biome.is(BiomeTags.HAS_VILLAGE_SAVANNA)) return SAVANNA;
+        if (biome.is(BiomeTags.HAS_VILLAGE_TAIGA)) return TAIGA;
+        if (biome.is(BiomeTags.HAS_VILLAGE_PLAINS)) return PLAINS;
+        return null;
     }
 
     public static BunkerStyle byId(int id) {
         BunkerStyle[] all = values();
-        return id >= 0 && id < all.length ? all[id] : PLAIN;
+        return id >= 0 && id < all.length ? all[id] : PLAINS;
     }
 }
