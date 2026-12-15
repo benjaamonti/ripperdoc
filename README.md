@@ -195,7 +195,36 @@ crafted from a book and redstone dust.
   are. It always drops its **Sonar Implant**, which nothing else carries: while you
   sneak, it outlines every living thing within 32 blocks. All of them can be hacked, and
   each may drop one of its implants, scavenged and worn (a third of them broken until
-  repaired with chrome plating; the server can turn the wear off).
+  repaired with chrome plating; the server can turn the wear off). Now and then one
+  drops more than one: every other implant it carries has a small extra chance (3% by
+  default, `extraImplantDropChance`).
+- **Cyber variants.** Now and then a vanilla mob spawns with a chromed companion next to
+  it. The vanilla mobs still spawn as always; the variant is added beside them, and each
+  chance is in the server config under `variants`:
+  - **Cyberhusk** (6%): isothermal plating, so fire and lava don't hurt it and its hits
+    set you alight; water doesn't turn it into a zombie.
+  - **Cyber Drowned** (6%): swims faster, and its trident gives a shock on every hit.
+  - **Chromed Wither Skeleton** (6%): titanium frame, hard to knock back, its wither
+    lasts twice as long, and it sometimes drops iridium scrap.
+  - **Biohacker Witch** (12%): throws **Rejection** at anyone with implants, which hurts
+    an implanted body until it wears off or neuropozyne holds it back. The potions and
+    tipped arrows of Rejection are in the creative menu; they can't be brewed.
+  - **Mantis Vindicator** (12% of vindicators, raids included): mantis blades instead of
+    an axe; its cuts leave you withering.
+  - **Netrunner Evoker** (20%): uploads quickhacks into players with implants it can
+    see (ICE slows it, black ICE burns it back), and its vexes come as **Drone Vexes**
+    whose hits drain a fifth of your stored energy.
+  - **Chromed Hoglin** (6%) and **Chromed Zoglin**: titanium tusks and plated hide; out
+    of the Nether a chromed hoglin rots into a chromed zoglin, whose adrenaline pump
+    kicks in when it's badly hurt.
+  - **Scrap Piglin** (5%): barters like any piglin, but its trades sometimes add parts,
+    components or a scavenged implant. Out of the Nether it turns into a **Chromed
+    Zombified Piglin** (3% on its own), whose pneumatic punches throw you back.
+  - **Chromed Polar Bear** (8%): retractable claws and plated hide.
+  - **Iridium Golem** (2% beside a village's iron golem, and 10% of clinic bunkers keep
+    one as a hostile security guard): 40% bigger, slow, twice the health and a crushing
+    blow. It always drops iridium scrap.
+
 - **Pet implants.** Tamed pets take implants too, with no surgery: use one on your own
   pet. **Pet Armor Plating** adds 8 armor and 2 toughness, the **Pet Titanium Jaw** adds
   4 bite damage (wolves and cats, or whatever the `ripperdoc:pets_that_bite` entity tag

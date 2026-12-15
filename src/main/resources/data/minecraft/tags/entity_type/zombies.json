@@ -1,6 +1,10 @@
 {
   "replace": false,
   "values": [
-    "ripperdoc:cyberzombie"
+    "ripperdoc:cyberzombie",
+    "ripperdoc:cyber_husk",
+    "ripperdoc:cyber_drowned",
+    "ripperdoc:chromed_zoglin",
+    "ripperdoc:chromed_zombified_piglin"
   ]
 }

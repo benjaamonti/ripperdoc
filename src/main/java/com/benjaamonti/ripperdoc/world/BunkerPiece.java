@@ -207,6 +207,7 @@ public class BunkerPiece extends StructurePiece {
         cells(level, box, random);
         ward(level, box, random);
         spawnDoc(level, box);
+        com.benjaamonti.ripperdoc.world.BunkerGuard.spawn(level, box, random, worldPos(10, 1, 23));
     }
 
     /** Walls, floor and ceiling of a room, hollowed out. */

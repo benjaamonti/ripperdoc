@@ -37,6 +37,7 @@ public final class Ripperdoc {
         ModAttachments.ATTACHMENTS.register(modBus);
         ModDataComponents.COMPONENTS.register(modBus);
         ModEffects.EFFECTS.register(modBus);
+        com.benjaamonti.ripperdoc.registry.ModPotions.POTIONS.register(modBus);
         ModSounds.SOUNDS.register(modBus);
         ModRecipes.TYPES.register(modBus);
         ModRecipes.SERIALIZERS.register(modBus);

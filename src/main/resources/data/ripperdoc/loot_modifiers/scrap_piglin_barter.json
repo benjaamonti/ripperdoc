@@ -1,0 +1,17 @@
+{
+  "type": "neoforge:add_table",
+  "table": "ripperdoc:gameplay/scrap_piglin_barter",
+  "conditions": [
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "minecraft:gameplay/piglin_bartering"
+    },
+    {
+      "condition": "minecraft:entity_properties",
+      "entity": "this",
+      "predicate": {
+        "type": "ripperdoc:scrap_piglin"
+      }
+    }
+  ]
+}

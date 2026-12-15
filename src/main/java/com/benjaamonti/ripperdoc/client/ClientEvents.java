@@ -48,6 +48,19 @@ public final class ClientEvents {
         event.registerEntityRenderer(ModEntities.EMP_CREEPER.get(), ImplantedMobRenderers.Creeper::new);
         event.registerEntityRenderer(ModEntities.ELITE_PIGLIN_BRUTE.get(), ImplantedMobRenderers.Brute::new);
         event.registerEntityRenderer(ModEntities.CHROMED_WARDEN.get(), ImplantedMobRenderers.ChromedWardenRenderer::new);
+        event.registerEntityRenderer(ModEntities.CYBER_HUSK.get(), ImplantedMobRenderers.CyberHusk::new);
+        event.registerEntityRenderer(ModEntities.CYBER_DROWNED.get(), ImplantedMobRenderers.CyberDrowned::new);
+        event.registerEntityRenderer(ModEntities.CHROMED_WITHER_SKELETON.get(), ImplantedMobRenderers.ChromedWitherSkeleton::new);
+        event.registerEntityRenderer(ModEntities.BIOHACKER_WITCH.get(), ImplantedMobRenderers.BiohackerWitch::new);
+        event.registerEntityRenderer(ModEntities.MANTIS_VINDICATOR.get(), ImplantedMobRenderers.MantisVindicator::new);
+        event.registerEntityRenderer(ModEntities.NETRUNNER_EVOKER.get(), ImplantedMobRenderers.NetrunnerEvoker::new);
+        event.registerEntityRenderer(ModEntities.DRONE_VEX.get(), ImplantedMobRenderers.DroneVex::new);
+        event.registerEntityRenderer(ModEntities.CHROMED_HOGLIN.get(), ImplantedMobRenderers.ChromedHoglin::new);
+        event.registerEntityRenderer(ModEntities.CHROMED_ZOGLIN.get(), ImplantedMobRenderers.ChromedZoglin::new);
+        event.registerEntityRenderer(ModEntities.SCRAP_PIGLIN.get(), ImplantedMobRenderers.ScrapPiglin::new);
+        event.registerEntityRenderer(ModEntities.CHROMED_ZOMBIFIED_PIGLIN.get(), ImplantedMobRenderers.ChromedZombifiedPiglin::new);
+        event.registerEntityRenderer(ModEntities.CHROMED_POLAR_BEAR.get(), ImplantedMobRenderers.ChromedPolarBear::new);
+        event.registerEntityRenderer(ModEntities.IRIDIUM_GOLEM.get(), ImplantedMobRenderers.IridiumGolem::new);
         event.registerEntityRenderer(ModEntities.RIPPERDOC.get(), RipperdocRenderer::new);
         event.registerEntityRenderer(ModEntities.CYBERPSYCHO.get(), CyberpsychoRenderer::new);
     }

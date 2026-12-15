@@ -1,0 +1,114 @@
+{
+  "type": "minecraft:barter",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 70
+        },
+        {
+          "type": "minecraft:item",
+          "name": "ripperdoc:actuator",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "ripperdoc:bioreactor",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "ripperdoc:titanium_mesh",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "ripperdoc:solid_state_circuitry",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "ripperdoc:broken_chip",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "ripperdoc:burnt_circuit",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "ripperdoc:damaged_core",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "ripperdoc:cybereyes",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "ripperdoc:scavenged": true
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "ripperdoc:targeting_overlay",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "ripperdoc:scavenged": true
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "ripperdoc:fine_manipulators",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "ripperdoc:scavenged": true
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "ripperdoc:subdermal_armor",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "ripperdoc:scavenged": true
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "ripperdoc:myomer_muscle",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "ripperdoc:scavenged": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

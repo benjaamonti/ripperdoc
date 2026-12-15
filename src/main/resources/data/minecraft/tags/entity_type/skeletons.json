@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "ripperdoc:cyber_skeleton"
+    "ripperdoc:cyber_skeleton",
+    "ripperdoc:chromed_wither_skeleton"
   ]
 }

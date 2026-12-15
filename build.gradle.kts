@@ -39,6 +39,13 @@ stonecutter {
                 "world.entity.animal.Pig;" to "world.entity.animal.pig.Pig;",
                 "world.entity.animal.Wolf;" to "world.entity.animal.wolf.Wolf;",
                 "world.entity.animal.horse.AbstractHorse" to "world.entity.animal.equine.AbstractHorse",
+                "world.entity.animal.IronGolem;" to "world.entity.animal.golem.IronGolem;",
+                "world.entity.animal.PolarBear;" to "world.entity.animal.polarbear.PolarBear;",
+                "world.entity.monster.Drowned;" to "world.entity.monster.zombie.Drowned;",
+                "world.entity.monster.Evoker;" to "world.entity.monster.illager.Evoker;",
+                "world.entity.monster.Husk;" to "world.entity.monster.zombie.Husk;",
+                "world.entity.monster.WitherSkeleton;" to "world.entity.monster.skeleton.WitherSkeleton;",
+                "world.entity.projectile.ThrownTrident;" to "world.entity.projectile.arrow.ThrownTrident;",
                 "world.entity.monster.AbstractSkeleton" to "world.entity.monster.skeleton.AbstractSkeleton",
                 "world.entity.monster.Skeleton;" to "world.entity.monster.skeleton.Skeleton;",
                 "world.entity.monster.Pillager" to "world.entity.monster.illager.Pillager",
@@ -287,7 +294,7 @@ sourceSets.main {
 //  - crafting and cooking recipes with ingredients written as plain ids and #tags,
 //  - mob spawns with one pack "count",
 //  - ore features under worldgen/feature,
-//  - loot tables and loot modifiers with the newer condition and function fields.
+//  - loot tables and loot modifiers with the newer condition, function and entity predicate fields.
 if (mc >= "26.3") {
     val mod = modId
     val sourceRoot = rootProject.file("src/main/resources")
@@ -315,6 +322,8 @@ if (mc >= "26.3") {
                 "cyberzombie" to "zombie", "cyber_skeleton" to "skeleton", "emp_creeper" to "creeper",
                 "elite_piglin_brute" to "piglin_brute", "chromed_warden" to "warden",
                 "cyberpsycho" to "vindicator", "ripperdoc" to "villager",
+                "cyber_husk" to "husk", "cyber_drowned" to "drowned", "chromed_wither_skeleton" to "wither_skeleton", "biohacker_witch" to "witch", "mantis_vindicator" to "vindicator", "netrunner_evoker" to "evoker", "drone_vex" to "vex",
+                "chromed_hoglin" to "hoglin", "chromed_zoglin" to "zoglin", "scrap_piglin" to "piglin", "chromed_zombified_piglin" to "zombified_piglin", "chromed_polar_bear" to "polar_bear", "iridium_golem" to "iron_golem",
             )
             File(assets, "models/item").listFiles { f -> f.name.endsWith(".json") }!!.forEach { model ->
                 val id = model.nameWithoutExtension
@@ -399,6 +408,10 @@ if (mc >= "26.3") {
                                 }
                                 "terms" -> put("terms", (child as List<*>).map { typed(it, "condition") })
                                 "term" -> put("term", typed(child, "condition"))
+                                // An entity predicate names its entity type under its own key now.
+                                "predicate" -> put("predicate", (child as? Map<*, *>)
+                                    ?.mapKeys { if (it.key == "type") "minecraft:entity_type" else it.key }
+                                    ?.let { loot(it) } ?: loot(child))
                                 "functions" -> {
                                     val functions = (child as List<*>).map { typed(it, "function") }
                                     put("modifier", functions.singleOrNull() ?: functions)

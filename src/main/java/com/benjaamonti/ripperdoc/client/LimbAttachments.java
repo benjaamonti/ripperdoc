@@ -209,6 +209,12 @@ public final class LimbAttachments {
         return null;
     }
 
+    // An open iron mantis blade on the outside of a mob's arm, with the pose already in the arm's space.
+    public static void mobBlade(PoseStack pose, SubmitNodeCollector collector, int light, boolean left) {
+        if (blade == null) return;
+        draw(pose, collector, bladeTexture(LimbTier.IRON), light, p -> sideways(p, left, true), bladeHandle, blade);
+    }
+
     // Moves a model built for the right arm to the outside of either arm, mirrored for the left.
     private static void sideways(PoseStack pose, boolean left, boolean mirror) {
         pose.translate(left ? -0.3F : 0.3F, -0.1F, 0.0F);
@@ -482,6 +488,12 @@ public final class LimbAttachments {
         if (Implants.isInstalled(player, ModItems.IRON_MANTIS_BLADE)) return LimbTier.IRON;
         if (Implants.isInstalled(player, ModItems.COPPER_MANTIS_BLADE)) return LimbTier.COPPER;
         return null;
+    }
+
+    /** An open iron mantis blade on the outside of a mob's arm, with the pose already in the arm's space. */
+    public static void mobBlade(PoseStack pose, MultiBufferSource buffer, int light, boolean left) {
+        if (blade == null) return;
+        draw(pose, buffer, bladeTexture(LimbTier.IRON), light, p -> sideways(p, left, true), bladeHandle, blade);
     }
 
     /** Moves a model built for the right arm to the outside of either arm, mirrored for the left. */

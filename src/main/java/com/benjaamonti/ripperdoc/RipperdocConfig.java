@@ -50,6 +50,19 @@ public final class RipperdocConfig {
     public static final ModConfigSpec.BooleanValue IMPLANTED_MOBS;
     public static final ModConfigSpec.DoubleValue ELITE_BRUTE_CHANCE;
     public static final ModConfigSpec.DoubleValue CHROMED_WARDEN_CHANCE;
+    public static final ModConfigSpec.DoubleValue EXTRA_IMPLANT_DROP_CHANCE;
+    public static final ModConfigSpec.DoubleValue CYBER_HUSK_CHANCE;
+    public static final ModConfigSpec.DoubleValue CYBER_DROWNED_CHANCE;
+    public static final ModConfigSpec.DoubleValue CHROMED_WITHER_SKELETON_CHANCE;
+    public static final ModConfigSpec.DoubleValue BIOHACKER_WITCH_CHANCE;
+    public static final ModConfigSpec.DoubleValue MANTIS_VINDICATOR_CHANCE;
+    public static final ModConfigSpec.DoubleValue NETRUNNER_EVOKER_CHANCE;
+    public static final ModConfigSpec.DoubleValue CHROMED_HOGLIN_CHANCE;
+    public static final ModConfigSpec.DoubleValue SCRAP_PIGLIN_CHANCE;
+    public static final ModConfigSpec.DoubleValue CHROMED_ZOMBIFIED_PIGLIN_CHANCE;
+    public static final ModConfigSpec.DoubleValue CHROMED_POLAR_BEAR_CHANCE;
+    public static final ModConfigSpec.DoubleValue IRIDIUM_GOLEM_CHANCE;
+    public static final ModConfigSpec.DoubleValue BUNKER_IRIDIUM_GOLEM_CHANCE;
     public static final ModConfigSpec.IntValue MONOWIRE_RANGE;
     public static final ModConfigSpec.IntValue MONOWIRE_ENERGY;
     public static final ModConfigSpec.DoubleValue MONOWIRE_DAMAGE;
@@ -303,8 +316,9 @@ public final class RipperdocConfig {
                 .comment("Cyberzombies that would carry an iron sword carry a katana instead.")
                 .define("katanas", true);
         IMPLANTED_MOBS = builder
-                .comment("Lets Cyber Skeletons and EMP Creepers spawn. Their weights are in the data pack files",
-                        "data/ripperdoc/neoforge/biome_modifier/cyber_skeletons.json and emp_creepers.json.")
+                .comment("Lets Cyber Skeletons and EMP Creepers spawn, and the chromed variants below. The first two",
+                        "have their weights in the data pack files data/ripperdoc/neoforge/biome_modifier/",
+                        "cyber_skeletons.json and emp_creepers.json.")
                 .define("implantedMobs", true);
         ELITE_BRUTE_CHANCE = builder
                 .comment("Percent chance a piglin brute in a bastion is an Elite Piglin Brute instead.")
@@ -312,6 +326,32 @@ public final class RipperdocConfig {
         CHROMED_WARDEN_CHANCE = builder
                 .comment("Percent chance a warden summoned by a sculk shrieker is a Chromed Warden instead.")
                 .defineInRange("chromedWardenChance", 10.0, 0.0, 100.0);
+        EXTRA_IMPLANT_DROP_CHANCE = builder
+                .comment("Percent chance, for each implant an implanted mob carries besides the one it may drop above,",
+                        "that it drops that one too, scavenged. Looting adds 1 per level.")
+                .defineInRange("extraImplantDropChance", 3.0, 0.0, 100.0);
+        builder.comment("Chromed variants of vanilla mobs. Each one is a percent chance that, when the vanilla mob",
+                "spawns (naturally, with the world, in a structure or a raid), a chromed one spawns next to it as",
+                "well. The vanilla mob always spawns as usual. Set to 0 to turn a variant off.").push("variants");
+        CYBER_HUSK_CHANCE = variant(builder, "cyberHusk", "Cyber Husk, next to a husk.", 6.0);
+        CYBER_DROWNED_CHANCE = variant(builder, "cyberDrowned", "Cyber Drowned, next to a drowned.", 6.0);
+        CHROMED_WITHER_SKELETON_CHANCE = variant(builder, "chromedWitherSkeleton",
+                "Chromed Wither Skeleton, next to a wither skeleton.", 6.0);
+        BIOHACKER_WITCH_CHANCE = variant(builder, "biohackerWitch", "Biohacker Witch, next to a witch.", 12.0);
+        MANTIS_VINDICATOR_CHANCE = variant(builder, "mantisVindicator",
+                "Mantis Vindicator, next to a vindicator in a mansion or a raid.", 12.0);
+        NETRUNNER_EVOKER_CHANCE = variant(builder, "netrunnerEvoker",
+                "Netrunner Evoker, next to an evoker in a mansion or a raid.", 20.0);
+        CHROMED_HOGLIN_CHANCE = variant(builder, "chromedHoglin", "Chromed Hoglin, next to a hoglin.", 6.0);
+        SCRAP_PIGLIN_CHANCE = variant(builder, "scrapPiglin", "Scrap Dealer Piglin, next to a piglin.", 5.0);
+        CHROMED_ZOMBIFIED_PIGLIN_CHANCE = variant(builder, "chromedZombifiedPiglin",
+                "Chromed Zombified Piglin, next to a zombified piglin.", 3.0);
+        CHROMED_POLAR_BEAR_CHANCE = variant(builder, "chromedPolarBear", "Chromed Polar Bear, next to a polar bear.", 8.0);
+        IRIDIUM_GOLEM_CHANCE = variant(builder, "iridiumGolem",
+                "Iridium Golem, next to an iron golem that a village spawns or its villagers call up.", 2.0);
+        BUNKER_IRIDIUM_GOLEM_CHANCE = variant(builder, "bunkerIridiumGolem",
+                "Iridium Golem standing guard in the laboratory of a newly generated clinic bunker.", 10.0);
+        builder.pop();
         builder.pop();
 
         builder.comment("Going full borg: a cyberpsycho's neural core, a final surgery in the Surgery Chamber and a",
@@ -412,5 +452,9 @@ public final class RipperdocConfig {
     /** The value, or its default while the server config isn't loaded (like on the title screen). */
     public static int get(ModConfigSpec.IntValue value) {
         return SPEC.isLoaded() ? value.getAsInt() : value.getDefault();
+    }
+
+    private static ModConfigSpec.DoubleValue variant(ModConfigSpec.Builder builder, String key, String what, double chance) {
+        return builder.comment("Percent chance of a " + what).defineInRange(key, chance, 0.0, 100.0);
     }
 }

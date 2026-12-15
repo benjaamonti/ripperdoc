@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1.0,
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "minecraft:entities/zoglin"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "ripperdoc:entities/chromed_zoglin"
+}

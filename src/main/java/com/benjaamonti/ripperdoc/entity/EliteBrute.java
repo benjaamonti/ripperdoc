@@ -29,7 +29,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 /**
  * A bastion's elite guard, chromed for the job: two cyberarms with either heavy knuckles, which hit
  * hard and throw you back, or mantis blades, which cut deep and leave you bleeding (wither). It may
- * drop its arm weapon, scavenged.
+ * drop its arm weapon, scavenged, and rarely its other implants.
  */
 public class EliteBrute extends PiglinBrute implements Chromed {
     private static final EntityDataAccessor<Boolean> BLADES = SynchedEntityData.defineId(EliteBrute.class, EntityDataSerializers.BOOLEAN);
@@ -113,8 +113,9 @@ public class EliteBrute extends PiglinBrute implements Chromed {
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
         super.dropCustomDeathLoot(level, source, recentlyHit);
-        // The arm weapon is the prize, so it's the part that drops.
+        // The arm weapon is the prize, so it's the part that usually drops; the rest only now and then.
         ChromedMobs.dropScavenged(this, implants.subList(0, Math.min(1, implants.size())), source, random);
+        if (implants.size() > 1) ChromedMobs.dropExtras(this, implants.subList(1, implants.size()), source, random);
     }
 
     @Override

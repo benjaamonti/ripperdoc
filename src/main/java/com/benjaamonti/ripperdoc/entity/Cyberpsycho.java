@@ -200,6 +200,8 @@ public class Cyberpsycho extends Monster implements Chromed {
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
         super.dropCustomDeathLoot(level, source, recentlyHit);
+        // Now and then a piece of its own chrome comes off too; the psycho drive has its own chance below.
+        ChromedMobs.dropExtras(this, implants.stream().filter(stack -> !stack.is(ModItems.PSYCHO_DRIVE.get())).toList(), source, random);
         if (lesser) return;
         // What's left of its mind: the way to the full borg conversion.
         spawnAtLocation(new ItemStack(ModItems.NEURAL_CORE.get()));

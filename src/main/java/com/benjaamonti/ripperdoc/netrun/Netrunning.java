@@ -445,7 +445,24 @@ public final class Netrunning {
         hacker.displayClientMessage(Component.translatable("ripperdoc.netrun.black_ice").withStyle(ChatFormatting.DARK_RED), true);
     }
 
-    private static void apply(ServerPlayer hacker, LivingEntity target, Quickhack hack, int implant) {
+    /**
+     * A quickhack a mob uploaded lands: the target's ICE may stop it, and black ICE burns the mob that sent it.
+     * A mob can't breach, so ICE is always up.
+     */
+    public static void mobHack(LivingEntity hacker, LivingEntity target, Quickhack hack, float roll) {
+        int tier = Ice.tier(target);
+        if (Ice.blocks(tier, roll)) {
+            if (target instanceof ServerPlayer victim) {
+                victim.displayClientMessage(Component.translatable("ripperdoc.netrun.you_blocked", hacker.getDisplayName())
+                        .withStyle(ChatFormatting.GREEN), true);
+            }
+            if (tier >= Ice.BLACK) hacker.hurt(ModDamageTypes.source(hacker.level(), ModDamageTypes.BLACK_ICE), Ice.FEEDBACK_DAMAGE);
+            return;
+        }
+        apply(hacker, target, hack, -1);
+    }
+
+    private static void apply(LivingEntity hacker, LivingEntity target, Quickhack hack, int implant) {
         switch (hack) {
             case PING -> {
                 Predicate<LivingEntity> implanted = entity -> entity != hacker && isImplanted(entity);

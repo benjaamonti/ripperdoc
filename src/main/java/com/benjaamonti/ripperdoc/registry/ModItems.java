@@ -186,6 +186,19 @@ public final class ModItems {
     public static final DeferredItem<Item> ELITE_PIGLIN_BRUTE_SPAWN_EGG = spawnEgg("elite_piglin_brute_spawn_egg", ModEntities.ELITE_PIGLIN_BRUTE, 0x592A10, 0x9AA2B4);
     public static final DeferredItem<Item> CHROMED_WARDEN_SPAWN_EGG = spawnEgg("chromed_warden_spawn_egg", ModEntities.CHROMED_WARDEN, 0x0F4649, 0xB8C2D2);
     public static final DeferredItem<Item> CYBERPSYCHO_SPAWN_EGG = spawnEgg("cyberpsycho_spawn_egg", ModEntities.CYBERPSYCHO, 0x24242A, 0xE0303A);
+    public static final DeferredItem<Item> CYBER_HUSK_SPAWN_EGG = spawnEgg("cyber_husk_spawn_egg", ModEntities.CYBER_HUSK, 0x797061, 0x2EC8E6);
+    public static final DeferredItem<Item> CYBER_DROWNED_SPAWN_EGG = spawnEgg("cyber_drowned_spawn_egg", ModEntities.CYBER_DROWNED, 0x8FF1D7, 0x9AA2B4);
+    public static final DeferredItem<Item> CHROMED_WITHER_SKELETON_SPAWN_EGG = spawnEgg("chromed_wither_skeleton_spawn_egg", ModEntities.CHROMED_WITHER_SKELETON, 0x141414, 0xB8C2D2);
+    public static final DeferredItem<Item> BIOHACKER_WITCH_SPAWN_EGG = spawnEgg("biohacker_witch_spawn_egg", ModEntities.BIOHACKER_WITCH, 0x340000, 0x51A03E);
+    public static final DeferredItem<Item> MANTIS_VINDICATOR_SPAWN_EGG = spawnEgg("mantis_vindicator_spawn_egg", ModEntities.MANTIS_VINDICATOR, 0x959B9B, 0xC8202C);
+    public static final DeferredItem<Item> NETRUNNER_EVOKER_SPAWN_EGG = spawnEgg("netrunner_evoker_spawn_egg", ModEntities.NETRUNNER_EVOKER, 0x959B9B, 0x2EC4DE);
+    public static final DeferredItem<Item> DRONE_VEX_SPAWN_EGG = spawnEgg("drone_vex_spawn_egg", ModEntities.DRONE_VEX, 0x7A90A4, 0x2EC8E6);
+    public static final DeferredItem<Item> CHROMED_HOGLIN_SPAWN_EGG = spawnEgg("chromed_hoglin_spawn_egg", ModEntities.CHROMED_HOGLIN, 0xC66E55, 0x9AA2B4);
+    public static final DeferredItem<Item> CHROMED_ZOGLIN_SPAWN_EGG = spawnEgg("chromed_zoglin_spawn_egg", ModEntities.CHROMED_ZOGLIN, 0xC66E55, 0xC8202C);
+    public static final DeferredItem<Item> SCRAP_PIGLIN_SPAWN_EGG = spawnEgg("scrap_piglin_spawn_egg", ModEntities.SCRAP_PIGLIN, 0x995F40, 0x9AA2B4);
+    public static final DeferredItem<Item> CHROMED_ZOMBIFIED_PIGLIN_SPAWN_EGG = spawnEgg("chromed_zombified_piglin_spawn_egg", ModEntities.CHROMED_ZOMBIFIED_PIGLIN, 0xEA9393, 0xB87333);
+    public static final DeferredItem<Item> CHROMED_POLAR_BEAR_SPAWN_EGG = spawnEgg("chromed_polar_bear_spawn_egg", ModEntities.CHROMED_POLAR_BEAR, 0xEEEEDE, 0x2EC8E6);
+    public static final DeferredItem<Item> IRIDIUM_GOLEM_SPAWN_EGG = spawnEgg("iridium_golem_spawn_egg", ModEntities.IRIDIUM_GOLEM, 0xDBCDC1, 0x8E9BB5);
     public static final DeferredItem<Item> RIPPERDOC_SPAWN_EGG = spawnEgg("ripperdoc_spawn_egg", ModEntities.RIPPERDOC, 0xD8DEE4, 0x2EC4DE);
 
     /** The clothes, which other code treats like armor. */

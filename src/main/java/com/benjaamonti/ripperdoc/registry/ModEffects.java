@@ -15,9 +15,12 @@ public final class ModEffects {
     public static final DeferredHolder<MobEffect, MobEffect> NEUROPOZYNE = EFFECTS.register("neuropozyne",
             () -> new SimpleEffect(MobEffectCategory.BENEFICIAL, 0x47C4E0));
 
-    /** The body is fighting its implants. Shown while cyberpsychosis is at its worst. */
+    /**
+     * The body is fighting its implants. Shown while cyberpsychosis is at its worst; at level II, from a
+     * biohacker witch's potion, it also hurts anyone with implants unless neuropozyne holds it back.
+     */
     public static final DeferredHolder<MobEffect, MobEffect> REJECTION = EFFECTS.register("rejection",
-            () -> new SimpleEffect(MobEffectCategory.HARMFUL, 0x8B1E1E));
+            () -> new Rejection(MobEffectCategory.HARMFUL, 0x8B1E1E));
 
     /** A spent internal reactor poisoning the body: hurts like wither, and the hearts turn to iridium. */
     public static final DeferredHolder<MobEffect, MobEffect> IRIDIUM_POISONING = EFFECTS.register("iridium_poisoning",
@@ -53,6 +56,34 @@ public final class ModEffects {
             return interval <= 0 || duration % interval == 0;
         }
     }
+
+    /** Hurts implanted bodies every two seconds, but only from level II: level I is the psychosis marker. */
+    private static final class Rejection extends MobEffect {
+        Rejection(MobEffectCategory category, int color) {
+            super(category, color);
+        }
+
+        @Override
+        //? if >=26.3 {
+        /*public boolean applyEffectTick(net.minecraft.server.level.ServerLevel level, LivingEntity entity, int amplifier) {
+        *///?} else {
+        public boolean applyEffectTick(LivingEntity entity, int amplifier) {
+            if (entity.level().isClientSide()) return true;
+        //?}
+            if (com.benjaamonti.ripperdoc.netrun.Netrunning.isImplanted(entity) && !entity.hasEffect(NEUROPOZYNE)) {
+                entity.hurt(ModDamageTypes.rejection(entity.level()), REJECTION_DAMAGE);
+            }
+            return true;
+        }
+
+        @Override
+        public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
+            return amplifier >= 1 && duration % 40 == 0;
+        }
+    }
+
+    /** What level II rejection does every two seconds. */
+    public static final float REJECTION_DAMAGE = 2.0f;
 
     private ModEffects() {}
 }

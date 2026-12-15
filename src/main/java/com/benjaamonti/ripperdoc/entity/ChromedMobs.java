@@ -85,23 +85,55 @@ public final class ChromedMobs {
 
     /** The chance, in percent, that a killed implanted mob drops a part: the config, looting and a ripper claw. */
     public static double dropChance(LivingEntity mob, DamageSource source) {
-        int looting = 0;
-        if (source.getEntity() instanceof LivingEntity killer) {
-            looting = EnchantmentHelper.getEnchantmentLevel(mob.level().registryAccess()
-                    .lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.LOOTING), killer);
-        }
-        return Math.min(100.0, RipperdocConfig.CYBERZOMBIE_DROP_CHANCE.get() + looting * 5.0
+        return Math.min(100.0, RipperdocConfig.CYBERZOMBIE_DROP_CHANCE.get() + looting(mob, source) * 5.0
                 + ArmUpgrades.salvageBonus(source.getEntity()));
     }
 
-    /** Maybe drops one of the implants, scavenged and worn. */
+    /**
+     * What a killed implanted mob drops: maybe one of its implants (see {@link #dropChance}) and, at a
+     * much lower chance each, any of the others too. All of them come scavenged and worn.
+     */
     public static void dropScavenged(LivingEntity mob, List<ItemStack> implants, DamageSource source, RandomSource random) {
-        List<ItemStack> droppable = implants.stream()
-                .filter(stack -> stack.getItem() instanceof ImplantItem implant && !implant.isNatural())
-                .toList();
-        if (!droppable.isEmpty() && random.nextDouble() * 100.0 < dropChance(mob, source)) {
-            mob.spawnAtLocation(salvage(droppable.get(random.nextInt(droppable.size())).copyWithCount(1), random));
+        List<ItemStack> droppable = implants.stream().filter(ChromedMobs::isDroppable).toList();
+        if (droppable.isEmpty()) return;
+        int main = -1;
+        if (random.nextDouble() * 100.0 < dropChance(mob, source)) {
+            main = random.nextInt(droppable.size());
+            mob.spawnAtLocation(salvage(droppable.get(main).copyWithCount(1), random));
         }
+        double extra = extraDropChance(mob, source);
+        for (int i = 0; i < droppable.size(); i++) {
+            if (i != main && random.nextDouble() * 100.0 < extra) {
+                mob.spawnAtLocation(salvage(droppable.get(i).copyWithCount(1), random));
+            }
+        }
+    }
+
+    /** Only the low extra chance for each implant, for mobs whose main drop is something else. */
+    public static void dropExtras(LivingEntity mob, List<ItemStack> implants, DamageSource source, RandomSource random) {
+        double extra = extraDropChance(mob, source);
+        for (ItemStack stack : implants) {
+            if (isDroppable(stack) && random.nextDouble() * 100.0 < extra) {
+                mob.spawnAtLocation(salvage(stack.copyWithCount(1), random));
+            }
+        }
+    }
+
+    /** The chance, in percent, that each implant beyond the main drop comes off too: the config plus 1 per looting level. */
+    public static double extraDropChance(LivingEntity mob, DamageSource source) {
+        return Math.min(100.0, RipperdocConfig.EXTRA_IMPLANT_DROP_CHANCE.get() + looting(mob, source));
+    }
+
+    public static int looting(LivingEntity mob, DamageSource source) {
+        if (!(source.getEntity() instanceof LivingEntity killer)) return 0;
+        return EnchantmentHelper.getEnchantmentLevel(mob.level().registryAccess()
+                .lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.LOOTING), killer);
+    }
+
+    /** Implants a player could use: not the natural parts. Pet implants count too. */
+    public static boolean isDroppable(ItemStack stack) {
+        return stack.getItem() instanceof ImplantItem implant ? !implant.isNatural()
+                : stack.getItem() instanceof com.benjaamonti.ripperdoc.pet.PetImplantItem;
     }
 
     /**
@@ -109,6 +141,7 @@ public final class ChromedMobs {
      * between 40% and fully, with a third of them broken outright.
      */
     public static ItemStack salvage(ItemStack stack, RandomSource random) {
+        if (!(stack.getItem() instanceof ImplantItem)) return stack;
         ImplantItem.scavenged(stack);
         if (RipperdocConfig.WORN_DROPS.getAsBoolean() && Wear.canWear(stack)) {
             Wear.set(stack, random.nextInt(3) == 0 ? Wear.MAX : Wear.MAX * 2 / 5 + random.nextInt(Wear.MAX * 3 / 5));
