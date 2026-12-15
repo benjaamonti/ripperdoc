@@ -222,7 +222,7 @@ crafted from a book and redstone dust.
     Zombified Piglin** (3% on its own), whose pneumatic punches throw you back.
   - **Chromed Polar Bear** (8%): retractable claws and plated hide.
   - **Iridium Golem** (2% beside a village's iron golem, and 10% of clinic bunkers keep
-    one as a hostile security guard): 40% bigger, slow, twice the health and a crushing
+    one in the lab as a hostile security guard): 40% bigger, slow, twice the health and a crushing
     blow. It always drops iridium scrap.
 
 - **Pet implants.** Tamed pets take implants too, with no surgery: use one on your own
@@ -267,21 +267,24 @@ crafted from a book and redstone dust.
   implants for 2 chips and a circuit.
 - **Clinics.** Some plains, meadows, forests, taigas, snowy plains, savannas and deserts
   hide a ripperdoc's clinic: an old medical bunker under the ground. On the surface there
-  is only a hatch on a striped pad, with a lit mast next to it. A ladder goes down to an
-  entry hall, and behind its iron door is the clinic itself, with a robotic surgery
-  chamber, an engineering table, a parts box, a recovery bed and a chest of components,
-  neuropozyne, broken chips and sometimes a scavenged implant. Its ripperdoc lives there for good and
-  restocks every day. The rest of the bunker is what's left of a rushed implant trial that
-  went wrong: a records office, an old operating room, a lab of failed specimens, sealed
-  quarantine cells and a ward, with logs on the lecterns that tell the story, chests of
-  scavenged implants and cyberzombie spawners in the cells and the ward.
+  is only a half buried ruin built from whatever the land around it is made of, with an old
+  iron gate, rails round the stairwell and vents in the grass. A wide staircase goes down to
+  an airlock and a long grey corridor, and off it is the clinic itself, with a robotic
+  surgery chamber, an engineering table, a parts box, a recovery bed and a chest of
+  components, neuropozyne, broken chips and sometimes a scavenged implant. Its ripperdoc
+  lives there for good and restocks every day. The rest of the bunker is what's left of a
+  rushed implant trial that went wrong: a records office, an old operating room, a lab of
+  burst specimen tanks, quarantine cells with a guard booth, a ward, barracks, a store room
+  and a generator hall, with logs on the lecterns that tell the story, chests of scavenged
+  implants and cyberzombie spawners in the cells and the ward. A lever hidden on the records
+  office bookshelf opens a secret redstone control room with the best loot in the bunker.
   `/locate structure ripperdoc:clinic` finds one; a datapack can change where they appear
   (`data/ripperdoc/tags/worldgen/biome/has_structure/clinic.json`) or how far apart
   (`data/ripperdoc/worldgen/structure_set/clinic.json`). Clinics generated before this
   version stay as they were.
 - **Cyberpsychos.** A busy clinic draws attention. Every 8 sales at a clinic, its
   ripperdoc warns anyone nearby, and half a minute later a cyberpsycho shows up 10 to 20
-  blocks away (in a bunker clinic it comes down into the entry hall), with a boss bar. It's chromed to the eyes: two titanium mantis blades,
+  blocks away (in a bunker clinic it comes in through the airlock), with a boss bar. It's chromed to the eyes: two titanium mantis blades,
   subdermal armor, reinforced tendons and wired reflexes. It lunges across gaps, and below
   half health it goes into a frenzy, faster and hitting harder. The ripperdoc keeps away
   from it. When it dies it drops its neural core, two **military-grade** implants, which cost a

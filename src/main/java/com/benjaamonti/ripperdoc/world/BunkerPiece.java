@@ -8,6 +8,8 @@ import com.benjaamonti.ripperdoc.registry.ModStructures;
 import com.benjaamonti.ripperdoc.surgery.SurgeryChamberBlock;
 import com.mojang.serialization.DataResult;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -36,7 +38,12 @@ import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.LeverBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.piston.PistonBaseBlock;
+import net.minecraft.world.level.block.piston.PistonHeadBlock;
+import net.minecraft.world.level.block.RedstoneLampBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.LecternBlock;
@@ -61,45 +68,64 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.PistonType;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.storage.loot.LootTable;
 
+
 /**
- * The clinic as it is now: an old medical bunker under the ground. A hatch on the surface leads down
- * a ladder into an entry hall. The ripperdoc keeps a clean clinic behind an iron door off that hall;
- * the rest of the bunker is what's left of the place where a rushed implant programme went wrong:
- * the records office, an old operating room, a lab of failed specimens, sealed quarantine cells and
- * the ward where the patients turned, with a caved-in corridor at the far end.
+ * The clinic as it is now: an old medical bunker deep under the ground. A hidden mouth in the ground
+ * opens on a long stairway down to a jammed blast door, an airlock and a great grey corridor with the
+ * rooms off both sides. The ripperdoc keeps a clean clinic behind an iron door; the rest of the
+ * bunker is what's left of the place where a rushed implant programme went wrong: the records office,
+ * an old operating room, a lab of failed specimens, sealed quarantine cells, the ward where the
+ * patients turned, the staff barracks, a storeroom and the generator room, with the far end of the
+ * corridor sealed off. Behind a shelf in the records office a redstone door opens on a secret
+ * control room.
  *
- * <p>Local coordinates: x runs 0 to 32 across, z runs 0 (the hatch side) to 28 (the far end), y 0 is
- * the floor, rooms are open from y 1 to 4 and y 5 is the ceiling. The shaft runs up from the hall to
- * the surface, whose height above the floor is {@link #surface()}. In these coordinates
- * {@link Direction#NORTH} points to +z (deeper in), {@link Direction#SOUTH} to -z, {@link Direction#EAST}
- * to +x and {@link Direction#WEST} to -x.
+ * <p>Local coordinates: x runs 0 to {@code WIDTH - 1} across, z runs from 0 (the mouth side) to
+ * {@code DEPTH - 1}. The stairway takes the first {@link #TUNNEL} rows; the bunker proper starts at
+ * z = {@link #TUNNEL}, and its rooms are laid out in coordinates counted from there ("inside"
+ * coordinates). y 0 is the floor; rooms are open from y 1 to 4 under a ceiling at y 5 and the great
+ * corridor from y 1 to 6 under a ceiling at y 7. The ground at the top of the stairs is
+ * {@link #surface()} above the floor. In these coordinates {@link Direction#NORTH} points to +z
+ * (deeper in), {@link Direction#SOUTH} to -z, {@link Direction#EAST} to +x and {@link Direction#WEST} to -x.
  */
 public class BunkerPiece extends StructurePiece {
-    public static final int WIDTH = 33;
-    public static final int DEPTH = 29;
+    public static final int WIDTH = 41;
+    /** Rows kept for the stairway down, in front of the bunker proper. */
+    public static final int TUNNEL = 44;
+    /** Rows of the bunker proper. */
+    public static final int INSIDE = 57;
+    public static final int DEPTH = TUNNEL + INSIDE;
     /** How far below the lowest ground over the bunker its floor sits. */
     public static final int BELOW_GROUND = 14;
+    /** The deepest the stairway can reach. */
+    public static final int MAX_SURFACE = 31;
     /** The ceiling of every room. */
     public static final int CEILING = 5;
-    /** Room for the mast above the hatch. */
-    private static final int ABOVE_GROUND = 6;
+    /** The ceiling of the great corridor. */
+    public static final int HIGH_CEILING = 7;
+    /** The top of the rock cast round the bunker. */
+    private static final int SHELL_TOP = 8;
+    /** Room above the ground at the mouth. */
+    private static final int ABOVE_GROUND = 8;
+    /** Flat ground kept in front of the top step. */
+    private static final int PORCH = 4;
+    /** The stairway runs down the middle. */
+    public static final int AXIS = 20;
 
-    /** The hatch on the surface and the ladder under it. */
-    public static final int HATCH_X = 16;
-    public static final int HATCH_Z = 3;
-    /** Where a cyberpsycho comes in: the middle of the entry hall. */
-    public static final int ARRIVAL_X = 16;
-    public static final int ARRIVAL_Z = 6;
+    /** Where a cyberpsycho comes in: the middle of the airlock. */
+    public static final int ARRIVAL_X = AXIS;
+    public static final int ARRIVAL_Z = TUNNEL + 4;
     /** Where the ripperdoc stands, and the middle of where they stay. */
-    public static final int DOC_X = 27;
-    public static final int DOC_Z = 7;
+    public static final int DOC_X = 31;
+    public static final int DOC_Z = TUNNEL + 14;
 
     /** A room, by its outer walls. */
     public record Room(String name, int x0, int z0, int x1, int z1) {
@@ -112,15 +138,48 @@ public class BunkerPiece extends StructurePiece {
         }
     }
 
-    public static final Room HALL = new Room("hall", 11, 2, 21, 9);
-    public static final Room CLINIC = new Room("clinic", 21, 2, 32, 13);
-    public static final Room RECORDS = new Room("records", 0, 2, 11, 9);
-    public static final Room CORRIDOR = new Room("corridor", 14, 9, 18, 28);
-    public static final Room OPERATING = new Room("operating_room", 0, 9, 14, 19);
-    public static final Room LAB = new Room("lab", 0, 19, 14, 28);
-    public static final Room CELLS = new Room("quarantine", 18, 13, 32, 20);
-    public static final Room WARD = new Room("ward", 18, 20, 32, 28);
-    public static final List<Room> ROOMS = List.of(HALL, CLINIC, RECORDS, CORRIDOR, OPERATING, LAB, CELLS, WARD);
+    /** A room laid out in its own coordinates and moved into place by (dx, dz) inside the bunker. */
+    public record Placed(Room room, int dx, int dz) {
+        public int x0() {
+            return room.x0 + dx;
+        }
+
+        public int z0() {
+            return room.z0 + dz;
+        }
+
+        public int x1() {
+            return room.x1 + dx;
+        }
+
+        public int z1() {
+            return room.z1 + dz;
+        }
+    }
+
+    // Rooms in their own coordinates, as the clinic used to be laid out.
+    static final Room CLINIC_ROOM = new Room("clinic", 21, 2, 32, 13);
+    static final Room RECORDS_ROOM = new Room("records", 0, 2, 11, 9);
+    static final Room OPERATING_ROOM = new Room("operating_room", 0, 9, 14, 19);
+    static final Room LAB_ROOM = new Room("lab", 0, 19, 14, 28);
+    static final Room CELLS_ROOM = new Room("quarantine", 18, 13, 32, 22);
+    static final Room WARD_ROOM = new Room("ward", 18, 20, 32, 28);
+
+    // Where they sit inside the bunker.
+    public static final Placed CLINIC = new Placed(CLINIC_ROOM, 4, 7);
+    public static final Placed RECORDS = new Placed(RECORDS_ROOM, 4, 6);
+    public static final Placed OPERATING = new Placed(OPERATING_ROOM, 1, 6);
+    public static final Placed LAB = new Placed(LAB_ROOM, 1, 6);
+    public static final Placed CELLS = new Placed(CELLS_ROOM, 7, 9);
+    public static final Placed WARD = new Placed(WARD_ROOM, 7, 12);
+    public static final Placed AIRLOCK = new Placed(new Room("airlock", 15, 0, 25, 8), 0, 0);
+    public static final Placed CORRIDOR = new Placed(new Room("corridor", 15, 8, 25, 52), 0, 0);
+    public static final Placed BARRACKS = new Placed(new Room("barracks", 1, 34, 15, 46), 0, 0);
+    public static final Placed STORE = new Placed(new Room("store", 1, 46, 15, 52), 0, 0);
+    public static final Placed GENERATORS = new Placed(new Room("generators", 25, 40, 39, 52), 0, 0);
+    public static final Placed SECRET = new Placed(new Room("control_room", 0, 0, 14, 8), 0, 0);
+    public static final List<Placed> ROOMS = List.of(AIRLOCK, CORRIDOR, CLINIC, RECORDS, OPERATING, LAB, CELLS, WARD,
+            BARRACKS, STORE, GENERATORS, SECRET);
 
     /** The logs left on lecterns, one per room that has one. */
     public static final List<String> LOGS = List.of("records", "operating_room", "lab", "quarantine", "ward");
@@ -130,24 +189,36 @@ public class BunkerPiece extends StructurePiece {
     public static final ResourceKey<LootTable> OPERATING_LOOT = loot("bunker_operating_room");
     public static final ResourceKey<LootTable> LAB_LOOT = loot("bunker_lab");
     public static final ResourceKey<LootTable> PATIENT_LOOT = loot("bunker_patients");
+    public static final ResourceKey<LootTable> SECRET_LOOT = loot("bunker_secret");
+
+    /** The shift added to every spot this thread lays out; rooms are drawn in their own coordinates. */
+    private static final ThreadLocal<int[]> SHIFT = ThreadLocal.withInitial(() -> new int[2]);
 
     private final int surface;
+    private final BunkerStyle style;
     private boolean spawnedDoc;
 
     /**
      * @param floorY  the world height of the floor
-     * @param surface how far above the floor the ground is at the hatch (the first free block)
+     * @param surface how far above the floor the ground is at the top of the stairs (the first free block)
      */
     public BunkerPiece(Direction orientation, int x, int floorY, int z, int surface) {
+        this(orientation, x, floorY, z, surface, BunkerStyle.PLAIN);
+    }
+
+    /** @param style what the ruin over the stairs is built from, after the biome it stands in */
+    public BunkerPiece(Direction orientation, int x, int floorY, int z, int surface, BunkerStyle style) {
         super(ModStructures.BUNKER_PIECE.get(), 0,
-                makeBoundingBox(x, floorY, z, orientation, WIDTH, Math.max(surface, CEILING + 1) + ABOVE_GROUND, DEPTH));
+                makeBoundingBox(x, floorY, z, orientation, WIDTH, Math.max(surface, SHELL_TOP + 1) + ABOVE_GROUND, DEPTH));
         setOrientation(orientation);
         this.surface = surface;
+        this.style = style;
     }
 
     public BunkerPiece(CompoundTag tag) {
         super(ModStructures.BUNKER_PIECE.get(), tag);
         surface = tag.getInt("Surface");
+        style = BunkerStyle.byId(tag.getInt("Style"));
         spawnedDoc = tag.getBoolean("Doc");
     }
 
@@ -158,12 +229,18 @@ public class BunkerPiece extends StructurePiece {
     @Override
     protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
         tag.putInt("Surface", surface);
+        tag.putInt("Style", style.ordinal());
         tag.putBoolean("Doc", spawnedDoc);
     }
 
-    /** How far above the floor the ground is at the hatch. */
+    /** How far above the floor the ground is at the top of the stairs. */
     public int surface() {
         return surface;
+    }
+
+    /** What the ruin over the stairs is built from. */
+    public BunkerStyle style() {
+        return style;
     }
 
     /** The world position of a spot given in this piece's own coordinates. */
@@ -171,12 +248,271 @@ public class BunkerPiece extends StructurePiece {
         return getWorldPos(x, y, z).immutable();
     }
 
+    /** The world position of a spot given in coordinates counted from the start of the bunker proper. */
+    public BlockPos insidePos(int x, int y, int z) {
+        return worldPos(x, y, z + TUNNEL);
+    }
+
+    @Override
+    protected int getWorldX(int x, int z) {
+        int[] shift = SHIFT.get();
+        return super.getWorldX(x + shift[0], z + shift[1]);
+    }
+
+    @Override
+    protected int getWorldZ(int x, int z) {
+        int[] shift = SHIFT.get();
+        return super.getWorldZ(x + shift[0], z + shift[1]);
+    }
+
+    /** Lays out what follows at this shift from the piece's own coordinates. */
+    private static void offset(int x, int z) {
+        int[] shift = SHIFT.get();
+        shift[0] = x;
+        shift[1] = z;
+    }
+
+    /** Lays out what follows in coordinates counted from the start of the bunker proper. */
+    private static void inside() {
+        offset(0, TUNNEL);
+    }
+
+    /** Lays out what follows in a room's own coordinates. */
+    private static void in(Placed room) {
+        offset(room.dx, TUNNEL + room.dz);
+    }
+
+    // The stairway.
+
+    /**
+     * The height of the stairway's walking block in each row (a stair or a landing, whose top is one
+     * higher), or -1 where there is none, for ground this far above the floor at the top.
+     */
+    public static int[] stairHeights(int surface) {
+        int[] heights = new int[TUNNEL];
+        java.util.Arrays.fill(heights, -1);
+        int z = TUNNEL - 1;
+        heights[z--] = 0;
+        heights[z--] = 0;
+        int steps = surface - 1;
+        for (int k = 1; k <= steps && z >= 0; k++) {
+            heights[z--] = k;
+            if (k % 6 == 0 && k < steps && z >= 1) {
+                heights[z--] = k;
+                heights[z--] = k;
+            }
+        }
+        return heights;
+    }
+
+    /** The row of the top step for ground this far above the floor. */
+    public static int topRow(int surface) {
+        int[] heights = stairHeights(surface);
+        for (int z = 0; z < heights.length; z++) if (heights[z] >= 0) return z;
+        return 0;
+    }
+
+    /** Whether a row is a stair rather than a landing. */
+    private static boolean isStair(int[] heights, int z) {
+        int h = heights[z];
+        return h > 0 && (z + 1 >= heights.length || heights[z + 1] != h);
+    }
+
+    /** The first row where the stairway runs under a roof, going down, if the ground were level. */
+    private int mouthRow(int[] heights) {
+        for (int z = 0; z < heights.length; z++) {
+            if (heights[z] >= 0 && heights[z] + 5 < surface - 1) return z;
+        }
+        return TUNNEL - 1;
+    }
+
     @Override
     public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random,
             BoundingBox box, ChunkPos chunk, BlockPos pivot) {
+        int[] shift = SHIFT.get();
+        int keepX = shift[0];
+        int keepZ = shift[1];
+        try {
+            offset(0, 0);
+            Map<Long, Integer> ground = groundLevels(level, box);
+            build(level, box, random);
+            offset(0, 0);
+            stairway(level, box, ground);
+            ruin(level, box, ground);
+            spawnDoc(level, box);
+        } finally {
+            shift[0] = keepX;
+            shift[1] = keepZ;
+        }
+    }
+
+    /** The ground over the stairway and round its mouth, read before anything is built, in local heights. */
+    private Map<Long, Integer> groundLevels(WorldGenLevel level, BoundingBox box) {
+        Map<Long, Integer> ground = new HashMap<>();
+        for (int x = AXIS - 10; x <= AXIS + 10; x++) {
+            for (int z = 0; z < TUNNEL; z++) {
+                BlockPos at = getWorldPos(x, 0, z);
+                if (at.getX() < box.minX() || at.getX() > box.maxX() || at.getZ() < box.minZ() || at.getZ() > box.maxZ()) continue;
+                int top = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, at.getX(), at.getZ());
+                ground.put(key(x, z), top - getBoundingBox().minY());
+            }
+        }
+        return ground;
+    }
+
+    private static long key(int x, int z) {
+        return ((long) x << 32) | (z & 0xffffffffL);
+    }
+
+    /** The first free height over the ground at a spot, or the planned one where it wasn't read. */
+    private int ground(Map<Long, Integer> ground, int x, int z) {
+        return ground.getOrDefault(key(x, z), surface);
+    }
+
+    /** A number from 0 to 99 that is the same for a spot wherever the bunker is built. */
+    private int roll(int x, int y, int z) {
+        BlockPos at = getWorldPos(x, y, z);
+        return Math.floorMod((int) Mth.getSeed(at.getX(), at.getY(), at.getZ()), 100);
+    }
+
+    private void stairway(WorldGenLevel level, BoundingBox box, Map<Long, Integer> ground) {
+        int[] heights = stairHeights(surface);
         BlockState shell = Blocks.DEEPSLATE_TILES.defaultBlockState();
+        BlockState wall = Blocks.STONE_BRICKS.defaultBlockState();
+        BlockState pilaster = Blocks.SMOOTH_STONE.defaultBlockState();
+        BlockState roof = Blocks.SMOOTH_STONE.defaultBlockState();
+        BlockState step = Blocks.STONE_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.SOUTH);
+        BlockState landing = Blocks.POLISHED_ANDESITE.defaultBlockState();
+        for (int z = 0; z < TUNNEL; z++) {
+            int h = heights[z];
+            if (h < 0) continue;
+            boolean lit = h > 0 && !isStair(heights, z) && (z == 0 || heights[z - 1] != h);
+            for (int x = AXIS - 2; x <= AXIS + 2; x++) {
+                int g = ground(ground, x, z);
+                boolean open = h + 5 >= g - 1;
+                boolean side = x == AXIS - 2 || x == AXIS + 2;
+                if (side) {
+                    int top = open ? Math.max(h + 1, g - 1) : h + 5;
+                    for (int y = 0; y <= top; y++) {
+                        BlockState block = !open && y < h + 5 && z % 4 == 0 ? pilaster : wall;
+                        if (open && y >= g - 2 && y >= h + 1) block = pick(style.walls, x, y, z);
+                        placeBlock(level, block, x, y, z, box);
+                    }
+                    if (open) generateAirBox(level, box, x, top + 1, z, x, Math.max(top, g) + 2, z);
+                    continue;
+                }
+                if (h > 0) generateBox(level, box, x, 0, z, x, h - 1, z, shell, shell, false);
+                placeBlock(level, h == 0 ? Blocks.SMOOTH_STONE.defaultBlockState() : isStair(heights, z) ? step : landing, x, h, z, box);
+                int clear = open ? Math.max(h + 5, g + 3) : h + 4;
+                generateAirBox(level, box, x, h + 1, z, x, clear, z);
+                if (!open) placeBlock(level, x == AXIS && lit ? Blocks.OCHRE_FROGLIGHT.defaultBlockState() : roof, x, h + 5, z, box);
+            }
+        }
+    }
+
+    private BlockState pick(BlockState[] blocks, int x, int y, int z) {
+        return blocks[roll(x, y, z) % blocks.length];
+    }
+
+    private static boolean inTrench(int x) {
+        return x >= AXIS - 1 && x <= AXIS + 1;
+    }
+
+    /**
+     * The stairs come up inside what's left of a guardhouse, built from what the land around it is
+     * made of: low broken walls half sunk in the ground and grown over, a fallen beam, and iron that
+     * gives away that something was here: a bent gate over the stairs, a rail round the stairwell and
+     * grates in the floor.
+     */
+    private void ruin(WorldGenLevel level, BoundingBox box, Map<Long, Integer> ground) {
+        int[] heights = stairHeights(surface);
+        int top = topRow(surface);
+        int z0 = Math.max(0, top - 3);
+        int z1 = Math.min(TUNNEL - 1, top + 7);
+        int x0 = AXIS - 5;
+        int x1 = AXIS + 5;
+        BlockState bars = Blocks.IRON_BARS.defaultBlockState();
+        BlockState grate = Blocks.IRON_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.HALF, Half.TOP);
+        for (int x = x0 - 2; x <= x1 + 2; x++) {
+            for (int z = z0 - 2; z <= z1 + 2; z++) {
+                if (z < 0 || z >= TUNNEL) continue;
+                int g = ground(ground, x, z);
+                boolean inside = x > x0 && x < x1 && z > z0 && z < z1;
+                boolean edge = !inside && x >= x0 && x <= x1 && z >= z0 && z <= z1;
+                boolean stairs = inTrench(x) && heights[z] >= 0;
+                boolean trenchWall = (x == AXIS - 2 || x == AXIS + 2) && heights[z] >= 0;
+                int roll = roll(x, 3, z);
+                if (!edge && !inside) {
+                    // Round the outside: bushes and drifts, so the walls sink into the land.
+                    if (stairs || trenchWall) continue;
+                    if (roll < 45) placeBlock(level, pick(style.cover, x, 4, z), x, g, z, box);
+                    if (roll < 15) placeBlock(level, pick(style.cover, x, 5, z), x, g + 1, z, box);
+                    continue;
+                }
+                if (edge) {
+                    boolean door = z == z0 && Math.abs(x - AXIS) <= 1;
+                    boolean corner = (x == x0 || x == x1) && (z == z0 || z == z1);
+                    int tall = door ? 0 : corner ? 3 : roll(x, 7, z) % 4;
+                    if (stairs) tall = Math.max(0, tall - 1);
+                    int from = stairs ? Math.max(g, heights[z] + 4) : g;
+                    if (!stairs) placeBlock(level, pick(style.walls, x, g - 1, z), x, g - 1, z, box);
+                    for (int y = from; y < g + tall; y++) placeBlock(level, pick(style.walls, x, y, z), x, y, z, box);
+                    int lid = g + tall;
+                    if (tall > 0 && style.carpet != null && roll < 50) placeBlock(level, style.carpet, x, lid, z, box);
+                    else if (tall > 0 && roll(x, 8, z) < 35) placeBlock(level, pick(style.cover, x, 8, z), x, lid, z, box);
+                    else if (tall == 0 && !door && roll < 40) placeBlock(level, pick(style.cover, x, 8, z), x, g, z, box);
+                    continue;
+                }
+                if (stairs) continue;
+                // The old floor, half buried.
+                BlockState floor = roll < 45 ? style.patch : pick(style.floor, x, 3, z);
+                if (!trenchWall) placeBlock(level, floor, x, g - 1, z, box);
+                generateAirBox(level, box, x, g, z, x, g + 4, z);
+                if (trenchWall) {
+                    // A rail round the stairwell, broken in places.
+                    if (roll(x, 5, z) < 75 && heights[z] + 2 < g) placeBlock(level, bars, x, g, z, box);
+                } else if (roll(x, 9, z) < 6) {
+                    placeBlock(level, grate, x, g - 1, z, box);
+                } else if (roll(x, 9, z) < 16) {
+                    placeBlock(level, pick(style.walls, x, 9, z), x, g, z, box);
+                } else if (roll(x, 9, z) < 30) {
+                    placeBlock(level, pick(style.cover, x, 9, z), x, g, z, box);
+                } else if (roll(x, 9, z) < 42 && style.plant != null && floor == style.patch) {
+                    placeBlock(level, style.plant, x, g, z, box);
+                } else if (roll(x, 9, z) < 55 && style.carpet != null && floor != style.patch) {
+                    placeBlock(level, style.carpet, x, g, z, box);
+                }
+            }
+        }
+        // A roof beam that came down across the room.
+        int beamZ = z0 + 1;
+        BlockState beam = style.beam.trySetValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
+        for (int x = x0 + 1; x <= AXIS - 3; x++) placeBlock(level, beam, x, ground(ground, x, beamZ), beamZ, box);
+        // An old gate over the top of the stairs, one side torn off and the other bent back.
+        int gateZ = Math.min(TUNNEL - 1, top + 1);
+        int gateY = ground(ground, AXIS, gateZ);
+        if (heights[gateZ] + 3 < gateY) {
+            placeBlock(level, bars, AXIS - 1, gateY, gateZ, box);
+            placeBlock(level, bars, AXIS - 1, gateY + 1, gateZ, box);
+            placeBlock(level, bars, AXIS - 2, gateY + 2, gateZ, box);
+        }
+        // Two vents sticking out of the ground beside the ruin, capped with grates.
+        for (int x : new int[] {x0 - 1, x1 + 1}) {
+            int z = (z0 + z1) / 2 + (x < AXIS ? -1 : 2);
+            int g = ground(ground, x, z);
+            placeBlock(level, Blocks.POLISHED_ANDESITE.defaultBlockState(), x, g, z, box);
+            placeBlock(level, bars, x, g + 1, z, box);
+            placeBlock(level, Blocks.IRON_TRAPDOOR.defaultBlockState(), x, g + 2, z, box);
+        }
+    }
+
+    // The bunker proper.
+
+    private void build(WorldGenLevel level, BoundingBox box, RandomSource random) {
+        BlockState shell = Blocks.DEEPSLATE_TILES.defaultBlockState();
+        inside();
         // The whole level is cast in one block first, so caves and water stay outside.
-        generateBox(level, box, 0, 0, 0, WIDTH - 1, CEILING, DEPTH - 1, shell, shell, false);
+        generateBox(level, box, 0, 0, 0, WIDTH - 1, SHELL_TOP, INSIDE - 1, shell, shell, false);
 
         BlockState lightGray = Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState();
         BlockState gray = Blocks.GRAY_CONCRETE.defaultBlockState();
@@ -187,138 +523,366 @@ public class BunkerPiece extends StructurePiece {
         BlockState dirtyWhite = Blocks.WHITE_TERRACOTTA.defaultBlockState();
         //?}
         BlockState tiles = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
-        room(level, box, RECORDS, gray, Blocks.DARK_OAK_PLANKS.defaultBlockState(), shell);
-        room(level, box, OPERATING, dirtyWhite, Blocks.POLISHED_DIORITE.defaultBlockState(), shell);
-        room(level, box, LAB, white, Blocks.SMOOTH_STONE.defaultBlockState(), shell);
-        room(level, box, CELLS, lightGray, tiles, shell);
-        room(level, box, WARD, dirtyWhite, Blocks.POLISHED_DIORITE.defaultBlockState(), shell);
-        room(level, box, CORRIDOR, lightGray, tiles, shell);
-        room(level, box, HALL, lightGray, tiles, lightGray);
-        room(level, box, CLINIC, white, Blocks.POLISHED_ANDESITE.defaultBlockState(), lightGray);
-        decay(level, box);
+        BlockState bricks = Blocks.STONE_BRICKS.defaultBlockState();
+        BlockState smooth = Blocks.SMOOTH_STONE.defaultBlockState();
+        BlockState andesite = Blocks.POLISHED_ANDESITE.defaultBlockState();
+        room(level, box, RECORDS, gray, Blocks.DARK_OAK_PLANKS.defaultBlockState(), shell, CEILING);
+        room(level, box, OPERATING, dirtyWhite, Blocks.POLISHED_DIORITE.defaultBlockState(), shell, CEILING);
+        room(level, box, LAB, white, Blocks.SMOOTH_STONE.defaultBlockState(), shell, CEILING);
+        room(level, box, CELLS, lightGray, tiles, shell, CEILING);
+        room(level, box, WARD, dirtyWhite, Blocks.POLISHED_DIORITE.defaultBlockState(), shell, CEILING);
+        room(level, box, BARRACKS, lightGray, Blocks.SPRUCE_PLANKS.defaultBlockState(), shell, CEILING);
+        room(level, box, STORE, bricks, andesite, shell, CEILING);
+        room(level, box, GENERATORS, bricks, tiles, smooth, CEILING);
+        room(level, box, SECRET, Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), tiles, shell, CEILING);
+        room(level, box, AIRLOCK, bricks, andesite, smooth, CEILING);
+        room(level, box, CLINIC, white, Blocks.POLISHED_ANDESITE.defaultBlockState(), lightGray, CEILING);
+        room(level, box, CORRIDOR, bricks, andesite, Blocks.DARK_OAK_PLANKS.defaultBlockState(), HIGH_CEILING);
+        for (Placed room : ROOMS) if (room != CLINIC && room != CORRIDOR && room != SECRET) decay(level, box, room);
 
-        shaftAndHatch(level, box);
-        hall(level, box);
+        in(CLINIC);
         clinic(level, box, random);
+        in(RECORDS);
         records(level, box, random);
-        corridor(level, box);
+        secretDoor(level, box);
+        in(OPERATING);
         operatingRoom(level, box, random);
+        in(LAB);
         lab(level, box, random);
+        // Sometimes the lab's security guard is still at its post.
+        BunkerGuard.spawn(level, box, random, worldPos(10, 1, 23));
+        in(CELLS);
         cells(level, box, random);
+        in(WARD);
         ward(level, box, random);
-        spawnDoc(level, box);
-        com.benjaamonti.ripperdoc.world.BunkerGuard.spawn(level, box, random, worldPos(10, 1, 23));
+        inside();
+        barracks(level, box, random);
+        store(level, box, random);
+        generators(level, box);
+        controlRoom(level, box, random);
+        airlock(level, box);
+        corridor(level, box);
     }
 
-    /** Walls, floor and ceiling of a room, hollowed out. */
-    private void room(WorldGenLevel level, BoundingBox box, Room room, BlockState wall, BlockState floor, BlockState ceiling) {
-        generateBox(level, box, room.x0, 1, room.z0, room.x1, CEILING - 1, room.z1, wall, wall, false);
-        generateBox(level, box, room.x0 + 1, 0, room.z0 + 1, room.x1 - 1, 0, room.z1 - 1, floor, floor, false);
-        generateBox(level, box, room.x0 + 1, CEILING, room.z0 + 1, room.x1 - 1, CEILING, room.z1 - 1, ceiling, ceiling, false);
-        generateAirBox(level, box, room.x0 + 1, 1, room.z0 + 1, room.x1 - 1, CEILING - 1, room.z1 - 1);
+    /** Walls, floor and ceiling of a room, hollowed out, in the bunker's inside coordinates. */
+    private void room(WorldGenLevel level, BoundingBox box, Placed room, BlockState wall, BlockState floor, BlockState ceiling,
+            int height) {
+        inside();
+        generateBox(level, box, room.x0(), 1, room.z0(), room.x1(), height - 1, room.z1(), wall, wall, false);
+        generateBox(level, box, room.x0() + 1, 0, room.z0() + 1, room.x1() - 1, 0, room.z1() - 1, floor, floor, false);
+        generateBox(level, box, room.x0() + 1, height, room.z0() + 1, room.x1() - 1, height, room.z1() - 1, ceiling, ceiling, false);
+        generateAirBox(level, box, room.x0() + 1, 1, room.z0() + 1, room.x1() - 1, height - 1, room.z1() - 1);
     }
 
-    /** Stains and bare rock in the walls of every room but the clinic, the same wherever it's built. */
-    private void decay(WorldGenLevel level, BoundingBox box) {
-        for (Room room : ROOMS) {
-            if (room == CLINIC) continue;
-            for (int x = room.x0; x <= room.x1; x++) {
-                for (int z = room.z0; z <= room.z1; z++) {
-                    if (x != room.x0 && x != room.x1 && z != room.z0 && z != room.z1) continue;
-                    if (inside(CLINIC, x, z)) continue;
-                    for (int y = 1; y < CEILING; y++) {
-                        BlockPos at = getWorldPos(x, y, z);
-                        int roll = Math.floorMod((int) Mth.getSeed(at.getX(), at.getY(), at.getZ()), 100);
-                        if (roll < 6) placeBlock(level, Blocks.COBBLED_DEEPSLATE.defaultBlockState(), x, y, z, box);
-                        else if (roll < 14) placeBlock(level, Blocks.GRAY_CONCRETE.defaultBlockState(), x, y, z, box);
-                    }
+    /** Stains and bare rock in a room's walls, the same wherever it's built. */
+    private void decay(WorldGenLevel level, BoundingBox box, Placed room) {
+        inside();
+        for (int x = room.x0(); x <= room.x1(); x++) {
+            for (int z = room.z0(); z <= room.z1(); z++) {
+                if (x != room.x0() && x != room.x1() && z != room.z0() && z != room.z1()) continue;
+                if (x >= CLINIC.x0() && x <= CLINIC.x1() && z >= CLINIC.z0() && z <= CLINIC.z1()) continue;
+                for (int y = 1; y < CEILING; y++) {
+                    int roll = roll(x, y, z);
+                    if (roll < 6) placeBlock(level, Blocks.COBBLED_DEEPSLATE.defaultBlockState(), x, y, z, box);
+                    else if (roll < 14) placeBlock(level, Blocks.CRACKED_STONE_BRICKS.defaultBlockState(), x, y, z, box);
                 }
             }
         }
     }
 
-    private static boolean inside(Room room, int x, int z) {
-        return x >= room.x0 && x <= room.x1 && z >= room.z0 && z <= room.z1;
-    }
-
-    private void shaftAndHatch(WorldGenLevel level, BoundingBox box) {
-        int top = surface - 1; // the ground the hatch sits in
-        BlockState wall = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
-        if (top - 1 >= CEILING) {
-            generateBox(level, box, HATCH_X - 1, CEILING, HATCH_Z - 1, HATCH_X + 1, top - 1, HATCH_Z + 1, wall, wall, false);
+    /** The first room past the blast door, where people were washed down on the way in and out. */
+    private void airlock(WorldGenLevel level, BoundingBox box) {
+        // The blast door from the stairs, jammed open, in a frame of iron.
+        BlockState iron = Blocks.IRON_BLOCK.defaultBlockState();
+        generateAirBox(level, box, AXIS - 1, 1, 0, AXIS + 1, 3, 0);
+        for (int y = 1; y <= 4; y++) {
+            placeBlock(level, iron, AXIS - 2, y, 0, box);
+            placeBlock(level, iron, AXIS + 2, y, 0, box);
         }
-        BlockState ladder = Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.NORTH);
-        for (int y = 1; y < top; y++) placeBlock(level, ladder, HATCH_X, y, HATCH_Z, box);
-
-        // A small concrete pad on the surface, cleared and propped up, with hazard stripes round the hatch.
-        generateAirBox(level, box, 13, top + 1, 0, 19, top + 4, 6);
-        BlockState pad = Blocks.POLISHED_ANDESITE.defaultBlockState();
-        for (int x = 13; x <= 19; x++) {
-            for (int z = 0; z <= 6; z++) {
-                boolean stripe = Math.abs(x - HATCH_X) <= 1 && Math.abs(z - HATCH_Z) <= 1;
-                BlockState block = stripe ? ((x + z) % 2 == 0 ? Blocks.YELLOW_CONCRETE : Blocks.BLACK_CONCRETE).defaultBlockState() : pad;
-                placeBlock(level, block, x, top, z, box);
-                if (!stripe) fillColumnDown(level, Blocks.COBBLED_DEEPSLATE.defaultBlockState(), x, top - 1, z, box);
+        generateBox(level, box, AXIS - 1, 4, 0, AXIS + 1, 4, 0, iron, iron, false);
+        placeBlock(level, Blocks.IRON_BARS.defaultBlockState(), AXIS - 1, 3, 0, box);
+        placeBlock(level, Blocks.IRON_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.OPEN, true)
+                .setValue(TrapDoorBlock.FACING, Direction.EAST), AXIS + 1, 1, 0, box);
+        for (int x = AXIS - 1; x <= AXIS + 1; x++) {
+            for (int z = 1; z <= 2; z++) placeBlock(level, ((x + z) % 2 == 0 ? Blocks.YELLOW_CONCRETE : Blocks.BLACK_CONCRETE).defaultBlockState(), x, 0, z, box);
+        }
+        // Showers in the ceiling, with drains under them.
+        for (int z = 3; z <= 5; z++) {
+            for (int x : new int[] {AXIS - 2, AXIS + 2}) {
+                placeBlock(level, Blocks.IRON_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.HALF, Half.TOP), x, 4, z, box);
+                placeBlock(level, Blocks.IRON_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.HALF, Half.TOP), x, 0, z, box);
             }
         }
-        //? if >=26.3 {
-        /*placeBlock(level, Blocks.COPPER_TRAPDOOR.waxed().weathered().defaultBlockState()
-        *///?} else {
-        placeBlock(level, Blocks.WAXED_WEATHERED_COPPER_TRAPDOOR.defaultBlockState()
-        //?}
-                .setValue(TrapDoorBlock.HALF, Half.BOTTOM)
-                .setValue(TrapDoorBlock.FACING, Direction.SOUTH), HATCH_X, top, HATCH_Z, box);
-
-        // A mast with a light so the hatch can be found at night, two air vents and a sign.
-        placeBlock(level, Blocks.IRON_BARS.defaultBlockState(), 18, top + 1, 5, box);
-        placeBlock(level, Blocks.IRON_BARS.defaultBlockState(), 18, top + 2, 5, box);
-        placeBlock(level, Blocks.SEA_LANTERN.defaultBlockState(), 18, top + 3, 5, box);
-        placeBlock(level, Blocks.LIGHTNING_ROD.defaultBlockState().setValue(LightningRodBlock.FACING, Direction.UP), 18, top + 4, 5, box);
-        for (int z : new int[] {1, 5}) {
-            //? if >=26.3 {
-            /*placeBlock(level, Blocks.COPPER_GRATE.waxed().weathered().defaultBlockState(), 14, top + 1, z, box);
-            *///?} else {
-            placeBlock(level, Blocks.WAXED_WEATHERED_COPPER_GRATE.defaultBlockState(), 14, top + 1, z, box);
-            //?}
-            //? if >=26.3 {
-            /*placeBlock(level, Blocks.CUT_COPPER_SLAB.waxed().weathered().defaultBlockState(), 14, top + 2, z, box);
-            *///?} else {
-            placeBlock(level, Blocks.WAXED_WEATHERED_CUT_COPPER_SLAB.defaultBlockState(), 14, top + 2, z, box);
-            //?}
+        // Lockers and a bench.
+        for (int z = 2; z <= 6; z++) {
+            placeBlock(level, barrel(Direction.EAST), 16, 1, z, box);
+            if (z % 2 == 0) placeBlock(level, barrel(Direction.EAST), 16, 2, z, box);
         }
-        placeBlock(level, Blocks.SPRUCE_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION, 0), HATCH_X, top + 1, 0, box);
-        sign(level, box, HATCH_X, top + 1, 0, "surface");
+        BlockState bench = Blocks.STONE_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.EAST);
+        for (int z = 3; z <= 5; z++) placeBlock(level, bench, 24, 1, z, box);
+        placeBlock(level, hangingLantern(), AXIS, 4, 4, box);
+        wallSign(level, box, 23, 3, 1, Direction.NORTH, "notice");
+        // The way on into the great corridor.
+        generateAirBox(level, box, AXIS - 2, 1, 8, AXIS + 2, 4, 8);
     }
 
-    private void hall(WorldGenLevel level, BoundingBox box) {
-        // Hazard stripes under the ladder.
-        for (int x = 15; x <= 17; x++) {
-            for (int z = 3; z <= 4; z++) {
-                placeBlock(level, ((x + z) % 2 == 0 ? Blocks.YELLOW_CONCRETE : Blocks.BLACK_CONCRETE).defaultBlockState(), x, 0, z, box);
+    /** Pillar rows along the great corridor, from the airlock to the sealed door at the end. */
+    private static boolean pillarRow(int z) {
+        return z >= 10 && z <= 50 && (z - 10) % 4 == 0;
+    }
+
+    /** The great corridor: grey stone, pillars and benches down both sides, beams with lights between them and a drain down the middle. */
+    private void corridor(WorldGenLevel level, BoundingBox box) {
+        inside();
+        int x0 = CORRIDOR.x0();
+        int x1 = CORRIDOR.x1();
+        BlockState smooth = Blocks.SMOOTH_STONE.defaultBlockState();
+        BlockState bricks = Blocks.STONE_BRICKS.defaultBlockState();
+        BlockState andesite = Blocks.ANDESITE.defaultBlockState();
+        BlockState polished = Blocks.POLISHED_ANDESITE.defaultBlockState();
+        BlockState bracket = Blocks.SMOOTH_STONE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
+        BlockState wood = Blocks.STRIPPED_DARK_OAK_WOOD.defaultBlockState();
+        for (int z = CORRIDOR.z0() + 1; z < CORRIDOR.z1(); z++) {
+            // Floor: worn tiles, kerbs and a grated drain down the middle.
+            for (int x = x0 + 1; x < x1; x++) {
+                int off = Math.abs(x - AXIS);
+                BlockState floor = off == 0 ? Blocks.IRON_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.HALF, Half.TOP)
+                        : off == 1 ? smooth
+                        : off == 3 ? polished
+                        : roll(x, 0, z) < 20 ? Blocks.CRACKED_STONE_BRICKS.defaultBlockState()
+                        : roll(x, 0, z) < 30 ? Blocks.TUFF_BRICKS.defaultBlockState() : bricks;
+                placeBlock(level, floor, x, 0, z, box);
+            }
+            boolean pillar = pillarRow(z);
+            for (int side : new int[] {-1, 1}) {
+                int wallX = side < 0 ? x0 : x1;
+                int innerX = wallX - side;
+                if (pillar) {
+                    for (int y = 1; y <= 6; y++) placeBlock(level, smooth, innerX, y, z, box);
+                    placeBlock(level, polished, innerX - side, 1, z, box);
+                    placeBlock(level, bracket, innerX - side, 5, z, box);
+                    for (int y = 1; y <= 6; y++) placeBlock(level, bricks, wallX, y, z, box);
+                } else {
+                    // The wall in each bay: stone brick below, a polished band, rough stone above.
+                    for (int y = 1; y <= 6; y++) {
+                        BlockState block = y <= 2 ? bricks : y == 3 ? polished : y == 6 ? smooth : andesite;
+                        if (y == 4 && !pillarRow(z - 2) && !pillarRow(z + 2)) block = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
+                        placeBlock(level, block, wallX, y, z, box);
+                    }
+                    // A low bench against it.
+                    placeBlock(level, Blocks.STONE_BRICK_STAIRS.defaultBlockState()
+                            .setValue(StairBlock.FACING, side < 0 ? Direction.WEST : Direction.EAST), innerX, 1, z, box);
+                }
+            }
+            // Ceiling: beams over the pillars, dark wood between them with a light set in the middle of each bay.
+            if (pillar) {
+                generateBox(level, box, x0 + 2, 6, z, x1 - 2, 6, z, smooth, smooth, false);
+                generateBox(level, box, x0 + 1, HIGH_CEILING, z, x1 - 1, HIGH_CEILING, z, smooth, smooth, false);
+            } else {
+                for (int x = x0 + 1; x < x1; x++) {
+                    placeBlock(level, Math.abs(x - AXIS) >= 3 ? smooth : wood, x, HIGH_CEILING, z, box);
+                }
+                if (pillarRow(z - 2) && pillarRow(z + 2)) {
+                    placeBlock(level, Blocks.AIR.defaultBlockState(), AXIS, HIGH_CEILING, z, box);
+                    placeBlock(level, Blocks.OCHRE_FROGLIGHT.defaultBlockState(), AXIS, HIGH_CEILING + 1, z, box);
+                }
             }
         }
-        placeBlock(level, hangingLantern(), 13, 4, 4, box);
-        placeBlock(level, hangingLantern(), 19, 4, 7, box);
-        // Benches and lockers.
-        BlockState bench = Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.SOUTH);
-        placeBlock(level, bench, 12, 1, 3, box);
-        placeBlock(level, bench, 13, 1, 3, box);
-        for (int x = 18; x <= 20; x++) {
-            placeBlock(level, barrel(Direction.SOUTH), x, 1, 8, box);
-            placeBlock(level, barrel(Direction.SOUTH), x, 2, 8, box);
+
+        // The far end: a great door, sealed, where the north tunnel was brought down.
+        int end = CORRIDOR.z1();
+        BlockState frame = Blocks.CHISELED_STONE_BRICKS.defaultBlockState();
+        BlockState iron = Blocks.IRON_BLOCK.defaultBlockState();
+        for (int y = 1; y <= 6; y++) {
+            placeBlock(level, frame, AXIS - 3, y, end, box);
+            placeBlock(level, frame, AXIS + 3, y, end, box);
         }
-        // Doors: the clinic's iron door with a button on each side, an open way to the corridor and
-        // a doorway into the records office.
-        ironDoor(level, box, 21, 5, Direction.EAST, false);
+        generateBox(level, box, AXIS - 3, 6, end, AXIS + 3, 6, end, frame, frame, false);
+        for (int x = AXIS - 2; x <= AXIS + 2; x++) {
+            for (int y = 1; y <= 5; y++) {
+                BlockState leaf = x == AXIS ? Blocks.POLISHED_BLACKSTONE.defaultBlockState()
+                        : y == 5 || Math.abs(x - AXIS) == 2 ? iron : Blocks.POLISHED_DEEPSLATE.defaultBlockState();
+                placeBlock(level, leaf, x, y, end, box);
+            }
+            placeBlock(level, ((x % 2 == 0) ? Blocks.YELLOW_CONCRETE : Blocks.BLACK_CONCRETE).defaultBlockState(), x, 0, end - 1, box);
+        }
+
+        // Doors off the corridor, each in a bay.
+        doorway(level, box, x0, RECORDS.z0() + 4, true);
+        ironDoorOut(level, box, x0, OPERATING.z0() + 5, Direction.WEST, true);
+        doorway(level, box, x0, LAB.z0() + 4, false);
+        ironDoorOut(level, box, x0, BARRACKS.z0() + 6, Direction.WEST, true);
+        doorway(level, box, x0, STORE.z0() + 2, false);
+        doorway(level, box, x1, CELLS.z0() + 2, false);
+        doorway(level, box, x1, WARD.z0() + 4, true);
+        ironDoorOut(level, box, x1, GENERATORS.z0() + 4, Direction.EAST, true);
+        // The clinic's iron door with a button on each side and a sign over it.
+        int clinicZ = CLINIC.z0() + 3;
+        ironDoorOut(level, box, x1, clinicZ, Direction.EAST, false);
         BlockState button = Blocks.POLISHED_BLACKSTONE_BUTTON.defaultBlockState().setValue(ButtonBlock.FACE, AttachFace.WALL);
-        placeBlock(level, button.setValue(ButtonBlock.FACING, Direction.WEST), 20, 2, 4, box);
-        placeBlock(level, button.setValue(ButtonBlock.FACING, Direction.EAST), 22, 2, 6, box);
-        placeBlock(level, Blocks.CYAN_STAINED_GLASS.defaultBlockState(), 21, 2, 7, box);
-        wallSign(level, box, 20, 3, 5, Direction.WEST, "clinic");
-        generateAirBox(level, box, 15, 1, 9, 17, 3, 9);
-        generateAirBox(level, box, 11, 1, 6, 11, 2, 6);
-        placeBlock(level, Blocks.COBWEB.defaultBlockState(), 11, 2, 6, box);
-        wallSign(level, box, 12, 2, 8, Direction.EAST, "notice");
+        placeBlock(level, button.setValue(ButtonBlock.FACING, Direction.WEST), x1 - 1, 2, clinicZ - 1, box);
+        placeBlock(level, button.setValue(ButtonBlock.FACING, Direction.EAST), x1 + 1, 2, clinicZ + 1, box);
+        wallSign(level, box, x1 - 1, 3, clinicZ, Direction.WEST, "clinic");
+    }
+
+    /** An open doorway through a corridor wall, the bench in front of it taken away. */
+    private void doorway(WorldGenLevel level, BoundingBox box, int x, int z, boolean cobweb) {
+        int inner = x == CORRIDOR.x0() ? x + 1 : x - 1;
+        generateAirBox(level, box, x, 1, z, x, 2, z);
+        placeBlock(level, Blocks.AIR.defaultBlockState(), inner, 1, z, box);
+        if (cobweb) placeBlock(level, Blocks.COBWEB.defaultBlockState(), x, 2, z, box);
+    }
+
+    private void ironDoorOut(WorldGenLevel level, BoundingBox box, int x, int z, Direction facing, boolean open) {
+        int inner = x == CORRIDOR.x0() ? x + 1 : x - 1;
+        placeBlock(level, Blocks.AIR.defaultBlockState(), inner, 1, z, box);
+        ironDoor(level, box, x, z, facing, open);
+    }
+
+    /** Bunks for the staff, their lockers and a table where they ate. */
+    private void barracks(WorldGenLevel level, BoundingBox box, RandomSource random) {
+        int x0 = BARRACKS.x0();
+        int z0 = BARRACKS.z0();
+        for (int z = z0 + 2; z <= z0 + 10; z += 2) {
+            if (z == z0 + 6) continue;
+            bed(level, box, Blocks.LIGHT_GRAY_BED, x0 + 1, z, Direction.WEST);
+            // An upper bunk on posts.
+            placeBlock(level, Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP), x0 + 1, 2, z, box);
+            placeBlock(level, Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP), x0 + 2, 2, z, box);
+            placeBlock(level, Blocks.GRAY_CARPET.defaultBlockState(), x0 + 1, 3, z, box);
+            placeBlock(level, Blocks.GRAY_CARPET.defaultBlockState(), x0 + 2, 3, z, box);
+            placeBlock(level, barrel(Direction.WEST), x0 + 13, 1, z, box);
+        }
+        // The table.
+        BlockState table = Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
+        for (int z = z0 + 4; z <= z0 + 8; z++) {
+            placeBlock(level, table, x0 + 7, 1, z, box);
+            placeBlock(level, Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.WEST), x0 + 6, 1, z, box);
+            if (z % 2 == 0) placeBlock(level, Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.EAST), x0 + 8, 1, z, box);
+        }
+        placeBlock(level, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 3).setValue(CandleBlock.LIT, true), x0 + 7, 2, z0 + 6, box);
+        placeBlock(level, hangingLantern(), x0 + 7, 4, z0 + 3, box);
+        placeBlock(level, hangingLantern(), x0 + 7, 4, z0 + 9, box);
+        placeBlock(level, Blocks.COBWEB.defaultBlockState(), x0 + 1, 4, z0 + 1, box);
+        placeBlock(level, Blocks.COBWEB.defaultBlockState(), x0 + 13, 4, z0 + 11, box);
+        chest(level, box, random, x0 + 13, z0 + 10, Direction.WEST, PATIENT_LOOT);
+    }
+
+    /** A storeroom of crates and barrels, picked over. */
+    private void store(WorldGenLevel level, BoundingBox box, RandomSource random) {
+        int x0 = STORE.x0();
+        int z0 = STORE.z0();
+        for (int x = x0 + 1; x <= x0 + 11; x++) {
+            if (x == x0 + 6) continue;
+            int roll = roll(x, 1, z0 + 5);
+            placeBlock(level, barrel(Direction.UP), x, 1, z0 + 5, box);
+            if (roll < 60) placeBlock(level, Blocks.STRIPPED_SPRUCE_WOOD.defaultBlockState(), x, 2, z0 + 5, box);
+            if (roll < 25) placeBlock(level, barrel(Direction.UP), x, 3, z0 + 5, box);
+        }
+        for (int x = x0 + 1; x <= x0 + 4; x++) placeBlock(level, Blocks.SCAFFOLDING.defaultBlockState(), x, 1, z0 + 1, box);
+        chest(level, box, random, x0 + 9, z0 + 1, Direction.NORTH, RECORDS_LOOT);
+        placeBlock(level, hangingLantern(), x0 + 7, 4, z0 + 3, box);
+    }
+
+    /** The generator room: two big machines, dead, a control desk and a lamp of molten fuel. */
+    private void generators(WorldGenLevel level, BoundingBox box) {
+        int x0 = GENERATORS.x0();
+        int z0 = GENERATORS.z0();
+        BlockState iron = Blocks.IRON_BLOCK.defaultBlockState();
+        for (int gx : new int[] {x0 + 3, x0 + 9}) {
+            for (int dx = 0; dx < 3; dx++) {
+                for (int dz = 0; dz < 3; dz++) {
+                    for (int y = 1; y <= 2; y++) {
+                        BlockState block = dz == 0 && y == 1 ? Blocks.BLAST_FURNACE.defaultBlockState()
+                                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH)
+                                : (dx + dz) % 2 == 0 ? iron : Blocks.POLISHED_BASALT.defaultBlockState();
+                        placeBlock(level, block, gx + dx, y, z0 + 4 + dz, box);
+                    }
+                }
+            }
+            placeBlock(level, Blocks.LIGHTNING_ROD.defaultBlockState(), gx + 1, 3, z0 + 5, box);
+            //? if >=26.3 {
+            /*placeBlock(level, Blocks.IRON_CHAIN.defaultBlockState(), gx + 1, 4, z0 + 5, box);
+            *///?} else {
+            placeBlock(level, Blocks.CHAIN.defaultBlockState(), gx + 1, 4, z0 + 5, box);
+            //?}
+        }
+        placeBlock(level, Blocks.LAVA_CAULDRON.defaultBlockState(), x0 + 7, 1, z0 + 9, box);
+        BlockState desk = Blocks.POLISHED_ANDESITE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
+        for (int x = x0 + 3; x <= x0 + 6; x++) placeBlock(level, desk, x, 1, z0 + 10, box);
+        placeBlock(level, Blocks.LEVER.defaultBlockState().setValue(LeverBlock.FACE, AttachFace.FLOOR), x0 + 4, 2, z0 + 10, box);
+        placeBlock(level, Blocks.LEVER.defaultBlockState().setValue(LeverBlock.FACE, AttachFace.FLOOR), x0 + 5, 2, z0 + 10, box);
+        for (int z : new int[] {z0 + 2, z0 + 10}) placeBlock(level, Blocks.PEARLESCENT_FROGLIGHT.defaultBlockState(), x0 + 13, 3, z, box);
+        for (int x = x0 + 1; x <= x0 + 13; x += 3) placeBlock(level, barrel(Direction.UP), x, 1, z0 + 1, box);
+    }
+
+    // The secret.
+
+    /**
+     * The hidden door in the records office: a niche in the shelves whose back is two shelves held by
+     * sticky pistons in the wall, pushed shut by a redstone torch. The lever on a shelf beside it turns
+     * the torch off and the pistons pull the shelves aside. Drawn in the records office's own coordinates.
+     */
+    private void secretDoor(WorldGenLevel level, BoundingBox box) {
+        int doorZ = 7;
+        BlockState piston = Blocks.STICKY_PISTON.defaultBlockState()
+                .setValue(PistonBaseBlock.FACING, Direction.NORTH)
+                .setValue(PistonBaseBlock.EXTENDED, true);
+        BlockState head = Blocks.PISTON_HEAD.defaultBlockState()
+                .setValue(PistonHeadBlock.FACING, Direction.NORTH)
+                .setValue(PistonHeadBlock.TYPE, PistonType.STICKY)
+                .setValue(PistonHeadBlock.SHORT, false);
+        // The torch that keeps the door shut sits in the wall, on the back of a shelf, and powers the stone
+        // over it. It goes in before the pistons, so they find themselves powered when they are placed.
+        placeBlock(level, Blocks.BOOKSHELF.defaultBlockState(), 1, 1, doorZ - 3, box);
+        placeBlock(level, Blocks.REDSTONE_WALL_TORCH.defaultBlockState()
+                .setValue(RedstoneWallTorchBlock.FACING, Direction.WEST)
+                .setValue(RedstoneWallTorchBlock.LIT, true), 0, 1, doorZ - 3, box);
+        placeBlock(level, Blocks.STONE.defaultBlockState(), 0, 2, doorZ - 3, box);
+        placeBlock(level, Blocks.STONE.defaultBlockState(), 0, 3, doorZ - 2, box);
+        placeBlock(level, Blocks.STONE_BRICKS.defaultBlockState(), 0, 3, doorZ, box);
+        for (int y = 1; y <= 2; y++) {
+            placeBlock(level, Blocks.BOOKSHELF.defaultBlockState(), 0, y, doorZ, box);
+            placeBlock(level, Blocks.AIR.defaultBlockState(), 1, y, doorZ, box);
+            placeBlock(level, head, 0, y, doorZ - 1, box);
+            placeBlock(level, piston, 0, y, doorZ - 2, box);
+        }
+        placeBlock(level, Blocks.LEVER.defaultBlockState()
+                .setValue(LeverBlock.FACE, AttachFace.WALL)
+                .setValue(LeverBlock.FACING, Direction.EAST), 2, 1, doorZ - 3, box);
+    }
+
+    /** The passage behind the shelves and the control room it leads to, lit by lamps over blocks of redstone. */
+    private void controlRoom(WorldGenLevel level, BoundingBox box, RandomSource random) {
+        int x0 = SECRET.x0();
+        int z0 = SECRET.z0();
+        // The passage, between the records office and the end of the bunker.
+        int doorZ = RECORDS.z0() - RECORDS_ROOM.z0 + 7; // the door row, inside coordinates
+        BlockState wall = Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
+        generateBox(level, box, x0, 0, SECRET.z1(), x0 + 3, 4, doorZ + 1, wall, wall, false);
+        generateAirBox(level, box, x0 + 1, 1, SECRET.z1(), x0 + 3, 3, doorZ);
+        generateBox(level, box, x0 + 1, 0, SECRET.z1(), x0 + 3, 0, doorZ, Blocks.POLISHED_DEEPSLATE.defaultBlockState(),
+                Blocks.POLISHED_DEEPSLATE.defaultBlockState(), false);
+        // A wall of lamps kept lit by the redstone behind them.
+        for (int x = x0 + 2; x <= x0 + 12; x++) {
+            for (int y = 2; y <= 3; y++) {
+                placeBlock(level, Blocks.REDSTONE_BLOCK.defaultBlockState(), x, y, z0, box);
+                placeBlock(level, Blocks.REDSTONE_LAMP.defaultBlockState().setValue(RedstoneLampBlock.LIT, true), x, y, z0 + 1, box);
+            }
+        }
+        // The desk in front of them, its levers all thrown.
+        BlockState desk = Blocks.POLISHED_BLACKSTONE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
+        for (int x = x0 + 3; x <= x0 + 11; x++) {
+            placeBlock(level, desk, x, 1, z0 + 2, box);
+            if (x % 2 == 1) placeBlock(level, Blocks.LEVER.defaultBlockState().setValue(LeverBlock.FACE, AttachFace.FLOOR), x, 2, z0 + 2, box);
+        }
+        placeBlock(level, Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH), x0 + 7, 1, z0 + 3, box);
+        // Spare parts on the side: a target and loose components.
+        placeBlock(level, Blocks.TARGET.defaultBlockState(), x0 + 13, 1, z0 + 5, box);
+        placeBlock(level, Blocks.REPEATER.defaultBlockState(), x0 + 11, 1, z0 + 6, box);
+        placeBlock(level, Blocks.COMPARATOR.defaultBlockState(), x0 + 10, 1, z0 + 6, box);
+        chest(level, box, random, x0 + 12, z0 + 7, Direction.WEST, SECRET_LOOT);
+        chest(level, box, random, x0 + 1, z0 + 7, Direction.EAST, CLINIC_LOOT);
     }
 
     private void clinic(WorldGenLevel level, BoundingBox box, RandomSource random) {
@@ -384,42 +948,6 @@ public class BunkerPiece extends StructurePiece {
         placeBlock(level, Blocks.COBWEB.defaultBlockState(), 10, 4, 8, box);
     }
 
-    private void corridor(WorldGenLevel level, BoundingBox box) {
-        placeBlock(level, hangingLantern(), 16, 4, 12, box);
-        placeBlock(level, hangingLantern(), 16, 4, 19, box);
-        // A dead lamp: just its chain.
-        //? if >=26.3 {
-        /*placeBlock(level, Blocks.IRON_CHAIN.defaultBlockState(), 16, 4, 23, box);
-        *///?} else {
-        placeBlock(level, Blocks.CHAIN.defaultBlockState(), 16, 4, 23, box);
-        //?}
-        // Red emergency lights.
-        placeBlock(level, redTorch(Direction.EAST), 15, 3, 17, box);
-        placeBlock(level, redTorch(Direction.WEST), 17, 3, 21, box);
-        wallSign(level, box, 15, 3, 10, Direction.EAST, "west_wing");
-        wallSign(level, box, 17, 3, 10, Direction.WEST, "east_wing");
-        // Something was dragged towards the ward.
-        BlockState smear = Blocks.REDSTONE_WIRE.defaultBlockState();
-        placeBlock(level, smear, 16, 1, 20, box);
-        placeBlock(level, smear, 16, 1, 21, box);
-        placeBlock(level, smear, 17, 1, 22, box);
-        // The far end was brought down on purpose.
-        BlockState rubble = Blocks.COBBLED_DEEPSLATE.defaultBlockState();
-        BlockState gravel = Blocks.GRAVEL.defaultBlockState();
-        generateBox(level, box, 15, 1, 27, 17, 4, 27, rubble, rubble, false);
-        generateBox(level, box, 15, 1, 26, 17, 3, 26, gravel, gravel, false);
-        generateBox(level, box, 15, 1, 25, 17, 1, 25, rubble, rubble, false);
-        placeBlock(level, gravel, 16, 2, 25, box);
-        placeBlock(level, Blocks.TNT.defaultBlockState(), 17, 2, 26, box);
-
-        // Doorways off the corridor.
-        ironDoor(level, box, 14, 14, Direction.WEST, true);
-        generateAirBox(level, box, 14, 1, 23, 14, 2, 23);
-        generateAirBox(level, box, 18, 1, 15, 18, 2, 15);
-        generateAirBox(level, box, 18, 1, 24, 18, 2, 24);
-        placeBlock(level, Blocks.COBWEB.defaultBlockState(), 18, 2, 24, box);
-    }
-
     private void operatingRoom(WorldGenLevel level, BoundingBox box, RandomSource random) {
         // The table, with a stained sheet, and the dead surgical arms over it.
         BlockState table = Blocks.SMOOTH_QUARTZ_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
@@ -476,6 +1004,18 @@ public class BunkerPiece extends StructurePiece {
                 placeBlock(level, burst ? Blocks.AIR.defaultBlockState() : water, x, y, 26, box);
             }
         }
+        // The intact tanks still glow from their bases; the burst one has let its growth out over the floor.
+        placeBlock(level, Blocks.SEA_LANTERN.defaultBlockState(), 3, 1, 26, box);
+        placeBlock(level, Blocks.SEA_LANTERN.defaultBlockState(), 11, 1, 26, box);
+        for (int x = 4; x <= 10; x++) {
+            for (int z = 22; z <= 26; z++) {
+                int distance = Math.abs(x - 7) + Math.abs(z - 26);
+                if (roll(x, 0, z) < 100 - distance * 18) placeBlock(level, Blocks.SCULK.defaultBlockState(), x, 0, z, box);
+            }
+        }
+        placeBlock(level, Blocks.SCULK.defaultBlockState(), 7, 1, 26, box);
+        placeBlock(level, Blocks.SCULK.defaultBlockState(), 7, 2, 28, box);
+        placeBlock(level, Blocks.SCULK.defaultBlockState(), 8, 3, 28, box);
         placeBlock(level, Blocks.DEAD_BRAIN_CORAL_BLOCK.defaultBlockState(), 3, 2, 26, box);
         placeBlock(level, Blocks.BONE_BLOCK.defaultBlockState(), 11, 2, 26, box);
         //? if >=26.3 {
@@ -484,7 +1024,6 @@ public class BunkerPiece extends StructurePiece {
         placeBlock(level, Blocks.CHAIN.defaultBlockState(), 7, 3, 26, box);
         //?}
         placeBlock(level, Blocks.ZOMBIE_HEAD.defaultBlockState().setValue(SkullBlock.ROTATION, 9), 7, 1, 24, box);
-        placeBlock(level, Blocks.GLASS_PANE.defaultBlockState(), 6, 1, 23, box);
         placeBlock(level, Blocks.REDSTONE_WIRE.defaultBlockState(), 8, 1, 23, box);
 
         // The bench: brewing stands on a counter, a sink, a centrifuge.
@@ -495,37 +1034,102 @@ public class BunkerPiece extends StructurePiece {
         placeBlock(level, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 2), 6, 1, 20, box);
         placeBlock(level, Blocks.GRINDSTONE.defaultBlockState(), 9, 1, 20, box);
         placeBlock(level, Blocks.END_ROD.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.DOWN), 7, 4, 22, box);
+        // The dissection table under the lamp, with straps.
+        BlockState slab = Blocks.SMOOTH_QUARTZ_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
+        for (int x = 6; x <= 8; x++) placeBlock(level, slab, x, 1, 22, box);
+        placeBlock(level, Blocks.WHITE_CARPET.defaultBlockState(), 6, 2, 22, box);
+        placeBlock(level, Blocks.RED_CARPET.defaultBlockState(), 7, 2, 22, box);
+        placeBlock(level, Blocks.TRIPWIRE_HOOK.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST), 9, 1, 22, box);
+        // Specimen jars on a shelf.
+        BlockState shelf = Blocks.POLISHED_ANDESITE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
+        Block[] jars = {Blocks.POTTED_CRIMSON_FUNGUS, Blocks.POTTED_WARPED_ROOTS, Blocks.POTTED_WITHER_ROSE, Blocks.POTTED_RED_MUSHROOM};
+        for (int i = 0; i < jars.length; i++) {
+            placeBlock(level, shelf, 1, 1, 24 + i, box);
+            placeBlock(level, jars[i].defaultBlockState(), 1, 2, 24 + i, box);
+        }
+        // A terminal: two dark screens on a desk.
+        BlockState desk = Blocks.POLISHED_BLACKSTONE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
+        for (int x = 10; x <= 11; x++) {
+            placeBlock(level, desk, x, 1, 20, box);
+            placeBlock(level, Blocks.TINTED_GLASS.defaultBlockState(), x, 2, 20, box);
+        }
         placeBlock(level, Blocks.COBWEB.defaultBlockState(), 13, 4, 27, box);
         chest(level, box, random, 1, 23, Direction.EAST, LAB_LOOT);
         lectern(level, box, 12, 21, Direction.WEST, "lab");
     }
 
+    /**
+     * Where the infected were locked up: a walkway along three cells behind bars, each with a bunk,
+     * a drain and restraints, and a guard booth looking into the last one through dark glass. The
+     * first cell was broken out of, and the growth that took its patient is spreading out of it.
+     */
     private void cells(WorldGenLevel level, BoundingBox box, RandomSource random) {
-        // A walkway along the front and three cells behind bars, split by walls.
         BlockState wall = Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState();
-        for (int x : new int[] {22, 26, 30, 31}) generateBox(level, box, x, 1, 16, x, CEILING - 1, 19, wall, wall, false);
         BlockState bars = Blocks.IRON_BARS.defaultBlockState();
+        for (int x : new int[] {22, 26, 30}) generateBox(level, box, x, 1, 16, x, CEILING - 1, 21, wall, wall, false);
         generateBox(level, box, 19, 1, 16, 29, 3, 16, bars, bars, false);
-        generateBox(level, box, 19, 4, 16, 29, 4, 16, wall, wall, false);
+        generateBox(level, box, 19, 4, 16, 31, 4, 16, wall, wall, false);
         for (int x : new int[] {22, 26}) generateBox(level, box, x, 1, 16, x, 4, 16, wall, wall, false);
         for (int x = 19; x <= 29; x++) {
             placeBlock(level, ((x % 2 == 0) ? Blocks.YELLOW_CONCRETE : Blocks.BLACK_CONCRETE).defaultBlockState(), x, 0, 15, box);
         }
-        // Cell one was broken out of: door gone, bars torn.
+        // Sprinklers over the walkway, to hose it down.
+        BlockState sprinkler = Blocks.IRON_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.HALF, Half.TOP);
+        for (int x : new int[] {20, 24, 28}) placeBlock(level, sprinkler, x, 4, 14, box);
+
+        // Every cell: a stone bunk, a drain in the floor, a chain from the ceiling and scratches in the back wall.
+        BlockState bunk = Blocks.SMOOTH_STONE_SLAB.defaultBlockState();
+        for (int x0 : new int[] {19, 23, 27}) {
+            placeBlock(level, bunk, x0, 1, 20, box);
+            placeBlock(level, bunk, x0, 1, 21, box);
+            placeBlock(level, sprinkler, x0 + 1, 0, 19, box);
+            for (int y = 3; y <= 4; y++) {
+                //? if >=26.3 {
+                /*placeBlock(level, Blocks.IRON_CHAIN.defaultBlockState(), x0 + 2, y, 21, box);
+                *///?} else {
+                placeBlock(level, Blocks.CHAIN.defaultBlockState(), x0 + 2, y, 21, box);
+                //?}
+            }
+            placeBlock(level, Blocks.CRACKED_DEEPSLATE_TILES.defaultBlockState(), x0 + 1, 2, 22, box);
+            placeBlock(level, Blocks.CRACKED_DEEPSLATE_TILES.defaultBlockState(), x0 + 2, 1, 22, box);
+        }
+
+        // Cell one was broken out of: door gone, bars torn, and the growth creeping out over the floor.
         generateAirBox(level, box, 20, 1, 16, 21, 2, 16);
+        for (int x = 19; x <= 23; x++) {
+            for (int z = 14; z <= 21; z++) {
+                if (x > 21 && z > 15) continue;
+                int distance = Math.abs(x - 20) + Math.abs(z - 18);
+                if (roll(x, 0, z) < 95 - distance * 15) placeBlock(level, Blocks.SCULK.defaultBlockState(), x, 0, z, box);
+            }
+        }
+        placeBlock(level, Blocks.SCULK.defaultBlockState(), 19, 2, 22, box);
+        placeBlock(level, Blocks.SCULK.defaultBlockState(), 20, 3, 22, box);
         placeBlock(level, Blocks.BONE_BLOCK.defaultBlockState(), 19, 1, 19, box);
         placeBlock(level, Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, 2), 21, 1, 18, box);
-        placeBlock(level, Blocks.REDSTONE_WIRE.defaultBlockState(), 20, 1, 17, box);
         placeBlock(level, Blocks.REDSTONE_WIRE.defaultBlockState(), 21, 1, 15, box);
         // Cell two is still shut, and something is still in there.
         ironDoor(level, box, 24, 16, Direction.SOUTH, false);
-        spawner(level, box, random, 24, 18);
+        spawner(level, box, random, 24, 19);
         // Cell three is shut too, with whatever its patient had on them.
         ironDoor(level, box, 28, 16, Direction.SOUTH, false);
-        chest(level, box, random, 28, 19, Direction.SOUTH, PATIENT_LOOT);
+        chest(level, box, random, 28, 20, Direction.SOUTH, PATIENT_LOOT);
         placeBlock(level, Blocks.COBWEB.defaultBlockState(), 27, 4, 19, box);
 
+        // The guard booth at the end, watching cell three through dark glass.
+        generateAirBox(level, box, 31, 1, 16, 31, 2, 16);
+        for (int z = 18; z <= 20; z++) {
+            for (int y = 2; y <= 3; y++) placeBlock(level, Blocks.TINTED_GLASS.defaultBlockState(), 30, y, z, box);
+        }
+        BlockState desk = Blocks.POLISHED_BLACKSTONE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
+        placeBlock(level, desk, 31, 1, 20, box);
+        placeBlock(level, desk, 31, 1, 21, box);
+        placeBlock(level, Blocks.LEVER.defaultBlockState().setValue(LeverBlock.FACE, AttachFace.FLOOR), 31, 2, 20, box);
+        placeBlock(level, Blocks.REDSTONE_LAMP.defaultBlockState(), 31, 2, 21, box);
+        placeBlock(level, hangingLantern(), 31, 4, 18, box);
+
         placeBlock(level, redTorch(Direction.NORTH), 21, 3, 14, box);
+        placeBlock(level, redTorch(Direction.NORTH), 25, 3, 14, box);
         placeBlock(level, redTorch(Direction.NORTH), 28, 3, 14, box);
         lectern(level, box, 31, 14, Direction.WEST, "quarantine");
         wallSign(level, box, 26, 3, 15, Direction.SOUTH, "quarantine");
@@ -557,8 +1161,10 @@ public class BunkerPiece extends StructurePiece {
         wallSign(level, box, 19, 3, 23, Direction.EAST, "ward");
     }
 
+
     private void spawnDoc(WorldGenLevel level, BoundingBox box) {
         if (spawnedDoc) return;
+        offset(0, 0);
         BlockPos pos = worldPos(DOC_X, 1, DOC_Z);
         if (!box.isInside(pos)) return;
         spawnedDoc = true;

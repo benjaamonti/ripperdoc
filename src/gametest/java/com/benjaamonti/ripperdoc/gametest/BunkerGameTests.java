@@ -78,7 +78,7 @@ public final class BunkerGameTests {
         return state.getBlock() instanceof DoorBlock || state.getCollisionShape(level, pos).isEmpty();
     }
 
-    /** Every spot on the bunker's floor a player can walk to from the bottom of the ladder, doors opened. */
+    /** Every spot a player can walk to from a starting spot, up and down steps, doors opened. */
     private static Set<BlockPos> walkable(ServerLevel level, BlockPos start) {
         Set<BlockPos> seen = new HashSet<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
@@ -87,45 +87,72 @@ public final class BunkerGameTests {
         while (!queue.isEmpty()) {
             BlockPos pos = queue.poll();
             for (Direction side : Direction.Plane.HORIZONTAL) {
-                BlockPos next = pos.relative(side);
-                if (seen.contains(next) || !passable(level, next) || !passable(level, next.above())) continue;
-                if (level.getBlockState(next.below()).getCollisionShape(level, next.below()).isEmpty()) continue;
-                seen.add(next);
-                queue.add(next);
+                for (int dy = -1; dy <= 1; dy++) {
+                    BlockPos next = pos.relative(side).above(dy);
+                    if (seen.contains(next) || !passable(level, next) || !passable(level, next.above())) continue;
+                    if (dy > 0 && !passable(level, pos.above(2))) continue;
+                    if (dy < 0 && !passable(level, next.above(2))) continue;
+                    if (level.getBlockState(next.below()).getCollisionShape(level, next.below()).isEmpty()) continue;
+                    seen.add(next);
+                    queue.add(next);
+                }
             }
         }
         return seen;
     }
 
     @GameTest(template = "bunker", timeoutTicks = 100, batch = "bunker")
-    public static void bunkerRoomsAreReachableFromTheHatch(GameTestHelper helper) {
+    public static void bunkerRoomsAreReachableDownTheStairs(GameTestHelper helper) {
         BunkerPiece piece = build(helper, Direction.NORTH);
         ServerLevel level = helper.getLevel();
 
-        // A ladder runs all the way from the hall floor to the hatch in the ground.
-        for (int y = 1; y < SURFACE - 1; y++) {
-            helper.assertTrue(level.getBlockState(piece.worldPos(BunkerPiece.HATCH_X, y, BunkerPiece.HATCH_Z)).is(Blocks.LADDER),
-                    "ladder at height " + y);
+        // Real steps from the ground down to the blast door, no ladder.
+        int[] heights = BunkerPiece.stairHeights(SURFACE);
+        int top = BunkerPiece.topRow(SURFACE);
+        helper.assertValueEqual(heights[top], SURFACE - 1, "the top step is level with the ground");
+        for (int z = top; z < BunkerPiece.TUNNEL; z++) {
+            helper.assertTrue(!level.getBlockState(piece.worldPos(BunkerPiece.AXIS, heights[z], z)).is(Blocks.LADDER), "no ladder at row " + z);
         }
-        helper.assertTrue(level.getBlockState(piece.worldPos(BunkerPiece.HATCH_X, SURFACE - 1, BunkerPiece.HATCH_Z))
-                //? if >=26.3 {
-                /*.is(Blocks.COPPER_TRAPDOOR.waxed().weathered()), "a hatch at ground level");
-                *///?} else {
-                .is(Blocks.WAXED_WEATHERED_COPPER_TRAPDOOR), "a hatch at ground level");
-                //?}
-        helper.assertTrue(level.getBlockState(piece.worldPos(18, SURFACE + 2, 5)).is(Blocks.SEA_LANTERN), "a light on the mast");
 
-        Set<BlockPos> reach = walkable(level, piece.worldPos(BunkerPiece.HATCH_X, 1, BunkerPiece.HATCH_Z));
+        Set<BlockPos> reach = walkable(level, piece.worldPos(BunkerPiece.AXIS, SURFACE, top));
         Map<String, BlockPos> spots = Map.of(
                 "the ripperdoc", piece.worldPos(BunkerPiece.DOC_X, 1, BunkerPiece.DOC_Z),
                 "where the cyberpsycho comes in", piece.worldPos(BunkerPiece.ARRIVAL_X, 1, BunkerPiece.ARRIVAL_Z),
-                "the records log", piece.worldPos(6, 1, 6),
-                "the operating room log", piece.worldPos(3, 1, 17),
-                "the lab log", piece.worldPos(11, 1, 21),
-                "the quarantine log", piece.worldPos(30, 1, 14),
-                "the ward log", piece.worldPos(30, 1, 25));
+                "the records log", piece.insidePos(10, 1, 12),
+                "the operating room log", piece.insidePos(4, 1, 23),
+                "the lab log", piece.insidePos(12, 1, 27),
+                "the quarantine log", piece.insidePos(37, 1, 23),
+                "the ward log", piece.insidePos(37, 1, 37),
+                "the barracks", piece.insidePos(4, 1, 40),
+                "the generators", piece.insidePos(32, 1, 50),
+                "the end of the corridor", piece.insidePos(BunkerPiece.AXIS, 1, 50));
         spots.forEach((name, pos) -> helper.assertTrue(reach.contains(pos), "can walk to " + name));
+        helper.assertTrue(!reach.contains(piece.insidePos(7, 1, 4)), "the control room is hidden");
         helper.succeed();
+    }
+
+    @GameTest(template = "bunker", timeoutTicks = 100, batch = "bunker_secret")
+    public static void leverOpensTheSecretDoor(GameTestHelper helper) {
+        BunkerPiece piece = build(helper, Direction.EAST);
+        ServerLevel level = helper.getLevel();
+        BlockPos lower = piece.insidePos(4, 1, 13);
+        BlockPos upper = piece.insidePos(4, 2, 13);
+        helper.assertTrue(level.getBlockState(lower).is(Blocks.BOOKSHELF) && level.getBlockState(upper).is(Blocks.BOOKSHELF),
+                "the shelves are shut");
+        BlockPos lever = piece.insidePos(6, 1, 10);
+        BlockState pulled = level.getBlockState(lever);
+        helper.assertTrue(pulled.is(Blocks.LEVER), "a lever on the shelf by the niche");
+        ((net.minecraft.world.level.block.LeverBlock) pulled.getBlock()).pull(pulled, level, lever, null);
+        helper.runAfterDelay(10, () -> {
+            helper.assertTrue(level.getBlockState(lower).isAir() && level.getBlockState(upper).isAir(), "the shelves slid aside");
+            Set<BlockPos> reach = walkable(level, piece.insidePos(5, 1, 13));
+            helper.assertTrue(reach.contains(piece.insidePos(7, 1, 4)), "the control room is open");
+            BlockPos chest = piece.insidePos(12, 1, 7);
+            helper.assertTrue(level.getBlockEntity(chest) instanceof ChestBlockEntity box && box.getLootTable() != null, "its chest has loot");
+            helper.assertTrue(level.getBlockState(piece.insidePos(7, 2, 1)).getValue(net.minecraft.world.level.block.RedstoneLampBlock.LIT),
+                    "its lamps are lit");
+            helper.succeed();
+        });
     }
 
     @GameTest(template = "bunker", timeoutTicks = 100, batch = "bunker")
@@ -137,33 +164,33 @@ public final class BunkerGameTests {
         helper.assertTrue(doc.isResident(), "the ripperdoc lives here");
         helper.assertValueEqual(doc.home(), piece.worldPos(BunkerPiece.DOC_X, 1, BunkerPiece.DOC_Z), "home is the clinic");
         helper.assertValueEqual(doc.psychoArrival(), piece.worldPos(BunkerPiece.ARRIVAL_X, 1, BunkerPiece.ARRIVAL_Z),
-                "cyberpsychos come in through the hall");
+                "cyberpsychos come in through the airlock");
 
-        int[][] lecterns = {{6, 7}, {2, 17}, {12, 21}, {31, 14}, {31, 25}};
+        int[][] lecterns = {{10, 13}, {3, 23}, {13, 27}, {38, 23}, {38, 37}};
         for (int i = 0; i < lecterns.length; i++) {
             String log = BunkerPiece.LOGS.get(i);
-            BlockPos pos = piece.worldPos(lecterns[i][0], 1, lecterns[i][1]);
+            BlockPos pos = piece.insidePos(lecterns[i][0], 1, lecterns[i][1]);
             helper.assertTrue(level.getBlockEntity(pos) instanceof LecternBlockEntity lectern && lectern.hasBook(), log + " lectern has its book");
             ItemStack book = ((LecternBlockEntity) level.getBlockEntity(pos)).getBook();
             WrittenBookContent content = book.get(DataComponents.WRITTEN_BOOK_CONTENT);
             helper.assertTrue(content != null && content.pages().size() == BunkerPiece.pages(log), log + " has all its pages");
         }
 
-        for (int[] at : new int[][] {{24, 18}, {25, 24}}) {
-            BlockPos pos = piece.worldPos(at[0], 1, at[1]);
+        for (int[] at : new int[][] {{31, 28}, {32, 36}}) {
+            BlockPos pos = piece.insidePos(at[0], 1, at[1]);
             helper.assertTrue(level.getBlockEntity(pos) instanceof SpawnerBlockEntity, "a spawner at " + at[0] + "," + at[1]);
             CompoundTag data = level.getBlockEntity(pos).saveWithoutMetadata(level.registryAccess());
             helper.assertTrue(data.toString().contains("ripperdoc:cyberzombie"), "it spawns cyberzombies");
         }
 
-        for (int[] at : new int[][] {{30, 12}, {10, 8}, {12, 17}, {1, 23}, {28, 19}, {31, 22}}) {
-            BlockPos pos = piece.worldPos(at[0], 1, at[1]);
+        for (int[] at : new int[][] {{34, 19}, {14, 14}, {13, 23}, {2, 29}, {35, 29}, {38, 34}, {14, 44}, {10, 47}, {12, 7}}) {
+            BlockPos pos = piece.insidePos(at[0], 1, at[1]);
             helper.assertTrue(level.getBlockEntity(pos) instanceof ChestBlockEntity chest && chest.getLootTable() != null,
                     "a loot chest at " + at[0] + "," + at[1]);
         }
 
-        BlockPos sign = piece.worldPos(20, 3, 5);
-        helper.assertTrue(level.getBlockEntity(sign) instanceof SignBlockEntity, "a sign over the clinic door");
+        BlockPos sign = piece.insidePos(24, 3, 12);
+        helper.assertTrue(level.getBlockEntity(sign) instanceof SignBlockEntity, "a sign by the clinic door");
         //? if >=26.3 {
         /*Component line = ((SignBlockEntity) level.getBlockEntity(sign)).getText(net.minecraft.world.level.block.entity.SignTextSlot.FRONT).getMessages(false).get(0);
         *///?} else {
@@ -179,22 +206,22 @@ public final class BunkerGameTests {
         BunkerPiece piece = build(helper, Direction.SOUTH);
         ServerLevel level = helper.getLevel();
         helper.runAfterDelay(40, () -> {
-            for (int x = 1; x <= 13; x++) {
-                for (int z = 20; z <= 27; z++) {
-                    boolean tank = z == 26 && (x == 3 || x == 11);
+            for (int x = 2; x <= 14; x++) {
+                for (int z = 26; z <= 33; z++) {
+                    boolean tank = z == 32 && (x == 4 || x == 12);
                     if (tank) continue;
-                    BlockPos pos = piece.worldPos(x, 1, z);
+                    BlockPos pos = piece.insidePos(x, 1, z);
                     helper.assertTrue(level.getFluidState(pos).isEmpty() && level.getFluidState(pos.above()).isEmpty(),
                             "the lab floor stays dry at " + x + "," + z);
                 }
             }
-            helper.assertTrue(level.getFluidState(piece.worldPos(3, 3, 26)).isSource(), "the intact tanks are still full");
+            helper.assertTrue(level.getFluidState(piece.insidePos(4, 3, 32)).isSource(), "the intact tanks are still full");
             helper.succeed();
         });
     }
 
     @GameTest(template = "bunker", timeoutTicks = 200, batch = "bunker_psycho")
-    public static void cyberpsychoComesDownIntoTheHall(GameTestHelper helper) {
+    public static void cyberpsychoComesInThroughTheAirlock(GameTestHelper helper) {
         BunkerPiece piece = build(helper, Direction.WEST);
         ServerLevel level = helper.getLevel();
         AABB bunker = AABB.of(piece.getBoundingBox()).inflate(48);
@@ -267,7 +294,7 @@ public final class BunkerGameTests {
                 String title = ((TranslatableContents) book.get(DataComponents.CUSTOM_NAME).getContents()).getKey();
                 helper.assertTrue(words.has(title), lang + " has " + title);
             }
-            for (String sign : List.of("surface", "clinic", "notice", "west_wing", "east_wing", "quarantine", "ward")) {
+            for (String sign : List.of("clinic", "notice", "west_wing", "east_wing", "quarantine", "ward")) {
                 for (int line = 1; line <= 4; line++) {
                     helper.assertTrue(words.has("ripperdoc.bunker.sign." + sign + "." + line), lang + " has sign " + sign + " line " + line);
                 }
