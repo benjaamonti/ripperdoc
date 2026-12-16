@@ -34,6 +34,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
@@ -42,6 +43,7 @@ import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.phys.AABB;
@@ -285,6 +287,36 @@ public final class BunkerGameTests {
         List<GlowItemFrame> trophies = level.getEntitiesOfClass(GlowItemFrame.class, AABB.of(nest.getBoundingBox()));
         helper.assertValueEqual(trophies.size(), 5, "chrome hung on the wall as trophies");
         helper.assertTrue(trophies.stream().noneMatch(frame -> frame.getItem().isEmpty()), "every frame holds something");
+        helper.succeed();
+    }
+
+    @GameTest(template = "bunker_nest", timeoutTicks = 100, batch = "bunker_nest_water")
+    public static void nestKeepsTheWaterOut(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos at = helper.absolutePos(new BlockPos(1, 1 + NestPiece.DROP, 1));
+        BunkerPiece bunker = new BunkerPiece(Direction.SOUTH, at.getX(), at.getY(), at.getZ(), SURFACE, BunkerStyle.PLAINS, true);
+        NestPiece nest = NestPiece.behind(bunker);
+        // Sunk in an aquifer: water everywhere the nest will be dug.
+        BoundingBox box = nest.getBoundingBox();
+        BlockState water = Blocks.WATER.defaultBlockState();
+        for (BlockPos pos : BlockPos.betweenClosed(box.minX() + 1, box.minY() + 1, box.minZ() + 1, box.maxX() - 1, box.maxY() - 1, box.maxZ() - 1)) {
+            level.setBlock(pos, water, Block.UPDATE_CLIENTS);
+        }
+        generate(helper, nest);
+        int open = 0;
+        int wet = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+            if (!level.getBlockState(pos).isAir()) continue;
+            open++;
+            for (Direction side : Direction.values()) if (!level.getFluidState(pos.relative(side)).isEmpty()) wet++;
+        }
+        helper.assertTrue(open > 1000, "the tunnel and the cave are dug out");
+        helper.assertValueEqual(wet, 0, "open spots touching water");
+        helper.assertTrue(level.getBlockState(nest.worldPos(NestPiece.AXIS, 3, NestPiece.CAVE_Z)).isAir(), "the cave is dry");
+        // Drain what's left, so it doesn't run out of the test area.
+        for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+            if (!level.getFluidState(pos).isEmpty()) level.setBlock(pos, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
         helper.succeed();
     }
 

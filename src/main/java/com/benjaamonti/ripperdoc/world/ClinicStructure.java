@@ -22,7 +22,8 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
  * come up inside a big abandoned house at the edge of that village, built like the village's own
  * houses, and the bunker runs under the village from there. The house goes on the flattest dry
  * ground found round the village, and the bunker sits {@link BunkerPiece#BELOW_GROUND} blocks under
- * the lowest ground above it.
+ * the lowest ground above it, deeper if the ground over the nest behind it is lower. Every bunker has
+ * its nest: a spot where both don't fit is passed over.
  */
 public class ClinicStructure extends Structure {
     public static final MapCodec<ClinicStructure> CODEC = simpleCodec(ClinicStructure::new);
@@ -34,6 +35,8 @@ public class ClinicStructure extends Structure {
     private static final int SPOTS = 8;
     /** How uneven the ground under the house may be. */
     private static final int MAX_SLOPE = 6;
+    /** How far the ground over the nest must be above the bunker's floor. */
+    private static final int NEST_COVER = 8;
 
     public ClinicStructure(StructureSettings settings) {
         super(settings);
@@ -70,7 +73,8 @@ public class ClinicStructure extends Structure {
             int mx = cx + spot.dx;
             int mz = cz + spot.dz;
             int ground = generator.getBaseHeight(mx, mz, Heightmap.Types.WORLD_SURFACE_WG, heights, random);
-            // How deep the bunker goes depends on the ground over its rooms, which depends on how deep it goes; settle it in a few steps.
+            // How deep the bunker goes depends on the ground over its rooms and over the nest behind them, which
+            // depends on how deep it goes; settle it in a few steps.
             int surface = 16;
             int floor = ground - surface;
             for (int i = 0; i < 4; i++) {
@@ -82,11 +86,11 @@ public class ClinicStructure extends Structure {
                         lowest = Math.min(lowest, generator.getFirstOccupiedHeight(at.getX(), at.getZ(), Heightmap.Types.OCEAN_FLOOR_WG, heights, random));
                     }
                 }
-                floor = lowest - BunkerPiece.BELOW_GROUND;
+                floor = Math.min(lowest - BunkerPiece.BELOW_GROUND, nestGround(probe, generator, heights, random) - NEST_COVER);
                 surface = ground - floor;
             }
             if (surface > BunkerPiece.MAX_SURFACE || BunkerPiece.topRow(surface) < BunkerPiece.HOUSE_FRONT + 2) continue;
-            if (floor < heights.getMinBuildHeight() + ABOVE_BOTTOM) continue;
+            if (floor - NestPiece.DROP < heights.getMinBuildHeight() + ABOVE_BOTTOM) continue;
             BunkerPiece piece = place(spot.facing, mx, mz, surface);
             int x = piece.getBoundingBox().minX();
             int z = piece.getBoundingBox().minZ();
@@ -94,30 +98,29 @@ public class ClinicStructure extends Structure {
             int finalSurface = surface;
             BunkerPiece bunker = new BunkerPiece(spot.facing, x, floor, z, surface, style, true);
             NestPiece nest = NestPiece.behind(bunker);
-            boolean dug = nestFits(nest, floor, generator, heights, random);
             return Optional.of(new GenerationStub(new BlockPos(mx, ground, mz), builder -> {
-                builder.addPiece(new BunkerPiece(spot.facing, x, finalFloor, z, finalSurface, style, dug));
-                if (dug) builder.addPiece(nest);
+                builder.addPiece(new BunkerPiece(spot.facing, x, finalFloor, z, finalSurface, style, true));
+                builder.addPiece(nest);
             }));
         }
         return Optional.empty();
     }
 
     /**
-     * Whether the north tunnel and the cave can be dug behind a bunker whose floor is at {@code floor}:
-     * deep enough under the ground and far enough above the bottom of the world.
+     * The lowest ground or sea bed over the north tunnel and the cave behind a bunker. The bunker goes
+     * at least {@link #NEST_COVER} under it, so the tunnel, which starts level with the bunker's floor,
+     * stays under ground all the way to the cave.
      */
-    private static boolean nestFits(NestPiece nest, int floor, ChunkGenerator generator, LevelHeightAccessor heights,
-            RandomState random) {
-        if (nest.getBoundingBox().minY() < heights.getMinBuildHeight() + ABOVE_BOTTOM) return false;
+    private static int nestGround(BunkerPiece bunker, ChunkGenerator generator, LevelHeightAccessor heights, RandomState random) {
+        NestPiece nest = NestPiece.behind(bunker);
+        int lowest = Integer.MAX_VALUE;
         for (int sx = 2; sx < NestPiece.WIDTH; sx += 6) {
             for (int sz = 0; sz < NestPiece.DEPTH; sz += 6) {
                 BlockPos at = nest.worldPos(sx, 0, sz);
-                int bed = generator.getFirstOccupiedHeight(at.getX(), at.getZ(), Heightmap.Types.OCEAN_FLOOR_WG, heights, random);
-                if (bed < floor + 8) return false;
+                lowest = Math.min(lowest, generator.getFirstOccupiedHeight(at.getX(), at.getZ(), Heightmap.Types.OCEAN_FLOOR_WG, heights, random));
             }
         }
-        return true;
+        return lowest;
     }
 
     /** A place for the house round the village, and the way its stairs go down: towards the village. */

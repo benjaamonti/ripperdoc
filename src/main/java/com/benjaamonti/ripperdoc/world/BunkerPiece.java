@@ -78,13 +78,14 @@ import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
  * The clinic as it is now: an old medical bunker deep under a village. A hole torn in the floor of an
- * abandoned house at the edge of the village opens on a long stairway down to a jammed blast door, an airlock and a great grey corridor with the
+ * abandoned house at the edge of the village opens on a long stairway down to an empty blast door frame, an airlock and a great grey corridor with the
  * rooms off both sides. The ripperdoc keeps a clean clinic behind an iron door; the rest of the
  * bunker is what's left of the place where a rushed implant programme went wrong: the records office,
  * an old operating room, a lab of failed specimens, sealed quarantine cells, the ward where the
  * patients turned, the staff barracks, a storeroom and the generator room. The far end of the
- * corridor is a great door where the north tunnel was brought down; when the tunnel was dug out
- * again, the door is torn open over the rubble and a {@link NestPiece} lies behind it.
+ * corridor is a great door where the north tunnel was brought down. Something dug the tunnel out
+ * again: the door is torn open over the rubble and a {@link NestPiece} lies behind it. Only bunkers
+ * saved before the nest was added keep the door sealed.
  *
  * <p>Local coordinates: x runs 0 to {@code WIDTH - 1} across, z runs from 0 (the mouth side) to
  * {@code DEPTH - 1}. The stairway takes the first {@link #TUNNEL} rows; the bunker proper starts at
@@ -251,6 +252,13 @@ public class BunkerPiece extends StructurePiece {
     /** How the abandoned house over the stairs is built. */
     public BunkerStyle style() {
         return style;
+    }
+
+    /** Panes, bars and walls join up with the blocks beside them once the chunk is done. */
+    @Override
+    protected void placeBlock(WorldGenLevel level, BlockState state, int x, int y, int z, BoundingBox box) {
+        super.placeBlock(level, state, x, y, z, box);
+        Connecting.mark(level, state, getWorldPos(x, y, z), box);
     }
 
     /** The world position of a spot given in this piece's own coordinates. */
@@ -738,7 +746,7 @@ public class BunkerPiece extends StructurePiece {
 
     /** The first room past the blast door, where people were washed down on the way in and out. */
     private void airlock(WorldGenLevel level, BoundingBox box) {
-        // The blast door from the stairs, jammed open, in a frame of iron.
+        // The blast door from the stairs, long gone, left an empty frame of iron.
         BlockState iron = Blocks.IRON_BLOCK.defaultBlockState();
         generateAirBox(level, box, AXIS - 1, 1, 0, AXIS + 1, 3, 0);
         for (int y = 1; y <= 4; y++) {
@@ -746,9 +754,6 @@ public class BunkerPiece extends StructurePiece {
             placeBlock(level, iron, AXIS + 2, y, 0, box);
         }
         generateBox(level, box, AXIS - 1, 4, 0, AXIS + 1, 4, 0, iron, iron, false);
-        placeBlock(level, Blocks.IRON_BARS.defaultBlockState(), AXIS - 1, 3, 0, box);
-        placeBlock(level, Blocks.IRON_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.OPEN, true)
-                .setValue(TrapDoorBlock.FACING, Direction.EAST), AXIS + 1, 1, 0, box);
         for (int x = AXIS - 1; x <= AXIS + 1; x++) {
             for (int z = 1; z <= 2; z++) placeBlock(level, ((x + z) % 2 == 0 ? Blocks.YELLOW_CONCRETE : Blocks.BLACK_CONCRETE).defaultBlockState(), x, 0, z, box);
         }

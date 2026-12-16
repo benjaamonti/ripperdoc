@@ -95,6 +95,13 @@ public class NestPiece extends StructurePiece {
     @Override
     protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {}
 
+    /** Panes, bars and walls join up with the blocks beside them once the chunk is done. */
+    @Override
+    protected void placeBlock(WorldGenLevel level, BlockState state, int x, int y, int z, BoundingBox box) {
+        super.placeBlock(level, state, x, y, z, box);
+        Connecting.mark(level, state, getWorldPos(x, y, z), box);
+    }
+
     /** The world position of a spot given in this piece's own coordinates. */
     public BlockPos worldPos(int x, int y, int z) {
         return getWorldPos(x, y, z).immutable();
@@ -135,6 +142,32 @@ public class NestPiece extends StructurePiece {
         tunnel(level, box);
         cave(level, box);
         nest(level, box, random);
+        seal(level, box);
+    }
+
+    /**
+     * Walls up any water or lava left touching the tunnel or the cave. The rock round them is only a
+     * block or two thick and follows their rough shape, so an aquifer could still reach in at a
+     * corner; this checks every open spot in this chunk's part of the piece, and the blocks next to
+     * it in the chunks beside it too, so a spot on a chunk's edge is covered as well.
+     */
+    private void seal(WorldGenLevel level, BoundingBox box) {
+        BoundingBox piece = getBoundingBox();
+        BlockPos.MutableBlockPos next = new BlockPos.MutableBlockPos();
+        for (int x = Math.max(box.minX(), piece.minX()); x <= Math.min(box.maxX(), piece.maxX()); x++) {
+            for (int z = Math.max(box.minZ(), piece.minZ()); z <= Math.min(box.maxZ(), piece.maxZ()); z++) {
+                for (int y = Math.max(box.minY(), piece.minY()); y <= Math.min(box.maxY(), piece.maxY()); y++) {
+                    BlockPos at = new BlockPos(x, y, z);
+                    if (!level.getBlockState(at).isAir()) continue;
+                    for (Direction side : Direction.values()) {
+                        next.setWithOffset(at, side);
+                        if (level.getFluidState(next).isEmpty()) continue;
+                        int roll = Math.floorMod((int) Mth.getSeed(next.getX(), next.getY(), next.getZ()), ROCK.length);
+                        level.setBlock(next, ROCK[roll], 2);
+                    }
+                }
+            }
+        }
     }
 
     // The tunnel.

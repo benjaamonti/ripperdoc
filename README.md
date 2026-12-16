@@ -283,7 +283,7 @@ crafted from a book and redstone dust.
   rushed implant trial that went wrong: a records office, an old operating room, a lab of
   burst specimen tanks, quarantine cells with a guard booth, a ward, barracks, a store room
   and a generator hall, with logs on the lecterns that tell the story, chests of scavenged
-  implants and cyberzombie spawners in the cells and the ward. In most bunkers something has
+  implants and cyberzombie spawners in the cells and the ward. In every bunker something has
   torn the great door at the end of the corridor open from the other side. Dig or blow
   through the rubble behind it and the old north tunnel leads down to a cave where patient 14
   made its nest, with the bones of the people it caught, the chrome it tore out of them hung
