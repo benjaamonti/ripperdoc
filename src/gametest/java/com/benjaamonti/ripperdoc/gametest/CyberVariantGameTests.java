@@ -272,6 +272,11 @@ public final class CyberVariantGameTests {
         BiohackerWitch witch = helper.spawn(ModEntities.BIOHACKER_WITCH.get(), new BlockPos(1, 2, 1));
         witch.setNoAi(true);
         CyberZombie target = implantedZombie(helper, new BlockPos(1, 2, 4));
+        // A witch lobs her potions high, and up close they can sail over the head and break far behind. A glass
+        // roof just over the two of them catches every throw right above the zombie, whatever the spread.
+        for (int x = 0; x <= 2; x++) {
+            for (int z = 0; z <= 5; z++) helper.setBlock(new BlockPos(x, 4, z), net.minecraft.world.level.block.Blocks.GLASS);
+        }
         witch.lookAt(target, 360, 360);
         witch.throwRejection(target);
         // A witch's throw has a spread, like any witch's: throw again now and then, as she would.
