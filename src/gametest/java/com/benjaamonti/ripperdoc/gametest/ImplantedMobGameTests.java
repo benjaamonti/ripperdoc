@@ -128,32 +128,20 @@ public final class ImplantedMobGameTests {
         helper.succeed();
     }
 
-    // In a batch of its own, so finishing the test next door can't clear away the creeper,
-    // which stands outside the one-block template.
+    // In a batch of its own, so finishing the test next door can't clear away the creeper.
     @GameTest(template = "empty", timeoutTicks = 100, batch = "emp_blast")
     public static void empCreeperBlastIsAPulse(GameTestHelper helper) {
-        ServerPlayer player = chromed(helper, new Vec3(1.5, 2, 1.5));
+        // Both in the chunk that holds the test, which is loaded from the start: in the chunk next
+        // door the creeper might not tick in time, or the blast might not find the player.
+        ServerPlayer player = chromedAt(helper, inTestChunk(helper, 4.5, 2, 3.5));
         player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 200, 4));
-        // The creeper can stand in the next chunk over, which only the test's own chunk keeps loaded
-        // enough to tick, so hold it loaded for the length of the test.
-        BlockPos creeperPos = helper.absolutePos(new BlockPos(1, 2, 6));
-        int chunkX = creeperPos.getX() >> 4, chunkZ = creeperPos.getZ() >> 4;
-        //? if >=26.3 {
-        /*boolean wasForced = helper.getLevel().getForceLoadedChunks().contains(net.minecraft.world.level.ChunkPos.pack(chunkX, chunkZ));
-        *///?} else {
-        boolean wasForced = helper.getLevel().getForcedChunks().contains(net.minecraft.world.level.ChunkPos.asLong(chunkX, chunkZ));
-        //?}
-        if (!wasForced) helper.getLevel().setChunkForced(chunkX, chunkZ, true);
-        EmpCreeper creeper = helper.spawn(ModEntities.EMP_CREEPER.get(), new BlockPos(1, 2, 6));
+        EmpCreeper creeper = helper.spawn(ModEntities.EMP_CREEPER.get(), helper.relativeVec(inTestChunk(helper, 4.5, 2, 8.5)));
         creeper.equip();
         helper.assertTrue(creeper.getAttributeValue(Attributes.ARMOR) >= EmpCreeper.ARMOR, "armored");
         creeper.ignite();
         helper.succeedWhen(() -> helper.assertTrue(jammed(player, ModItems.WIRED_REFLEXES) > 0, "implants shut down by the blast"));
         helper.onEachTick(() -> {
-            if (jammed(player, ModItems.WIRED_REFLEXES) > 0) {
-                cleanUp(player);
-                if (!wasForced) helper.getLevel().setChunkForced(chunkX, chunkZ, false);
-            }
+            if (jammed(player, ModItems.WIRED_REFLEXES) > 0) cleanUp(player);
         });
     }
 
@@ -190,12 +178,14 @@ public final class ImplantedMobGameTests {
 
     @GameTest(template = "empty")
     public static void chromedWardenSensesWhatItCantHear(GameTestHelper helper) {
-        ChromedWarden warden = helper.spawn(ModEntities.CHROMED_WARDEN.get(), new BlockPos(1, 2, 1));
+        // All three in the chunk that holds the test, the far one high above: a player in the chunk
+        // next door may not be loaded yet, and then nothing finds it, sensors included.
+        ChromedWarden warden = helper.spawn(ModEntities.CHROMED_WARDEN.get(), helper.relativeVec(inTestChunk(helper, 4.5, 2, 3.5)));
         warden.equip();
-        ServerPlayer hidden = chromed(helper, new Vec3(1.5, 2, 9.5));
+        ServerPlayer hidden = chromedAt(helper, inTestChunk(helper, 4.5, 2, 12.5));
         hidden.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 200, 0));
         hidden.setShiftKeyDown(true);
-        ServerPlayer far = chromed(helper, new Vec3(1.5, 2, 1.5).add(0, 0, ChromedWarden.SENSOR_RANGE + 6));
+        ServerPlayer far = chromedAt(helper, inTestChunk(helper, 4.5, 2 + ChromedWarden.SENSOR_RANGE + 6, 3.5));
 
         for (int i = 0; i < 4; i++) warden.sense();
 

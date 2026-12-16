@@ -39,6 +39,8 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 public final class GameTestRegistration {
     private record Found(Identifier id, Method method, GameTest test, Identifier structure) {}
 
+    private static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
+
     private static List<Found> found;
 
     private GameTestRegistration() {}
@@ -76,16 +78,43 @@ public final class GameTestRegistration {
     private static Consumer<GameTestHelper> run(Method method) {
         return helper -> {
             loadAround(helper);
-            try {
-                method.invoke(null, helper);
-            } catch (InvocationTargetException e) {
-                if (e.getCause() instanceof RuntimeException runtime) throw runtime;
-                if (e.getCause() instanceof Error error) throw error;
-                throw new RuntimeException(e.getCause());
-            } catch (IllegalAccessException e) {
-                throw new IllegalStateException(e);
+            if (aroundLoaded(helper)) {
+                invoke(method, helper);
+                return;
             }
+            // Forcing a chunk only asks for it, and it takes a few ticks to load. Until then a mob or a
+            // player standing there doesn't tick, and nothing that looks for entities finds it. So the
+            // test is held at its first tick until the chunks around it have loaded, as the runner holds
+            // it for the test's own; its timeout only starts counting then.
+            long giveUpAt = System.nanoTime() + MAX_WAIT_NANOS;
+            helper.startSequence().thenWaitUntil(() -> {
+                if (aroundLoaded(helper) || System.nanoTime() > giveUpAt) return;
+                helper.testInfo.startExecution(0);
+                throw helper.assertionException(net.minecraft.network.chat.Component.literal("chunks around the test still loading"));
+            }).thenExecute(() -> {
+                try {
+                    invoke(method, helper);
+                } catch (net.minecraft.gametest.framework.GameTestAssertException e) {
+                    throw e;
+                } catch (RuntimeException e) {
+                    // Inside a sequence only an assertion fails the test; anything else would stop the server.
+                    LOGGER.error("Game test {} threw", method, e);
+                    throw helper.assertionException(net.minecraft.network.chat.Component.literal(String.valueOf(e)));
+                }
+            });
         };
+    }
+
+    private static void invoke(Method method, GameTestHelper helper) {
+        try {
+            method.invoke(null, helper);
+        } catch (InvocationTargetException e) {
+            if (e.getCause() instanceof RuntimeException runtime) throw runtime;
+            if (e.getCause() instanceof Error error) throw error;
+            throw new RuntimeException(e.getCause());
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     // In 1.21.1 tests are laid out next to the world spawn, whose chunks stay loaded, so whatever a test
@@ -113,13 +142,45 @@ public final class GameTestRegistration {
         loadedSpawn = spawn;
     }
 
+    private static final int AROUND = 24;
+    // What a test waits for: tests keep what they use well inside this. The chunks at the very edge of
+    // what's kept loaded come in last, as they need the unforced chunks past them before their entities tick.
+    private static final int WAIT_FOR = 16;
+    // Chunks load on other threads while the test server ticks as fast as it can, so the wait is
+    // measured in real time. Past it a test runs anyway, so a chunk that never loads can't hold up the run.
+    private static final long MAX_WAIT_NANOS = java.util.concurrent.TimeUnit.SECONDS.toNanos(30);
+
     private static void loadAround(GameTestHelper helper) {
-        net.minecraft.world.phys.AABB area = helper.getBounds().inflate(24, 0, 24);
-        for (int x = (int) Math.floor(area.minX) >> 4; x <= (int) Math.floor(area.maxX) >> 4; x++) {
-            for (int z = (int) Math.floor(area.minZ) >> 4; z <= (int) Math.floor(area.maxZ) >> 4; z++) {
-                helper.getLevel().setChunkForced(x, z, true);
+        forEachChunkAround(helper, AROUND, (x, z) -> {
+            helper.getLevel().setChunkForced(x, z, true);
+            return true;
+        });
+    }
+
+    // The chunks around the test, and those where mock players stand, are loaded and their entities tick.
+    private static boolean aroundLoaded(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ChunkPos spawn = ChunkPos.containing(level.getRespawnData().pos());
+        for (int x = spawn.x() - 1; x <= spawn.x() + 1; x++) {
+            for (int z = spawn.z() - 1; z <= spawn.z() + 1; z++) {
+                if (!level.areEntitiesActuallyLoadedAndTicking(new ChunkPos(x, z))) return false;
             }
         }
+        return forEachChunkAround(helper, WAIT_FOR, (x, z) -> level.areEntitiesActuallyLoadedAndTicking(new ChunkPos(x, z)));
+    }
+
+    private interface ChunkCheck {
+        boolean test(int x, int z);
+    }
+
+    private static boolean forEachChunkAround(GameTestHelper helper, int reach, ChunkCheck check) {
+        net.minecraft.world.phys.AABB area = helper.getBounds().inflate(reach, 0, reach);
+        for (int x = (int) Math.floor(area.minX) >> 4; x <= (int) Math.floor(area.maxX) >> 4; x++) {
+            for (int z = (int) Math.floor(area.minZ) >> 4; z <= (int) Math.floor(area.maxZ) >> 4; z++) {
+                if (!check.test(x, z)) return false;
+            }
+        }
+        return true;
     }
 
     @SubscribeEvent

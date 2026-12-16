@@ -213,7 +213,10 @@ public final class BunkerGameTests {
 
     @GameTest(template = "bunker", timeoutTicks = 200, batch = "bunker_psycho")
     public static void cyberpsychoComesInThroughTheAirlock(GameTestHelper helper) {
-        BunkerPiece piece = build(helper, Direction.WEST);
+        // Facing south the bunker lies along the template, so the ripperdoc and the airlock hall are in chunks the
+        // test keeps ticking. Facing east or west it runs past the template's end, and now and then the ripperdoc's
+        // chunk would be one where nothing moves, so no cyberpsycho would ever be sent.
+        BunkerPiece piece = build(helper, Direction.SOUTH);
         ServerLevel level = helper.getLevel();
         AABB bunker = AABB.of(piece.getBoundingBox()).inflate(48);
         level.getEntitiesOfClass(Cyberpsycho.class, bunker).forEach(Cyberpsycho::discard);
