@@ -10,8 +10,12 @@ displayName="${mod_name}"
 authors="${mod_authors}"
 credits="${mod_credits}"
 displayURL="https://github.com/benjaamonti/ripperdoc"
-${logo_key}="ripperdoc_logo.png"
+# In game the mod shows only the heart; the banner with the name is for the repo and the mod pages.
+${logo_key}="ripperdoc_icon.png"
 logoBlur=false
+# Square icon in the mod list rows (read by the 26.3 loader, ignored by older ones).
+iconFile="ripperdoc_icon.png"
+iconBlur=false
 description='''
 ${mod_description}
 '''
