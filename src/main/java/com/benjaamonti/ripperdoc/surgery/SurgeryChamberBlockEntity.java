@@ -62,7 +62,8 @@ public class SurgeryChamberBlockEntity extends BlockEntity {
     private static final int OPERATE_AT = 60;
     private static final int FINISH_AT = 80;
     private static final int COOLDOWN = 60;
-    private static final float CUT_DAMAGE = 2.0f;
+    /** Four cuts at a quarter of a heart each: one heart for the whole operation. */
+    private static final float CUT_DAMAGE = 0.5f;
 
     private final ItemStackHandler staged = new ItemStackHandler(STAGED_SLOTS) {
         @Override
