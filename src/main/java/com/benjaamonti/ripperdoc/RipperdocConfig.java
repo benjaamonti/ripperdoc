@@ -81,6 +81,9 @@ public final class RipperdocConfig {
     public static final ModConfigSpec.DoubleValue MACHINE_GUN_ARROW_DAMAGE;
     public static final ModConfigSpec.DoubleValue MISSILE_POWER;
     public static final ModConfigSpec.DoubleValue MINI_MISSILE_POWER;
+    public static final ModConfigSpec.DoubleValue MINI_MISSILE_HIT_DAMAGE;
+    public static final ModConfigSpec.DoubleValue MINI_MISSILE_BLAST_DAMAGE;
+    public static final ModConfigSpec.BooleanValue MINI_MISSILES_BREAK_BLOCKS;
     public static final ModConfigSpec.BooleanValue MISSILES_BREAK_BLOCKS;
     public static final ModConfigSpec.BooleanValue MISSILES_HURT_SHOOTER;
     public static final ModConfigSpec.IntValue ARC_CANNON_ENERGY;
@@ -225,15 +228,26 @@ public final class RipperdocConfig {
         MACHINE_GUN_ENERGY = builder.comment("Energy spent on each round.").defineInRange("energyPerRound", 1, 0, 10000);
         MACHINE_GUN_ARROW_INTERVAL = builder.comment("Ticks (20 a second) between arrows. 1 fires every tick.")
                 .defineInRange("ticksBetweenArrows", 1, 1, 1200);
-        MACHINE_GUN_MISSILE_INTERVAL = builder.comment("Ticks between mini missiles.").defineInRange("ticksBetweenMiniMissiles", 2, 1, 1200);
+        MACHINE_GUN_MISSILE_INTERVAL = builder.comment("Ticks between mini missiles. 1 fires every tick.")
+                .defineInRange("ticksPerMiniMissile", 1, 1, 1200);
         MACHINE_GUN_ARROW_DAMAGE = builder.comment("Damage of each arrow before armor. Arrows from the machine gun don't leave the",
                 "short time a creature can't be hurt again, so every arrow counts.").defineInRange("arrowDamage", 2.0, 0.0, 100.0);
         builder.pop();
 
         builder.comment("Missiles from the arm cannon and mini missiles from the arm machine gun.").push("missiles");
         MISSILE_POWER = builder.comment("Blast size of a missile. A creeper is 3, TNT is 4.").defineInRange("missilePower", 2.5, 0.0, 10.0);
-        MINI_MISSILE_POWER = builder.comment("Blast size of a mini missile.").defineInRange("miniMissilePower", 1.0, 0.0, 10.0);
-        MISSILES_BREAK_BLOCKS = builder.comment("If true, missile blasts break blocks like TNT.").define("breakBlocks", false);
+        // New key names for the mini missile, so worlds that saved the old weaker defaults get the new ones.
+        // Just under 2, where a block-breaking blast swaps its one puff for a big cloud that would hide a burst.
+        MINI_MISSILE_POWER = builder.comment("Blast size of a mini missile: how far it reaches and how much it breaks.")
+                .defineInRange("miniMissileBlastSize", 1.9, 0.0, 10.0);
+        MINI_MISSILE_HIT_DAMAGE = builder.comment("Damage a mini missile does to what it hits, before the blast. Mini missiles",
+                "don't leave the short time a creature can't be hurt again, so every one counts.")
+                .defineInRange("miniMissileHitDamage", 4.0, 0.0, 100.0);
+        MINI_MISSILE_BLAST_DAMAGE = builder.comment("Most damage a mini missile's blast does, right at its middle. It drops off",
+                "toward the edge.").defineInRange("miniMissileBlastDamage", 4.0, 0.0, 100.0);
+        MINI_MISSILES_BREAK_BLOCKS = builder.comment("If true, mini missile blasts break blocks. Some of the blocks drop, like",
+                "other block blasts.").define("miniMissilesBreakBlocks", true);
+        MISSILES_BREAK_BLOCKS = builder.comment("If true, arm cannon missile blasts break blocks like TNT.").define("breakBlocks", false);
         MISSILES_HURT_SHOOTER = builder.comment("If true, a missile's blast also hurts whoever fired it. It still pushes them.")
                 .define("hurtShooter", false);
         builder.pop();

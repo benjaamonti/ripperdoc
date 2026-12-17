@@ -12,15 +12,18 @@ import com.benjaamonti.ripperdoc.registry.ModDataComponents;
 import com.benjaamonti.ripperdoc.registry.ModEntities;
 import com.benjaamonti.ripperdoc.registry.ModItems;
 import java.util.List;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -115,12 +118,53 @@ public final class MachineGunGameTests {
         List<Missile> missiles = helper.getEntities(ModEntities.MISSILE.get());
         helper.assertFalse(missiles.isEmpty(), "a mini missile should be flying");
         helper.assertTrue(missiles.get(0).isMini(), "it is the small kind");
-        helper.assertValueEqual(MachineGun.fire(player), Shot.COOLING_DOWN, "mini missiles come slower than arrows");
-        helper.assertTrue(MachineGun.interval(new ItemStack(ModItems.MINI_MISSILE.get()))
-                > MachineGun.interval(new ItemStack(Items.ARROW)), "mini missile interval");
+        helper.assertValueEqual(MachineGun.fire(player), Shot.COOLING_DOWN, "same tick");
+        int interval = MachineGun.interval(new ItemStack(ModItems.MINI_MISSILE.get()));
+        helper.assertTrue(interval <= 2, "at least ten mini missiles a second, interval " + interval);
         helper.succeedWhen(() -> {
             helper.assertTrue(helper.getEntities(ModEntities.MISSILE.get()).isEmpty(), "the mini missile should have gone off");
             helper.assertTrue(!pig.isAlive() || pig.getHealth() < pig.getMaxHealth(), "the blast should hurt the pig");
+            cleanUp(player);
+        });
+    }
+
+    @GameTest(template = "shaft", timeoutTicks = 80)
+    public static void machineGunMiniMissilesAllLand(GameTestHelper helper) {
+        // Each mini missile hits, then blows up, and leaves no invulnerable time, so the next one hurts as much.
+        IronGolem golem = helper.spawn(EntityType.IRON_GOLEM, new Vec3(1.5, 7, 1.5));
+        golem.setNoAi(true);
+        golem.setNoGravity(true);
+        ServerPlayer player = rig(helper, 100, new ItemStack(ModItems.MINI_MISSILE.get(), 10));
+        float full = golem.getHealth();
+        float hit = RipperdocConfig.MINI_MISSILE_HIT_DAMAGE.get().floatValue();
+        float[] afterFirst = {-1};
+        helper.assertValueEqual(MachineGun.fire(player), Shot.FIRED, "first mini missile");
+        helper.onEachTick(() -> {
+            if (afterFirst[0] < 0 && golem.getHealth() < full) {
+                afterFirst[0] = golem.getHealth();
+                helper.assertTrue(full - afterFirst[0] >= hit,
+                        "one mini missile should take at least its hit damage, took " + (full - afterFirst[0]));
+                helper.assertValueEqual(golem.invulnerableTime, 0, "no invulnerable time after a mini missile");
+                MachineGun.fire(player);
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(afterFirst[0] > 0 && afterFirst[0] - golem.getHealth() >= hit,
+                    "the second mini missile should hurt as much, health " + golem.getHealth() + " after first " + afterFirst[0]);
+            cleanUp(player);
+        });
+    }
+
+    @GameTest(template = "shaft", timeoutTicks = 60)
+    public static void machineGunMiniMissileBreaksBlocks(GameTestHelper helper) {
+        BlockPos dirt = new BlockPos(1, 8, 1);
+        helper.setBlock(dirt, Blocks.DIRT);
+        ServerPlayer player = rig(helper, 100, new ItemStack(ModItems.MINI_MISSILE.get(), 1));
+        helper.assertTrue(RipperdocConfig.MINI_MISSILES_BREAK_BLOCKS.get(), "mini missiles break blocks by default");
+        helper.assertValueEqual(MachineGun.fire(player), Shot.FIRED, "mini missile");
+        helper.succeedWhen(() -> {
+            helper.assertBlockNotPresent(Blocks.DIRT, dirt);
+            helper.assertTrue(player.getHealth() == player.getMaxHealth(), "the blast spares the shooter");
             cleanUp(player);
         });
     }

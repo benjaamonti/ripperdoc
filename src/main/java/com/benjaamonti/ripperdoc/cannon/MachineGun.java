@@ -24,9 +24,9 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 /**
  * The arm machine gun: fires arrows, or mini missiles, from the same kind of magazine as the arm cannon
- * for as long as right-click is held, moving on to the next loaded slot when one runs dry. Arrows come out every
- * tick and hit for a little each;
- * they don't give the target the usual short invulnerability after a hit, so the whole burst lands.
+ * for as long as right-click is held, moving on to the next loaded slot when one runs dry. Rounds come out every
+ * tick. Neither arrows nor mini missiles give the target the usual short invulnerability after a hit, so the
+ * whole burst lands.
  */
 @EventBusSubscriber(modid = Ripperdoc.MOD_ID)
 public final class MachineGun {
@@ -34,7 +34,7 @@ public final class MachineGun {
     public static final String ROUND_TAG = Ripperdoc.MOD_ID + ":machine_gun_round";
     private static final float ARROW_SPEED = 3.0f;
     private static final float ARROW_SPREAD = 2.0f;
-    private static final float MISSILE_SPEED = 1.4f;
+    private static final float MISSILE_SPEED = 2.5f;
     private static final float MISSILE_SPREAD = 1.5f;
 
     private MachineGun() {}
@@ -128,9 +128,12 @@ public final class MachineGun {
         return entity instanceof AbstractArrow && entity.getPersistentData().getBoolean(ROUND_TAG);
     }
 
-    /** A machine gun arrow leaves no invulnerable time behind, or most of a burst would bounce off. */
+    /** A machine gun arrow or mini missile leaves no invulnerable time behind, or most of a burst would bounce off. */
     @SubscribeEvent
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
-        if (isRound(event.getSource().getDirectEntity())) event.getContainer().setPostAttackInvulnerabilityTicks(0);
+        Entity direct = event.getSource().getDirectEntity();
+        if (isRound(direct) || direct instanceof Missile missile && missile.isMini()) {
+            event.getContainer().setPostAttackInvulnerabilityTicks(0);
+        }
     }
 }

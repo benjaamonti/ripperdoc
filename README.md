@@ -109,15 +109,16 @@ crafted from a book and redstone dust.
   rockets and TNT take longer. The ammo stays loaded in the implant, even when it's
   taken out.
 - **Arm machine gun.** Takes the cannon's place in a cyberarm and keeps firing arrows,
-  or mini missiles, while right-click is held, with no cooldown: twenty arrows or ten
+  or mini missiles, while right-click is held, with no cooldown: twenty arrows or twenty
   mini missiles a second, one energy each. When the selected ammo runs out it moves on
-  to the next loaded slot. Its arrows leave no invulnerable time on what they hit, so
-  the whole burst lands.
+  to the next loaded slot. Its arrows and mini missiles leave no invulnerable time on
+  what they hit, so the whole burst lands.
 - **Missiles.** Crafted from a titanium ingot, iron, solid-state circuitry and TNT
   (four at a time) for the arm cannon, and mini missiles from a titanium ingot, iron
   nuggets, solid-state circuitry and gunpowder (sixteen at a time) for the machine
-  gun. They explode where they hit without breaking blocks or hurting the shooter,
-  both of which the server config can turn on.
+  gun. They explode where they hit without hurting the shooter. A mini missile hits for
+  4 damage and then blows up for up to 4 more, and its blast breaks blocks; a full
+  missile breaks none. The server config can change all of this.
 - **Netrunning.** A brain cyberdeck lets you hack implanted players and mobs within
   range and line of sight. Point at a target and press **H** to open the quickhack
   menu: Ping, Reboot Optics, Cripple Movement, Weapon Glitch, Short Circuit, Overheat
