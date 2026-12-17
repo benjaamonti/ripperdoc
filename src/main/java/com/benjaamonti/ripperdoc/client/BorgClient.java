@@ -21,7 +21,7 @@ public final class BorgClient {
     private static final int TRIAL_COLOR = 0xFFFF4050;
     private static final int BAR_WIDTH = 140;
     private static final int CLOCK_Y = 24;
-    /** Where the boss bars drawn this frame end, so the clock sits under them (the trial's cyberpsychos have bars). */
+    /** Where the boss bars drawn this frame end, so the clock sits under them (the trial's warden has one). */
     private static int bossBottom;
 
     private BorgClient() {}

@@ -117,7 +117,7 @@ public final class RipperdocConfig {
     public static final ModConfigSpec.IntValue FULL_BORG_BREAK_PERCENT;
     public static final ModConfigSpec.IntValue FULL_BORG_TRIAL_SECONDS;
     public static final ModConfigSpec.IntValue FULL_BORG_TRIAL_SQUAD;
-    public static final ModConfigSpec.IntValue FULL_BORG_TRIAL_PSYCHOS;
+    public static final ModConfigSpec.IntValue FULL_BORG_TRIAL_WARDENS;
     public static final ModConfigSpec.IntValue FULL_BORG_SLOT_CAPACITY;
     public static final ModConfigSpec.IntValue FULL_BORG_POTION_PERCENT;
     public static final ModConfigSpec.IntValue FULL_BORG_SHUTDOWN_SECONDS;
@@ -409,9 +409,9 @@ public final class RipperdocConfig {
                         "New ones keep coming the whole time to fill the gaps; the limit starts lower and grows each",
                         "minute. 0 sends nobody.")
                 .defineInRange("trialSquadSize", 16, 0, 64);
-        FULL_BORG_TRIAL_PSYCHOS = builder
-                .comment("Lesser cyberpsychos sent during the second half of the trial, on top of the squad.")
-                .defineInRange("trialCyberpsychos", 2, 0, 10);
+        FULL_BORG_TRIAL_WARDENS = builder
+                .comment("Chromed wardens that rise near the end of the trial, on top of the squad.")
+                .defineInRange("trialWardens", 1, 0, 3);
         FULL_BORG_SLOT_CAPACITY = builder
                 .comment("Implants each body slot takes once the body is all machine (10 before).")
                 .defineInRange("slotCapacity", 15, 10, 30);

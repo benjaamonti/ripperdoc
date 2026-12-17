@@ -3,8 +3,9 @@ package com.benjaamonti.ripperdoc.borg;
 import com.benjaamonti.ripperdoc.RipperdocConfig;
 import com.benjaamonti.ripperdoc.cyberware.CyberwareManager;
 import com.benjaamonti.ripperdoc.cyberware.Psychosis;
+import com.benjaamonti.ripperdoc.entity.ChromedWarden;
 import com.benjaamonti.ripperdoc.entity.CyberZombie;
-import com.benjaamonti.ripperdoc.entity.Cyberpsycho;
+import com.benjaamonti.ripperdoc.entity.EliteBrute;
 import com.benjaamonti.ripperdoc.registry.ModAttachments;
 import com.benjaamonti.ripperdoc.registry.ModDamageTypes;
 import com.benjaamonti.ripperdoc.registry.ModEffects;
@@ -36,11 +37,14 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.monster.warden.Warden;
 
 /**
  * The psychosis trial that follows the final surgery: for a few minutes the new mind fights the old
- * one. The patient's head gets worse every minute, and containment squads keep coming without pause,
- * more of them and nastier as the clock runs down, with lesser cyberpsychos in the second half.
+ * one. The sky turns red, the patient's head gets worse every minute, and squads of chromed mobs keep
+ * coming without pause, more of them and nastier as the clock runs down, with a chromed warden rising
+ * near the end.
  * Surviving it completes the conversion; dying loses the core.
  */
 public final class Trial {
@@ -88,9 +92,9 @@ public final class Trial {
         return phase >= 5 ? 3 : phase >= 3 ? 2 : 1;
     }
 
-    /** The second the {@code index}-th lesser cyberpsycho (from 0) goes out: all of them in the second half. */
-    public static int psychoTime(int index, int count, int totalSeconds) {
-        return totalSeconds * (count + index + 1) / (2 * count + 1);
+    /** The second the {@code index}-th chromed warden (from 0) rises: the first at 70% of the trial, the rest by 90%. */
+    public static int wardenTime(int index, int count, int totalSeconds) {
+        return totalSeconds * (7 * count + 2 * index) / (10 * Math.max(1, count));
     }
 
     /** One second of the trial. Called for every online player in it. */
@@ -107,10 +111,10 @@ public final class Trial {
             int sent = room > 0 ? send(player, Math.min(room, spawnCount(phase)), phase).size() : 0;
             state.squadSent(sent, elapsed + spawnInterval(phase));
         }
-        int psychos = RipperdocConfig.FULL_BORG_TRIAL_PSYCHOS.getAsInt();
-        if (state.psychosSent() < psychos && elapsed >= psychoTime(state.psychosSent(), psychos, state.totalSeconds())) {
-            sendPsycho(player, phase);
-            state.psychoSent();
+        int wardens = RipperdocConfig.FULL_BORG_TRIAL_WARDENS.getAsInt();
+        if (state.wardensSent() < wardens && elapsed >= wardenTime(state.wardensSent(), wardens, state.totalSeconds())) {
+            sendWarden(player);
+            state.wardenSent();
         }
         psychosis(player, phase, elapsed);
 
@@ -192,7 +196,7 @@ public final class Trial {
 
     /**
      * Keeps this player's squad on them: members too far away or in another world are called back, and
-     * the rest are set on the player again. Returns how many are still after them, not counting cyberpsychos.
+     * the rest are set on the player again. Returns how many are still after them, not counting wardens.
      */
     static int rally(ServerPlayer player) {
         int near = 0;
@@ -206,8 +210,8 @@ public final class Trial {
                     mob.discard();
                     continue;
                 }
-                if (!(mob instanceof Cyberpsycho)) near++;
-                if (mob.getTarget() != player) mob.setTarget(player);
+                if (!(mob instanceof Warden)) near++;
+                aim(mob, player);
             }
         }
         return near;
@@ -218,59 +222,120 @@ public final class Trial {
         ServerLevel level = player.serverLevel();
         List<Mob> squad = new ArrayList<>();
         for (int i = 0; i < count; i++) add(squad, pick(level, phase, level.getRandom()));
-        return place(player, squad, phase);
+        return place(player, squad, phase, MobSpawnType.EVENT);
     }
 
-    /** One squad member: plain chromed zombies early on, then brutes, archers, EMP creepers and blades. */
+    /**
+     * The chromed mobs a squad is drawn from, with their weight in each phase: chromed zombies early on,
+     * then every modified enemy there is, the worst of them in the last minutes.
+     */
+    public enum Kind {
+        ZOMBIE(6, 4, 3, 2, 1),
+        HUSK(2, 2, 2, 2, 1),
+        ZOMBIE_BRUTE(0, 1, 2, 2, 2),
+        SKELETON(2, 2, 2, 2, 2),
+        ZOMBIFIED_PIGLIN(1, 1, 1, 1, 1),
+        EMP_CREEPER(0, 1, 2, 2, 2),
+        POLAR_BEAR(0, 1, 1, 1, 1),
+        WITCH(0, 1, 1, 2, 2),
+        WITHER_SKELETON(0, 0, 1, 2, 2),
+        MANTIS_VINDICATOR(0, 0, 1, 2, 3),
+        NETRUNNER_EVOKER(0, 0, 1, 1, 2),
+        DRONE_VEX(0, 0, 1, 1, 2),
+        ZOGLIN(0, 0, 0, 1, 2),
+        ELITE_BRUTE(0, 0, 0, 1, 2);
+
+        final int[] weights;
+
+        Kind(int... weights) {
+            this.weights = weights;
+        }
+
+        /** How often this kind is picked in a phase, against the others. */
+        public int weight(int phase) {
+            return weights[Mth.clamp(phase, 1, PHASES) - 1];
+        }
+
+        @Nullable
+        public Mob create(ServerLevel level) {
+            return switch (this) {
+                case ZOMBIE -> ModEntities.CYBERZOMBIE.get().create(level);
+                case HUSK -> ModEntities.CYBER_HUSK.get().create(level);
+                case ZOMBIE_BRUTE -> {
+                    CyberZombie brute = ModEntities.CYBERZOMBIE.get().create(level);
+                    if (brute != null) brute.makeBrute();
+                    yield brute;
+                }
+                case SKELETON -> ModEntities.CYBER_SKELETON.get().create(level);
+                case ZOMBIFIED_PIGLIN -> ModEntities.CHROMED_ZOMBIFIED_PIGLIN.get().create(level);
+                case EMP_CREEPER -> ModEntities.EMP_CREEPER.get().create(level);
+                case POLAR_BEAR -> ModEntities.CHROMED_POLAR_BEAR.get().create(level);
+                case WITCH -> ModEntities.BIOHACKER_WITCH.get().create(level);
+                case WITHER_SKELETON -> ModEntities.CHROMED_WITHER_SKELETON.get().create(level);
+                case MANTIS_VINDICATOR -> ModEntities.MANTIS_VINDICATOR.get().create(level);
+                case NETRUNNER_EVOKER -> ModEntities.NETRUNNER_EVOKER.get().create(level);
+                case DRONE_VEX -> ModEntities.DRONE_VEX.get().create(level);
+                case ZOGLIN -> ModEntities.CHROMED_ZOGLIN.get().create(level);
+                case ELITE_BRUTE -> {
+                    EliteBrute brute = ModEntities.ELITE_PIGLIN_BRUTE.get().create(level);
+                    // Out of the Nether a brute would turn into a zombified piglin halfway through the trial.
+                    if (brute != null) brute.setImmuneToZombification(true);
+                    yield brute;
+                }
+            };
+        }
+    }
+
+    /** One squad member picked by the phase's weights. */
+    static Kind pickKind(int phase, RandomSource random) {
+        int index = Mth.clamp(phase, 1, PHASES) - 1;
+        int total = 0;
+        for (Kind kind : Kind.values()) total += kind.weights[index];
+        int roll = random.nextInt(total);
+        for (Kind kind : Kind.values()) {
+            roll -= kind.weights[index];
+            if (roll < 0) return kind;
+        }
+        return Kind.ZOMBIE;
+    }
+
     @Nullable
     static Mob pick(ServerLevel level, int phase, RandomSource random) {
-        // Weights per phase: zombie, husk, brute, skeleton, EMP creeper, mantis vindicator.
-        int[][] weights = {
-                {6, 2, 0, 2, 0, 0},
-                {5, 2, 1, 3, 1, 0},
-                {4, 2, 2, 3, 2, 2},
-                {3, 2, 3, 3, 2, 3},
-                {2, 2, 4, 3, 3, 4},
-        };
-        int[] w = weights[Mth.clamp(phase, 1, PHASES) - 1];
-        int total = 0;
-        for (int x : w) total += x;
-        int roll = random.nextInt(total);
-        int kind = 0;
-        while (roll >= w[kind]) roll -= w[kind++];
-        return switch (kind) {
-            case 0 -> ModEntities.CYBERZOMBIE.get().create(level);
-            case 1 -> ModEntities.CYBER_HUSK.get().create(level);
-            case 2 -> {
-                CyberZombie brute = ModEntities.CYBERZOMBIE.get().create(level);
-                if (brute != null) brute.makeBrute();
-                yield brute;
-            }
-            case 3 -> ModEntities.CYBER_SKELETON.get().create(level);
-            case 4 -> ModEntities.EMP_CREEPER.get().create(level);
-            default -> ModEntities.MANTIS_VINDICATOR.get().create(level);
-        };
+        return pickKind(phase, random).create(level);
     }
 
-    static List<Mob> sendPsycho(ServerPlayer player, int phase) {
+    /** The chromed warden: it rises out of the ground near the patient, already after them. */
+    public static List<Mob> sendWarden(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
-        Cyberpsycho psycho = ModEntities.CYBERPSYCHO.get().create(level);
-        if (psycho == null) return List.of();
-        psycho.makeLesser();
-        player.level().playSound(null, player.blockPosition(), SoundEvents.WARDEN_ROAR, SoundSource.HOSTILE, 0.8f, 1.3f);
-        player.displayClientMessage(Component.translatable("ripperdoc.borg.psycho_coming").withStyle(ChatFormatting.DARK_RED), true);
-        return place(player, List.of(psycho), phase);
+        ChromedWarden warden = ModEntities.CHROMED_WARDEN.get().create(level);
+        if (warden == null) return List.of();
+        player.displayClientMessage(Component.translatable("ripperdoc.borg.warden_coming").withStyle(ChatFormatting.DARK_RED), true);
+        return place(player, List.of(warden), 0, MobSpawnType.TRIGGERED);
+    }
+
+    /**
+     * Sets a squad member on the player. Mobs that think with a brain (brutes, zoglins) need it in their
+     * memory, and a warden needs to be angry at them; the rest just take the target.
+     */
+    public static void aim(Mob mob, ServerPlayer player) {
+        if (mob instanceof Warden warden) {
+            warden.increaseAngerAt(player, 150, false);
+            return;
+        }
+        mob.getBrain().setMemory(MemoryModuleType.ANGRY_AT, player.getUUID());
+        mob.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, player);
+        if (mob.getTarget() != player) mob.setTarget(player);
     }
 
     /** Puts the squad members around the player, set on them, tougher in later phases. */
-    private static List<Mob> place(ServerPlayer player, List<Mob> squad, int phase) {
+    private static List<Mob> place(ServerPlayer player, List<Mob> squad, int phase, MobSpawnType spawnType) {
         ServerLevel level = player.serverLevel();
         List<Mob> sent = new ArrayList<>();
         for (Mob mob : squad) {
             BlockPos pos = findSpot(level, player.blockPosition(), mob.getType(), level.getRandom());
             if (pos == null) pos = player.blockPosition();
             mob.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, level.getRandom().nextFloat() * 360f, 0f);
-            mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null);
+            mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), spawnType, null);
             mob.setPersistenceRequired();
             mob.addTag(SQUAD_TAG);
             //? if >=26.3 {
@@ -282,7 +347,7 @@ public final class Trial {
             if (follow != null && follow.getBaseValue() < LEASH) follow.setBaseValue(LEASH);
             if (phase >= 3) mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, MobEffectInstance.INFINITE_DURATION, 0, false, false));
             if (phase >= 5) mob.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, MobEffectInstance.INFINITE_DURATION, 0, false, false));
-            mob.setTarget(player);
+            aim(mob, player);
             if (level.addFreshEntity(mob)) sent.add(mob);
         }
         return sent;

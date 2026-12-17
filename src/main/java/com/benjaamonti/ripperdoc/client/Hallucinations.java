@@ -52,7 +52,8 @@ public final class Hallucinations {
     /** Shown by the trial's phantoms, which look like the squads that are really coming. */
     private static final List<java.util.function.Supplier<? extends EntityType<?>>> TRIAL_FIGURES = List.of(
             ModEntities.CYBERZOMBIE, ModEntities.CYBERZOMBIE, ModEntities.CYBER_SKELETON, ModEntities.EMP_CREEPER,
-            ModEntities.MANTIS_VINDICATOR, ModEntities.CYBERPSYCHO);
+            ModEntities.MANTIS_VINDICATOR, ModEntities.CHROMED_WITHER_SKELETON, ModEntities.BIOHACKER_WITCH,
+            ModEntities.ELITE_PIGLIN_BRUTE, ModEntities.CHROMED_WARDEN);
     /** How fast a phantom that rushes the player closes in, in blocks a tick. */
     private static final double RUSH_SPEED = 0.32;
 

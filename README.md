@@ -330,9 +330,10 @@ crafted from a book and redstone dust.
   table, the core is lost and half your wearable chrome burns out. Something serious
   (an attack, fire, an explosion) calls it off and gives you the core back. Then comes the
   **psychosis trial**: five minutes of a mind coming apart, worse every minute.
-  Containment squads never stop coming (kill one and another takes its place, more and
-  nastier as time runs out, with two lesser cyberpsychos in the second half), while the
-  psychosis brings weakness, slowness, hunger, nausea, blackouts, rejection damage every
+  The sky turns red and squads of chromed mobs never stop coming (kill one and another
+  takes its place, more and nastier as time runs out, every kind of chromed enemy by the
+  end, and a chromed warden rising out of the ground with a minute and a half left), while
+  the psychosis brings weakness, slowness, hunger, nausea, blackouts, rejection damage every
   few seconds, a broken screen and phantoms, some of which charge you; neuropozyne
   doesn't help. Die and the core is spent; log out and the clock waits for you.
   Survive and you're a **full borg**, for good, through death too: no humanity limit,

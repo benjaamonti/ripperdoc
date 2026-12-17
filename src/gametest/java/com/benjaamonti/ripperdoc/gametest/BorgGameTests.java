@@ -417,9 +417,56 @@ public final class BorgGameTests {
             helper.assertTrue(Trial.spawnInterval(phase) <= Trial.spawnInterval(phase - 1), "they come faster in phase " + phase);
             helper.assertTrue(Trial.rejectionInterval(phase) <= Trial.rejectionInterval(phase - 1), "it hurts more in phase " + phase);
         }
-        helper.assertValueEqual(Trial.psychoTime(0, 2, 300), 180, "first cyberpsycho");
-        helper.assertValueEqual(Trial.psychoTime(1, 2, 300), 240, "second cyberpsycho");
+        helper.assertValueEqual(Trial.wardenTime(0, 1, 300), 210, "the warden rises at 3:30");
+        helper.assertValueEqual(Trial.wardenTime(1, 2, 300), 240, "a second warden by 4:00");
         helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = BATCH)
+    public static void everyKindOfChromedEnemyCanCome(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        int lastMinute = 0;
+        for (Trial.Kind kind : Trial.Kind.values()) {
+            net.minecraft.world.entity.Mob mob = kind.create(level);
+            helper.assertTrue(mob != null, "a " + kind + " can be made");
+            helper.assertTrue(mob instanceof com.benjaamonti.ripperdoc.netrun.Chromed
+                    || mob instanceof com.benjaamonti.ripperdoc.entity.DroneVex, kind + " is a chromed mob");
+            if (kind.weight(Trial.PHASES) > 0) lastMinute++;
+        }
+        helper.assertTrue(lastMinute >= 12, "almost every kind comes in the last minute, got " + lastMinute);
+        helper.assertValueEqual(Trial.Kind.ZOGLIN.weight(1), 0, "no zoglins in the first minute");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = BATCH)
+    public static void theChromedWardenRisesAfterThePatient(GameTestHelper helper) {
+        withSurvivor(helper, player -> {
+            Trial.start(player);
+            List<net.minecraft.world.entity.Mob> sent = Trial.sendWarden(player);
+            helper.assertValueEqual(sent.size(), 1, "one warden");
+            com.benjaamonti.ripperdoc.entity.ChromedWarden warden = (com.benjaamonti.ripperdoc.entity.ChromedWarden) sent.get(0);
+            helper.assertTrue(Trial.isSquadOf(warden, player.getUUID()), "it belongs to the trial");
+            helper.assertTrue(warden.hasPose(net.minecraft.world.entity.Pose.EMERGING), "it comes out of the ground");
+            helper.assertTrue(warden.getAngerLevel().isAngry(), "it's angry");
+            helper.assertTrue(warden.getEntityAngryAt().filter(player::equals).isPresent(), "at the patient");
+            Trial.complete(player);
+            helper.assertFalse(warden.isAlive(), "it leaves with the squad");
+        });
+    }
+
+    @GameTest(template = "empty", batch = BATCH)
+    public static void aChromedBruteStaysABruteAndGoesForThePatient(GameTestHelper helper) {
+        withSurvivor(helper, player -> {
+            net.minecraft.world.entity.Mob mob = Trial.Kind.ELITE_BRUTE.create(helper.getLevel());
+            helper.assertTrue(mob instanceof com.benjaamonti.ripperdoc.entity.EliteBrute brute && !brute.isConverting(),
+                    "it won't turn into a zombified piglin out of the Nether");
+            mob.moveTo(player.getX() + 3, player.getY(), player.getZ());
+            helper.getLevel().addFreshEntity(mob);
+            Trial.aim(mob, player);
+            helper.assertTrue(mob.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.ATTACK_TARGET)
+                    .filter(player::equals).isPresent(), "its brain is set on the patient");
+            mob.discard();
+        });
     }
 
     @GameTest(template = "empty", batch = BATCH)

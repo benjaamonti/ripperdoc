@@ -20,7 +20,7 @@ public final class BorgState {
         NONE("none"),
         /** Held in the surgery chamber while the neural core goes in. */
         SURGERY("surgery"),
-        /** The conversion's cyberpsychosis, with containment squads coming without pause. */
+        /** The conversion's cyberpsychosis, with chromed squads coming without pause and a warden near the end. */
         TRIAL("trial");
 
         public static final Codec<Stage> CODEC = StringRepresentable.fromEnum(Stage::values);
@@ -45,8 +45,8 @@ public final class BorgState {
     private int sent;
     /** Second of the trial, counted from its start, when the next squad members go out. */
     private int nextSpawn;
-    /** Lesser cyberpsychos sent so far in the trial. */
-    private int psychosSent;
+    /** Chromed wardens sent so far in the trial. */
+    private int wardensSent;
     /** The bottom half of the surgery chamber, while in surgery. */
     @Nullable
     private GlobalPos chamber;
@@ -55,14 +55,14 @@ public final class BorgState {
 
     public BorgState() {}
 
-    private BorgState(Stage stage, int secondsLeft, int totalSeconds, int sent, int nextSpawn, int psychosSent,
+    private BorgState(Stage stage, int secondsLeft, int totalSeconds, int sent, int nextSpawn, int wardensSent,
                       Optional<GlobalPos> chamber, int shutdownLeft) {
         this.stage = stage;
         this.secondsLeft = secondsLeft;
         this.totalSeconds = totalSeconds;
         this.sent = sent;
         this.nextSpawn = nextSpawn;
-        this.psychosSent = psychosSent;
+        this.wardensSent = wardensSent;
         this.chamber = chamber.orElse(null);
         this.shutdownLeft = shutdownLeft;
     }
@@ -87,8 +87,8 @@ public final class BorgState {
         return nextSpawn;
     }
 
-    public int psychosSent() {
-        return psychosSent;
+    public int wardensSent() {
+        return wardensSent;
     }
 
     @Nullable
@@ -108,21 +108,21 @@ public final class BorgState {
         stage = Stage.SURGERY;
         this.chamber = chamber;
         secondsLeft = totalSeconds = seconds;
-        sent = nextSpawn = psychosSent = 0;
+        sent = nextSpawn = wardensSent = 0;
     }
 
     void startTrial(int seconds, int firstSpawn) {
         stage = Stage.TRIAL;
         chamber = null;
         secondsLeft = totalSeconds = seconds;
-        sent = psychosSent = 0;
+        sent = wardensSent = 0;
         nextSpawn = firstSpawn;
     }
 
     void reset() {
         stage = Stage.NONE;
         chamber = null;
-        secondsLeft = totalSeconds = sent = nextSpawn = psychosSent = 0;
+        secondsLeft = totalSeconds = sent = nextSpawn = wardensSent = 0;
     }
 
     void countDown() {
@@ -134,8 +134,8 @@ public final class BorgState {
         nextSpawn = next;
     }
 
-    void psychoSent() {
-        psychosSent++;
+    void wardenSent() {
+        wardensSent++;
     }
 
     void setShutdownLeft(int seconds) {
@@ -153,7 +153,7 @@ public final class BorgState {
             Codec.INT.optionalFieldOf("total_seconds", 0).forGetter(BorgState::totalSeconds),
             Codec.INT.optionalFieldOf("sent", 0).forGetter(BorgState::sent),
             Codec.INT.optionalFieldOf("next_spawn", 0).forGetter(BorgState::nextSpawn),
-            Codec.INT.optionalFieldOf("psychos_sent", 0).forGetter(BorgState::psychosSent),
+            Codec.INT.optionalFieldOf("wardens_sent", 0).forGetter(BorgState::wardensSent),
             GlobalPos.CODEC.optionalFieldOf("chamber").forGetter(state -> Optional.ofNullable(state.chamber)),
             Codec.INT.optionalFieldOf("shutdown", 0).forGetter(BorgState::shutdownLeft)
     ).apply(instance, BorgState::new));
@@ -165,7 +165,7 @@ public final class BorgState {
                 buf.writeVarInt(state.totalSeconds);
                 buf.writeVarInt(state.sent);
                 buf.writeVarInt(state.nextSpawn);
-                buf.writeVarInt(state.psychosSent);
+                buf.writeVarInt(state.wardensSent);
                 buf.writeVarInt(state.shutdownLeft);
             },
             buf -> new BorgState(Stage.values()[buf.readVarInt()], buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
