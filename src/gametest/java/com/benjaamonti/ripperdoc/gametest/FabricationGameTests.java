@@ -49,6 +49,21 @@ public final class FabricationGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void everyEngineeringRecipeFitsTheTable(GameTestHelper helper) {
+        // Each kind of component takes a part slot, and dismantling with paper needs one more for the blueprint.
+        for (var item : Components.blueprintable()) {
+            int kinds = Components.of(helper.getLevel(), item).size();
+            helper.assertTrue(kinds < EngineeringTableBlockEntity.PARTS,
+                    BuiltInRegistries.ITEM.getKey(item) + " needs " + kinds + " kinds of component, the table has room for "
+                            + (EngineeringTableBlockEntity.PARTS - 1));
+        }
+        List<ItemStack> gun = Components.of(helper.getLevel(), ModItems.ARM_MACHINE_GUN.get());
+        helper.assertTrue(gun.stream().anyMatch(part -> BuiltInRegistries.ITEM.getKey(part.getItem()).getPath().equals(Components.FULLERENE)),
+                "the machine gun needs fullerene, got " + gun);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void dismantlingGivesComponents(GameTestHelper helper) {
         helper.setBlock(POS, ModBlocks.ENGINEERING_TABLE.get());
         //? if >=26.3 {
