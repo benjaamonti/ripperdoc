@@ -329,9 +329,12 @@ crafted from a book and redstone dust.
   batteries, so you'll want an ultradense capacitor; if they run dry, you die on the
   table, the core is lost and half your wearable chrome burns out. Something serious
   (an attack, fire, an explosion) calls it off and gives you the core back. Then comes the
-  **psychosis trial**: five minutes of a mind coming apart, while four waves of
-  containment squads come for you, each bigger than the last, the final one led by a
-  lesser cyberpsycho. Die and the core is spent; log out and the clock waits for you.
+  **psychosis trial**: five minutes of a mind coming apart, worse every minute.
+  Containment squads never stop coming (kill one and another takes its place, more and
+  nastier as time runs out, with two lesser cyberpsychos in the second half), while the
+  psychosis brings weakness, slowness, hunger, nausea, blackouts, rejection damage every
+  few seconds, a broken screen and phantoms, some of which charge you; neuropozyne
+  doesn't help. Die and the core is spent; log out and the clock waits for you.
   Survive and you're a **full borg**, for good, through death too: no humanity limit,
   no rejection and no cyberpsychosis, 15 implants per slot instead of 10, no hunger,
   and potions, and effects that mobs put on you, last a quarter as long. An empty battery

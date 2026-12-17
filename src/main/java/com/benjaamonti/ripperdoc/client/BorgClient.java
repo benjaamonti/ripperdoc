@@ -9,16 +9,32 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
 
 /** What the borg conversion looks like from inside: the surgery's countdown, the trial's clock and a shutdown. */
+@EventBusSubscriber(modid = com.benjaamonti.ripperdoc.Ripperdoc.MOD_ID, value = Dist.CLIENT)
 public final class BorgClient {
     private static final int SURGERY_COLOR = 0xFFC070FF;
     private static final int TRIAL_COLOR = 0xFFFF4050;
     private static final int BAR_WIDTH = 140;
+    private static final int CLOCK_Y = 24;
+    /** Where the boss bars drawn this frame end, so the clock sits under them (the trial's cyberpsychos have bars). */
+    private static int bossBottom;
 
     private BorgClient() {}
 
+    @SubscribeEvent
+    public static void onBossBar(CustomizeGuiOverlayEvent.BossEventProgress event) {
+        bossBottom = Math.max(bossBottom, event.getY() + event.getIncrement());
+    }
+
     public static void render(GuiGraphics graphics, DeltaTracker delta) {
+        // The boss bars are drawn before this layer, so whatever they reported belongs to this frame.
+        int bossesEnd = bossBottom;
+        bossBottom = 0;
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
         if (player == null || player.isSpectator()) return;
@@ -42,17 +58,21 @@ public final class BorgClient {
 
         switch (state.stage()) {
             case SURGERY -> drawClock(graphics, font, width,
-                    Component.translatable("ripperdoc.borg.hud.surgery", state.secondsLeft()), SURGERY_COLOR, state);
+                    Component.translatable("ripperdoc.borg.hud.surgery", state.secondsLeft()), SURGERY_COLOR, state, bossesEnd);
             case TRIAL -> drawClock(graphics, font, width,
-                    Component.translatable("ripperdoc.borg.hud.trial", clock(state.secondsLeft()), state.wavesSent(), state.totalWaves()),
-                    TRIAL_COLOR, state);
+                    Component.translatable("ripperdoc.borg.hud.trial", clock(state.secondsLeft()),
+                            com.benjaamonti.ripperdoc.borg.Trial.phase(state.elapsed(), state.totalSeconds()),
+                            com.benjaamonti.ripperdoc.borg.Trial.PHASES),
+                    TRIAL_COLOR, state, bossesEnd);
             default -> {
             }
         }
     }
 
-    private static void drawClock(GuiGraphics graphics, Font font, int width, Component text, int color, BorgState state) {
-        int y = 24;
+    private static void drawClock(GuiGraphics graphics, Font font, int width, Component text, int color, BorgState state,
+            int bossesEnd) {
+        // A boss bar's title sits 9 pixels above it, so the clock takes the place the next bar's title would have.
+        int y = Math.max(CLOCK_Y, bossesEnd - 7);
         graphics.drawCenteredString(font, text, width / 2, y, color);
         int x = width / 2 - BAR_WIDTH / 2;
         graphics.fill(x - 1, y + 11, x + BAR_WIDTH + 1, y + 15, 0xA0101418);

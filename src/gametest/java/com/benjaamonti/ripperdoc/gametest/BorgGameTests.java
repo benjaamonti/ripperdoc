@@ -354,13 +354,12 @@ public final class BorgGameTests {
     public static void trialSendsASquadAndDeathEndsIt(GameTestHelper helper) {
         withSurvivor(helper, player -> {
             Trial.start(player);
-            for (int i = 0; i <= Trial.FIRST_WAVE_DELAY; i++) Trial.tickSecond(player);
-            helper.assertValueEqual(FinalSurgery.state(player).wavesSent(), 1, "first wave out");
+            for (int i = 0; i <= Trial.FIRST_SPAWN_DELAY; i++) Trial.tickSecond(player);
+            helper.assertTrue(FinalSurgery.state(player).sent() >= 1, "the squad started coming");
             ServerLevel level = helper.getLevel();
             AABB around = player.getBoundingBox().inflate(32);
-            long squad = level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, around,
-                    mob -> Trial.isSquadOf(mob, player.getUUID())).size();
-            helper.assertTrue(squad >= 2, "a squad came, got " + squad);
+            long squad = squadAround(level, player, around);
+            helper.assertTrue(squad >= 1, "a squad came, got " + squad);
 
             //? if >=26.3 {
             /*player.kill(helper.getLevel());
@@ -369,18 +368,75 @@ public final class BorgGameTests {
             //?}
             helper.assertValueEqual(FinalSurgery.state(player).stage(), BorgState.Stage.NONE, "dying ends the trial");
             helper.assertFalse(CyberwareManager.data(player).isBorg(), "no conversion");
-            long left = level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, around,
-                    mob -> Trial.isSquadOf(mob, player.getUUID())).size();
-            helper.assertValueEqual(left, 0L, "the squad leaves");
+            helper.assertValueEqual(squadAround(level, player, around), 0L, "the squad leaves");
         });
     }
 
+    @GameTest(template = "empty", batch = BATCH)
+    public static void theSquadNeverStopsComing(GameTestHelper helper) {
+        withSurvivor(helper, player -> {
+            ServerLevel level = helper.getLevel();
+            AABB around = player.getBoundingBox().inflate(48);
+            Trial.start(player);
+            int limit = Trial.squadLimit(1, RipperdocConfig.FULL_BORG_TRIAL_SQUAD.get());
+            // The first minute, nobody fights back: the squad fills up to its limit and stops there.
+            for (int i = 0; i < 50; i++) {
+                player.setHealth(player.getMaxHealth());
+                Trial.tickSecond(player);
+            }
+            long full = squadAround(level, player, around);
+            helper.assertValueEqual(full, (long) limit, "the squad fills up to the first minute's limit");
+
+            // Kill them all: new ones take their place a few seconds later.
+            level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, around,
+                    mob -> Trial.isSquadOf(mob, player.getUUID())).forEach(net.minecraft.world.entity.Entity::discard);
+            int sentBefore = FinalSurgery.state(player).sent();
+            for (int i = 0; i < 8; i++) {
+                player.setHealth(player.getMaxHealth());
+                Trial.tickSecond(player);
+            }
+            helper.assertTrue(FinalSurgery.state(player).sent() > sentBefore, "more came after the kills");
+            helper.assertTrue(squadAround(level, player, around) >= 1, "they're back");
+        });
+    }
+
+    private static long squadAround(ServerLevel level, ServerPlayer player, AABB around) {
+        return level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, around,
+                mob -> mob.isAlive() && Trial.isSquadOf(mob, player.getUUID())).size();
+    }
+
     @GameTest(template = "empty")
-    public static void wavesSpreadOverTheTrial(GameTestHelper helper) {
-        int waves = 4;
-        helper.assertValueEqual(Trial.waveTime(0, 300, waves), Trial.FIRST_WAVE_DELAY, "the first wave waits a little");
-        helper.assertValueEqual(Trial.waveTime(3, 300, waves), 225, "the last wave");
+    public static void theTrialGetsWorseEveryMinute(GameTestHelper helper) {
+        helper.assertValueEqual(Trial.phase(0, 300), 1, "first minute");
+        helper.assertValueEqual(Trial.phase(59, 300), 1, "still the first minute");
+        helper.assertValueEqual(Trial.phase(60, 300), 2, "second minute");
+        helper.assertValueEqual(Trial.phase(299, 300), Trial.PHASES, "last minute");
+        helper.assertValueEqual(Trial.squadLimit(Trial.PHASES, 16), 16, "the whole squad at the end");
+        for (int phase = 2; phase <= Trial.PHASES; phase++) {
+            helper.assertTrue(Trial.squadLimit(phase, 16) > Trial.squadLimit(phase - 1, 16), "a bigger squad in phase " + phase);
+            helper.assertTrue(Trial.spawnInterval(phase) <= Trial.spawnInterval(phase - 1), "they come faster in phase " + phase);
+            helper.assertTrue(Trial.rejectionInterval(phase) <= Trial.rejectionInterval(phase - 1), "it hurts more in phase " + phase);
+        }
+        helper.assertValueEqual(Trial.psychoTime(0, 2, 300), 180, "first cyberpsycho");
+        helper.assertValueEqual(Trial.psychoTime(1, 2, 300), 240, "second cyberpsycho");
         helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = BATCH)
+    public static void neuropozyneDoesntHoldTheTrialBack(GameTestHelper helper) {
+        withSurvivor(helper, player -> {
+            Trial.start(player);
+            player.addEffect(new MobEffectInstance(com.benjaamonti.ripperdoc.registry.ModEffects.NEUROPOZYNE, 6000));
+            float health = player.getHealth();
+            Trial.psychosis(player, 4, 0);
+            helper.assertTrue(player.getHealth() < health, "rejection hurts");
+            MobEffectInstance slow = player.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
+            helper.assertTrue(slow != null && slow.getAmplifier() == 1, "slowness II in the fourth minute");
+            MobEffectInstance weak = player.getEffect(MobEffects.WEAKNESS);
+            helper.assertTrue(weak != null && weak.getAmplifier() == 1, "weakness II in the fourth minute");
+            helper.assertTrue(player.hasEffect(MobEffects.DIG_SLOWDOWN), "mining fatigue");
+            helper.assertTrue(player.hasEffect(com.benjaamonti.ripperdoc.registry.ModEffects.REJECTION), "rejection marker");
+        });
     }
 
     @GameTest(template = "empty", batch = BATCH)

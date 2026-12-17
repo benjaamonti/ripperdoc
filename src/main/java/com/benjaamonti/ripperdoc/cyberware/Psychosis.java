@@ -31,6 +31,9 @@ public final class Psychosis {
             data.setBreakdownSeconds(data.breakdownSeconds() - 2);
         }
         if (level <= 1 || mode() != PsychosisMode.FULL) return;
+        // The borg trial brings its own, worse psychosis (see Trial), in place of this one.
+        if (player.getData(com.benjaamonti.ripperdoc.registry.ModAttachments.BORG).stage()
+                == com.benjaamonti.ripperdoc.borg.BorgState.Stage.TRIAL) return;
         if (CyberwareManager.isProtected(player) || player.hasEffect(ModEffects.NEUROPOZYNE)) return;
         RandomSource random = player.getRandom();
 

@@ -20,7 +20,7 @@ public final class BorgState {
         NONE("none"),
         /** Held in the surgery chamber while the neural core goes in. */
         SURGERY("surgery"),
-        /** The conversion's cyberpsychosis, with containment squads coming. */
+        /** The conversion's cyberpsychosis, with containment squads coming without pause. */
         TRIAL("trial");
 
         public static final Codec<Stage> CODEC = StringRepresentable.fromEnum(Stage::values);
@@ -41,9 +41,12 @@ public final class BorgState {
     private int secondsLeft;
     /** Length of the stage, so the screen can show how far along it is. */
     private int totalSeconds;
-    /** Squad waves sent so far in the trial. */
-    private int wavesSent;
-    private int totalWaves;
+    /** Squad members sent so far in the trial. */
+    private int sent;
+    /** Second of the trial, counted from its start, when the next squad members go out. */
+    private int nextSpawn;
+    /** Lesser cyberpsychos sent so far in the trial. */
+    private int psychosSent;
     /** The bottom half of the surgery chamber, while in surgery. */
     @Nullable
     private GlobalPos chamber;
@@ -52,13 +55,14 @@ public final class BorgState {
 
     public BorgState() {}
 
-    private BorgState(Stage stage, int secondsLeft, int totalSeconds, int wavesSent, int totalWaves,
+    private BorgState(Stage stage, int secondsLeft, int totalSeconds, int sent, int nextSpawn, int psychosSent,
                       Optional<GlobalPos> chamber, int shutdownLeft) {
         this.stage = stage;
         this.secondsLeft = secondsLeft;
         this.totalSeconds = totalSeconds;
-        this.wavesSent = wavesSent;
-        this.totalWaves = totalWaves;
+        this.sent = sent;
+        this.nextSpawn = nextSpawn;
+        this.psychosSent = psychosSent;
         this.chamber = chamber.orElse(null);
         this.shutdownLeft = shutdownLeft;
     }
@@ -75,12 +79,16 @@ public final class BorgState {
         return totalSeconds;
     }
 
-    public int wavesSent() {
-        return wavesSent;
+    public int sent() {
+        return sent;
     }
 
-    public int totalWaves() {
-        return totalWaves;
+    public int nextSpawn() {
+        return nextSpawn;
+    }
+
+    public int psychosSent() {
+        return psychosSent;
     }
 
     @Nullable
@@ -100,29 +108,34 @@ public final class BorgState {
         stage = Stage.SURGERY;
         this.chamber = chamber;
         secondsLeft = totalSeconds = seconds;
-        wavesSent = totalWaves = 0;
+        sent = nextSpawn = psychosSent = 0;
     }
 
-    void startTrial(int seconds, int waves) {
+    void startTrial(int seconds, int firstSpawn) {
         stage = Stage.TRIAL;
         chamber = null;
         secondsLeft = totalSeconds = seconds;
-        wavesSent = 0;
-        totalWaves = waves;
+        sent = psychosSent = 0;
+        nextSpawn = firstSpawn;
     }
 
     void reset() {
         stage = Stage.NONE;
         chamber = null;
-        secondsLeft = totalSeconds = wavesSent = totalWaves = 0;
+        secondsLeft = totalSeconds = sent = nextSpawn = psychosSent = 0;
     }
 
     void countDown() {
         if (secondsLeft > 0) secondsLeft--;
     }
 
-    void waveSent() {
-        wavesSent++;
+    void squadSent(int count, int next) {
+        sent += count;
+        nextSpawn = next;
+    }
+
+    void psychoSent() {
+        psychosSent++;
     }
 
     void setShutdownLeft(int seconds) {
@@ -138,8 +151,9 @@ public final class BorgState {
             Stage.CODEC.optionalFieldOf("stage", Stage.NONE).forGetter(BorgState::stage),
             Codec.INT.optionalFieldOf("seconds_left", 0).forGetter(BorgState::secondsLeft),
             Codec.INT.optionalFieldOf("total_seconds", 0).forGetter(BorgState::totalSeconds),
-            Codec.INT.optionalFieldOf("waves_sent", 0).forGetter(BorgState::wavesSent),
-            Codec.INT.optionalFieldOf("total_waves", 0).forGetter(BorgState::totalWaves),
+            Codec.INT.optionalFieldOf("sent", 0).forGetter(BorgState::sent),
+            Codec.INT.optionalFieldOf("next_spawn", 0).forGetter(BorgState::nextSpawn),
+            Codec.INT.optionalFieldOf("psychos_sent", 0).forGetter(BorgState::psychosSent),
             GlobalPos.CODEC.optionalFieldOf("chamber").forGetter(state -> Optional.ofNullable(state.chamber)),
             Codec.INT.optionalFieldOf("shutdown", 0).forGetter(BorgState::shutdownLeft)
     ).apply(instance, BorgState::new));
@@ -149,12 +163,13 @@ public final class BorgState {
                 buf.writeVarInt(state.stage.ordinal());
                 buf.writeVarInt(state.secondsLeft);
                 buf.writeVarInt(state.totalSeconds);
-                buf.writeVarInt(state.wavesSent);
-                buf.writeVarInt(state.totalWaves);
+                buf.writeVarInt(state.sent);
+                buf.writeVarInt(state.nextSpawn);
+                buf.writeVarInt(state.psychosSent);
                 buf.writeVarInt(state.shutdownLeft);
             },
             buf -> new BorgState(Stage.values()[buf.readVarInt()], buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
-                    buf.readVarInt(), Optional.empty(), buf.readVarInt()));
+                    buf.readVarInt(), buf.readVarInt(), Optional.empty(), buf.readVarInt()));
 
     /** The position of a chamber, for code that only has a block position at hand. */
     public boolean isChamber(GlobalPos pos) {
